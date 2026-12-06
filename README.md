@@ -10,8 +10,8 @@ Server-side only. Players need only the resource pack, which the server can push
 | Tempest | Speed I, sparks on hit | Herald's Arc: chain lightning | Tourney Ring: lightning cage |
 | Bloodtithe | Lifesteal | Barbed Edge: next hits inflict Bloodletting | Tithe of Blood: AoE life drain |
 | Giantsblood | Strength I, knockback resistance | Sundering Blow: leap and slam | Mailbreaker: next hit inflicts Rent Mail |
-| Nightshroud | Night Vision, no pearl damage | Knave's Step: blink behind a foe | Abyss Maw: black hole |
-| Winterbound | Slow on hit, freeze immunity | Hoarfrost Pikes: line of ice pikes | Rime Shackles: freeze, then shatter |
+| Nightshroud | Night Vision, no pearl damage. *Drawbacks: Exposed after Knave's Step, weakened in sunlight* | Knave's Step: blink behind a foe | Abyss Maw: black hole |
+| Winterbound | Slow on hit, Chill freeze every 4th hit, Frostbite on attackers, freeze immunity | Hoarfrost Pikes: line of ice pikes | Rime Shackles: freeze, then shatter |
 
 The full design is in `docs/superpowers/specs/2026-12-06-warseals-design.md`.
 
@@ -77,6 +77,7 @@ Every recipe is editable under `recipes:` in `config.yml`, and the `/seal` → R
 - Killing the same player again within 30 minutes gives no Valor and no Ember. Kills between two players on the same IP give nothing.
 - Abilities can't harm anyone inside world-spawn protection (50 blocks), or anywhere a protection plugin (WorldGuard, claims and so on) blocks PvP. The check asks those plugins directly, so no hook is needed.
 - Seals are soulbound. They can't be dropped, stored, framed, bundled or crafted with. A lost seal is re-created automatically.
+- Nightshroud pays for its mobility. After a Knave's Step you glow and take +15% damage for 3 s (**Exposed**). Under the open daytime sky you lose pearl immunity and the Champion crit (**Sunlit**).
 - Terrain "destruction" never changes the world, but it does hurt: flying debris, standing ice pikes, the Abyss Maw vortex and Tourney Ring's edge bolts all damage foes they touch (capped, and credited to the caster).
 
 ## Build from source

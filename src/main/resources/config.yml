@@ -124,6 +124,10 @@ seals:
     passive:
       champion-crit-multiplier: 1.5   # first hit after a teleport (Champion)
       crit-window: 3
+      # Drawbacks
+      exposed-seconds: 3              # after Knave's Step: you glow and...
+      exposed-damage-taken: 0.15      # ...take +15% damage from everything
+      sunlight-weakens: true          # in direct sunlight: no pearl immunity, no Champion crit
     primary:                          # Knave's Step
       cooldown: [15, 13, 11]
       range: 15
@@ -143,8 +147,14 @@ seals:
   winterbound:
     enabled: true
     passive:
-      slow-seconds: 2
-      champion-slowed-bonus: 0.10
+      slow-seconds: 2.5
+      slow-amplifier: [0, 1, 1]       # 0 = Slowness I, 1 = Slowness II
+      chill-hits: [4, 4, 3]           # every Nth hit on the same foe freezes them (shatterable)
+      chill-window: 6                 # seconds between hits before the count resets
+      chill-freeze-seconds: [0.75, 1.0, 1.25]
+      chill-shatter-damage: [2, 3, 4]  # armor-piercing; less than Rime Shackles' full shatter
+      frostbite-seconds: [1.5, 2.0, 2.5]  # whoever melees you gets Slowness I + Mining Fatigue I
+      champion-slowed-bonus: 0.15
     primary:                          # Hoarfrost Pikes
       cooldown: [14, 12, 10]
       length: 12

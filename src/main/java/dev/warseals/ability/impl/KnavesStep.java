@@ -41,7 +41,13 @@ public final class KnavesStep implements Ability {
         p.teleport(dest);
         burst(dest);
         c.hits().armKnave(p.getUniqueId(), c.stat("bonus-damage"), c.stat("bonus-window"));
-        if (c.champion()) c.hits().armCrit(p.getUniqueId(), c.passive("crit-window"));
+        if (c.champion() && !c.plugin().passives().sunlit(p)) c.hits().armCrit(p.getUniqueId(), c.passive("crit-window"));
+        // Drawback: stepping out of the shadows leaves you Exposed.
+        double exposed = c.passive("exposed-seconds");
+        if (exposed > 0) {
+            c.hits().expose(p.getUniqueId(), exposed, c.passive("exposed-damage-taken"));
+            p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.GLOWING, (int) (exposed * 20), 0, false, false, true));
+        }
         return true;
     }
 

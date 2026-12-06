@@ -112,6 +112,7 @@ public final class SealListener implements Listener {
         cleanup(p);
         plugin.passives().remove(p);
         plugin.abilities().forget(p.getUniqueId());
+        plugin.passives().forgetChill(p.getUniqueId());
     }
 
     private void cleanup(Player p) {

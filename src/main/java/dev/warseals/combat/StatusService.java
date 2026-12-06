@@ -31,7 +31,9 @@ import java.util.UUID;
 /** Timed effects: Bloodletting (bleed), Rime Shackles, Rent Mail and damaging ground fields. */
 public final class StatusService {
     private static final class Bleed { UUID source; int secondsLeft; double dps; }
-    private record Timed(UUID source, long untilTick) { }
+    private record Timed(UUID source, long untilTick, double shatter) {
+        Timed(UUID source, long untilTick) { this(source, untilTick, Double.NaN); }
+    }
     /** A damaging area (fire trail, Smoldering Ruin...). */
     public static final class Field {
         final UUID source; final Location center; final double radius; final double damagePerHalfSecond;
@@ -85,9 +87,12 @@ public final class StatusService {
 
     // ------------------------------------------------------------------ shackles
 
-    public void shackle(Player source, LivingEntity target, int ticks) {
+    public void shackle(Player source, LivingEntity target, int ticks) { shackle(source, target, ticks, Double.NaN); }
+
+    /** @param shatterDamage damage the next strike deals by shattering the ice (NaN = Rime Shackles' value) */
+    public void shackle(Player source, LivingEntity target, int ticks, double shatterDamage) {
         boolean already = shackles.containsKey(target.getUniqueId());
-        shackles.put(target.getUniqueId(), new Timed(source.getUniqueId(), tick + ticks));
+        shackles.put(target.getUniqueId(), new Timed(source.getUniqueId(), tick + ticks, shatterDamage));
         if (!already) {
             addMod(target, Attribute.MOVEMENT_SPEED, Keys.MOD_SHACKLE_SPEED, -1.0);
             addMod(target, Attribute.JUMP_STRENGTH, Keys.MOD_SHACKLE_JUMP, -1.0);
@@ -96,6 +101,11 @@ public final class StatusService {
     }
 
     public boolean isShackled(LivingEntity e) { return shackles.containsKey(e.getUniqueId()); }
+
+    public double shatterDamage(LivingEntity e, double fallback) {
+        Timed t = shackles.get(e.getUniqueId());
+        return t == null || Double.isNaN(t.shatter()) ? fallback : t.shatter();
+    }
 
     public void unshackle(UUID id) {
         if (shackles.remove(id) == null) return;

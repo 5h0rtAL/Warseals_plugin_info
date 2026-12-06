@@ -12,6 +12,7 @@ public final class HitState {
         double knaveBonus; long knaveUntil;
         long critUntil;
         long noFallUntil;
+        long exposedUntil; double exposedExtra;
     }
 
     private final Map<UUID, Armed> state = new HashMap<>();
@@ -40,6 +41,16 @@ public final class HitState {
 
     public void noFall(UUID id, double seconds) { get(id).noFallUntil = now() + (long) (seconds * 1000); }
     public boolean noFall(UUID id) { Armed a = state.get(id); return a != null && a.noFallUntil > now(); }
+
+    public void expose(UUID id, double seconds, double extraDamageTaken) {
+        Armed a = get(id); a.exposedUntil = now() + (long) (seconds * 1000); a.exposedExtra = extraDamageTaken;
+    }
+    /** Multiplier for damage this entity takes (1.0 when not Exposed). */
+    public double incomingMultiplier(UUID id) {
+        Armed a = state.get(id);
+        return a != null && a.exposedUntil > now() ? 1 + a.exposedExtra : 1.0;
+    }
+    public boolean exposed(UUID id) { Armed a = state.get(id); return a != null && a.exposedUntil > now(); }
 
     public void clear(UUID id) { state.remove(id); }
 }

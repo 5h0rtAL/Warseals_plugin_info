@@ -103,6 +103,10 @@ public final class AbilityService {
             sb.append("<dark_gray>✦ locked");
         }
         sb.append(" <dark_gray>| <red>❤ ").append(valor);
+        if (type == SealType.NIGHTSHROUD) {
+            if (plugin.hits().exposed(p.getUniqueId())) sb.append(" <dark_gray>| <yellow>◉ Exposed");
+            else if (plugin.passives().sunlit(p)) sb.append(" <dark_gray>| <gold>☀ Sunlit");
+        }
         long mark = plugin.combat().markRemainingMillis(p);
         if (mark > 0) sb.append(" <dark_gray>| <gold>⚑ ").append(seconds(mark)).append("s");
         return Text.mm(sb.toString());

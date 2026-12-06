@@ -51,6 +51,7 @@ public final class Warseals extends JavaPlugin {
         fx = new Fx(this);
         status = new StatusService(this, combat, fx);
         hits = new HitState();
+        combat.setIncomingMultiplier(e -> hits.incomingMultiplier(e.getUniqueId()));
         abilities = new AbilityService(this);
         passives = new Passives(this);
         valor = new ValorService(this);

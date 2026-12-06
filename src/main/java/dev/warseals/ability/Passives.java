@@ -31,6 +31,8 @@ public final class Passives {
 
     private final Warseals plugin;
     private final Set<UUID> applied = new HashSet<>();
+    /** Winterbound Chill: attacker -> victim -> [hits, lastHitMillis] */
+    private final java.util.Map<UUID, java.util.Map<UUID, long[]>> chill = new java.util.HashMap<>();
 
     public Passives(Warseals plugin) { this.plugin = plugin; }
 
@@ -99,8 +101,9 @@ public final class Passives {
 
         // Shatter works for anyone hitting a shackled foe.
         if (plugin.status().isShackled(victim)) {
+            double shatter = plugin.status().shatterDamage(victim,
+                    plugin.cfg().stat(SealType.WINTERBOUND, AbilitySlot.SECONDARY, "shatter-damage", Tier.KNIGHT));
             plugin.status().unshackle(victim.getUniqueId());
-            double shatter = plugin.cfg().stat(SealType.WINTERBOUND, AbilitySlot.SECONDARY, "shatter-damage", Tier.KNIGHT);
             victim.getWorld().playSound(victim.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.5f, 0.7f);
             victim.getWorld().spawnParticle(Particle.BLOCK, victim.getLocation().add(0, 1, 0), 40, 0.3, 0.6, 0.3,
                     org.bukkit.Material.PACKED_ICE.createBlockData());
@@ -157,9 +160,11 @@ public final class Passives {
                 }
             }
             case WINTERBOUND -> {
-                boolean slowed = victim.hasPotionEffect(PotionEffectType.SLOWNESS);
+                boolean slowed = victim.hasPotionEffect(PotionEffectType.SLOWNESS) || plugin.status().isShackled(victim);
                 if (tier == Tier.CHAMPION && slowed) dmg *= 1 + p(type, "champion-slowed-bonus", tier);
-                victim.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, (int) (p(type, "slow-seconds", tier) * 20), 0));
+                victim.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, (int) (p(type, "slow-seconds", tier) * 20),
+                        (int) p(type, "slow-amplifier", tier)));
+                chillHit(attacker, victim, tier);
             }
         }
         if (dmg != event.getDamage()) event.setDamage(dmg);
@@ -174,14 +179,58 @@ public final class Passives {
         }
     }
 
+    /** Winterbound Chill: every Nth hit on the same foe within the window freezes them (shatterable). */
+    private void chillHit(Player attacker, LivingEntity victim, Tier tier) {
+        SealType w = SealType.WINTERBOUND;
+        long now = System.currentTimeMillis();
+        long window = (long) (p(w, "chill-window", tier) * 1000);
+        long[] c = chill.computeIfAbsent(attacker.getUniqueId(), k -> new java.util.HashMap<>())
+                .computeIfAbsent(victim.getUniqueId(), k -> new long[2]);
+        if (now - c[1] > window) c[0] = 0;
+        c[0]++;
+        c[1] = now;
+        int needed = Math.max(1, (int) p(w, "chill-hits", tier));
+        if (c[0] < needed) {
+            victim.getWorld().spawnParticle(Particle.SNOWFLAKE, victim.getLocation().add(0, 1, 0), (int) c[0] * 4, 0.3, 0.5, 0.3, 0.01);
+            return;
+        }
+        c[0] = 0;
+        plugin.status().shackle(attacker, victim, (int) (p(w, "chill-freeze-seconds", tier) * 20), p(w, "chill-shatter-damage", tier));
+        victim.getWorld().playSound(victim.getLocation(), Sound.BLOCK_GLASS_PLACE, 1.2f, 0.6f);
+        victim.getWorld().spawnParticle(Particle.SNOWFLAKE, victim.getLocation().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
+    }
+
+    /** Winterbound Frostbite: whoever melees a Winterbound bearer is slowed and fatigued. */
+    public void onMeleeTaken(Player victim, Player attacker) {
+        if (!active(victim) || plugin.store().type(victim) != SealType.WINTERBOUND) return;
+        int ticks = (int) (p(SealType.WINTERBOUND, "frostbite-seconds", plugin.store().tier(victim)) * 20);
+        if (ticks <= 0) return;
+        attacker.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, 0));
+        attacker.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, ticks, 0));
+        attacker.getWorld().spawnParticle(Particle.SNOWFLAKE, attacker.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.01);
+    }
+
+    /** Nightshroud's weakness: standing in direct daylight. */
+    public boolean sunlit(Player p) {
+        if (!plugin.cfg().raw().getBoolean("seals.nightshroud.passive.sunlight-weakens", true)) return false;
+        org.bukkit.World w = p.getWorld();
+        return w.getEnvironment() == org.bukkit.World.Environment.NORMAL && w.isDayTime() && !w.hasStorm()
+                && p.getEyeLocation().getBlock().getLightFromSky() >= 15;
+    }
+
+    public void forgetChill(UUID id) {
+        chill.remove(id);
+        chill.values().forEach(m -> m.remove(id));
+    }
+
     /** Nightshroud Champion: any teleport (ender pearl, Knave's Step) primes a guaranteed critical. */
     public void onTeleport(Player p) {
-        if (active(p) && plugin.store().type(p) == SealType.NIGHTSHROUD && plugin.store().tier(p) == Tier.CHAMPION) {
+        if (active(p) && plugin.store().type(p) == SealType.NIGHTSHROUD && plugin.store().tier(p) == Tier.CHAMPION && !sunlit(p)) {
             plugin.hits().armCrit(p.getUniqueId(), p(SealType.NIGHTSHROUD, "crit-window", Tier.CHAMPION));
         }
     }
 
-    public boolean immuneToPearlDamage(Player p) { return active(p) && plugin.store().type(p) == SealType.NIGHTSHROUD; }
+    public boolean immuneToPearlDamage(Player p) { return active(p) && plugin.store().type(p) == SealType.NIGHTSHROUD && !sunlit(p); }
     public boolean immuneToFreeze(Player p) { return active(p) && plugin.store().type(p) == SealType.WINTERBOUND; }
 
     private double p(SealType t, String key, Tier tier) { return plugin.cfg().passive(t, key, tier); }

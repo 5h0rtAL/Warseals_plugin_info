@@ -110,11 +110,18 @@ Format per ability: **effect** · tell · counter · default Squire / Knight / C
 
 ### 6.5 Nightshroud Seal (mobility, assassination)
 - **Passive:** Night Vision; immune to own ender pearl damage. *Champion:* first hit after teleporting is a guaranteed critical.
+- **Drawbacks (added after playtesting):**
+  - **Exposed:** after every Knave's Step the bearer glows for 3 s and takes +15% damage from every source.
+  - **Sunlight:** under the open daytime sky the bearer loses pearl-damage immunity and the Champion crit. Rain, the Nether and the End don't count. The HUD shows ◉ Exposed or ☀ Sunlit.
 - **Primary — Knave's Step:** blink behind the looked-at player within 15 blocks (or 10 blocks forward if none). Next hit within 3 s deals +4 HP. Tell: purple puff + enderman sound at both ends. Counter: back against a wall (blink fails if no safe spot). CD 15 / 13 / 11 s.
 - **Secondary — Abyss Maw:** spawn a black hole at a spot within 20 blocks; it pulls enemies within 8 blocks inward for 3 s, then implodes for 8 / 10 / 12 HP in 3 blocks. Tell: loud pull sound and visible vortex. Counter: sprint/pearl out, blocks to anchor. CD 70 / 60 / 50 s.
 
 ### 6.6 Winterbound Seal (control, shatter combos)
-- **Passive:** melee applies Slowness I for 2 s; immune to freezing/powder snow. *Champion:* hits on slowed targets deal +10%.
+- **Passive (buffed after playtesting):** immune to freezing/powder snow.
+  - **Melee slow:** Slowness I at Squire, Slowness II at Knight and Champion, for 2.5 s.
+  - **Chill:** every 4th hit on the same foe within 6 s freezes them for 0.75 / 1 / 1.25 s. Champion freezes on every 3rd hit. The next hit shatters the ice for 2 / 3 / 4 HP armor-piercing, less than Rime Shackles' 6.
+  - **Frostbite:** anyone who melees the bearer gets Slowness I and Mining Fatigue I for 1.5 / 2 / 2.5 s.
+  - *Champion:* hits on slowed or frozen targets deal +15%.
 - **Primary — Hoarfrost Pikes:** line of ice pikes erupts 12 blocks forward (display entities): 5 / 6 / 7 HP, launches slightly, 3 s Slowness II. Tell: frost cracks race along the ground 0.3 s ahead. Counter: sidestep. CD 14 / 12 / 10 s.
 - **Secondary — Rime Shackles:** **shackle** enemies within 5 blocks in place for 1.5 / 2 / 2.5 s (can't move/jump; can still attack/eat). The next hit on a frozen target **shatters** it: +6 HP armor-piercing (capped) and ends the freeze. Tell: 0.5 s ice wind-up. Counter: leave radius during wind-up; fire/lava thaws instantly. CD 65 / 55 / 50 s.
 

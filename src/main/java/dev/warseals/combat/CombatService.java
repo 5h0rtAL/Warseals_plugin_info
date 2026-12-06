@@ -34,12 +34,16 @@ public final class CombatService {
     private final PlayerStore store;
     private final Map<UUID, Mark> marks = new HashMap<>();
     private boolean probing;
+    private java.util.function.ToDoubleFunction<LivingEntity> incoming = e -> 1.0;
     private int abilityDepth;
 
     public CombatService(Supplier<SealsConfig> config, PlayerStore store) {
         this.config = config;
         this.store = store;
     }
+
+    /** Extra multiplier on armor-piercing damage a target takes (e.g. Nightshroud's Exposed). */
+    public void setIncomingMultiplier(java.util.function.ToDoubleFunction<LivingEntity> f) { this.incoming = f; }
 
     /** True while a probe event or ability damage is being dispatched; melee hooks must ignore those events. */
     public boolean isInternalEvent() { return probing || abilityDepth > 0; }
@@ -119,7 +123,7 @@ public final class CombatService {
      */
     public void trueDamage(Player caster, LivingEntity target, double amount) {
         if (amount <= 0 || target.isDead()) return;
-        double dmg = Math.min(scale(caster, amount), config.get().trueDamageCap());
+        double dmg = Math.min(scale(caster, amount), config.get().trueDamageCap()) * incoming.applyAsDouble(target);
         markIfPlayer(caster, target);
         double absorb = target.getAbsorptionAmount();
         double fromAbsorb = Math.min(absorb, dmg);

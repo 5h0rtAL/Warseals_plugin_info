@@ -31,13 +31,13 @@ public final class Codex {
                     "Sundering Blow: leap and crash down; foes and debris fly skyward.",
                     "Mailbreaker: your next strike inflicts Rent Mail, breaking armor.");
             case NIGHTSHROUD -> new Entry(
-                    "Night Vision. Ender pearls don't hurt you.",
-                    "Champion: the first strike after any teleport is a critical.",
-                    "Knave's Step: blink behind a foe; your next strike hits harder.",
+                    "Night Vision. Pearls can't hurt you, except in sunlight.",
+                    "Champion: first strike after a teleport crits (not in sunlight).",
+                    "Knave's Step: blink behind a foe and strike harder, then glow and take +15% damage for 3s.",
                     "Abyss Maw: a black hole tears at foes as it drags them in, then implodes.");
             case WINTERBOUND -> new Entry(
-                    "Strikes slow foes. Immune to freezing.",
-                    "Champion: +10% damage to slowed foes.",
+                    "Strikes slow; every 4th strike freezes. Attackers get frostbite.",
+                    "Champion: freeze every 3rd strike; +15% damage to slowed foes.",
                     "Hoarfrost Pikes: ice pikes burst from the ground and cut anyone who touches them.",
                     "Rime Shackles: freeze nearby foes; the next strike shatters them.");
         };

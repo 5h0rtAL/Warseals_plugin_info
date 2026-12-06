@@ -32,6 +32,14 @@ public final class CombatListener implements Listener {
         boolean melee = e.getDamager() == attacker && (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
                 || e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
         if (melee) plugin.passives().onMelee(e, attacker, victim);
+        if (melee && victim instanceof Player vp) plugin.passives().onMeleeTaken(vp, attacker);
+    }
+
+    /** Nightshroud's Exposed: +X% damage taken from every source. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onExposedDamage(EntityDamageEvent e) {
+        double mult = plugin.hits().incomingMultiplier(e.getEntity().getUniqueId());
+        if (mult != 1.0) e.setDamage(e.getDamage() * mult);
     }
 
     @EventHandler(ignoreCancelled = true)
