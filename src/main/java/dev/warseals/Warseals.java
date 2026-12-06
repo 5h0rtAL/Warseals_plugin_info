@@ -19,6 +19,7 @@ import dev.warseals.item.Keys;
 import dev.warseals.listener.CombatListener;
 import dev.warseals.listener.SealListener;
 import dev.warseals.recipe.Recipes;
+import dev.warseals.resourcepack.ResourcePackHost;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -38,6 +39,7 @@ public final class Warseals extends JavaPlugin {
     private Recipes recipes;
     private PlayerMenus playerMenus;
     private AdminMenus adminMenus;
+    private ResourcePackHost packHost;
 
     @Override
     public void onEnable() {
@@ -55,6 +57,8 @@ public final class Warseals extends JavaPlugin {
         recipes = new Recipes(this);
         playerMenus = new PlayerMenus(this);
         adminMenus = new AdminMenus(this);
+        packHost = new ResourcePackHost(this);
+        if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort());
 
         status.start();
         passives.start();
@@ -70,8 +74,8 @@ public final class Warseals extends JavaPlugin {
 
         // Players already online after a /reload.
         for (Player p : Bukkit.getOnlinePlayers()) store.ensureSeal(p);
-        if (cfg.packUrl().isBlank()) {
-            getLogger().warning("resource-pack.url is empty: players will see plain amethyst shards and paper. See README.");
+        if (!cfg.packSelfHost() && cfg.packUrl().isBlank()) {
+            getLogger().warning("No resource pack: self-host is off and resource-pack.url is empty. See README.");
         }
         getLogger().info("Warseals enabled: 6 seals, 3 ranks.");
     }
@@ -92,6 +96,7 @@ public final class Warseals extends JavaPlugin {
         if (status != null) status.stop();
         if (fx != null) fx.removeAll();
         if (recipes != null) recipes.unregister();
+        if (packHost != null) packHost.stop();
     }
 
     /** Re-reads config.yml and re-registers recipes. */
@@ -99,6 +104,7 @@ public final class Warseals extends JavaPlugin {
         reloadConfig();
         cfg = new SealsConfig(getConfig(), getLogger());
         recipes.register(cfg);
+        if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();
         for (Player p : Bukkit.getOnlinePlayers()) store.refreshSeal(p);
     }
 
@@ -114,4 +120,5 @@ public final class Warseals extends JavaPlugin {
     public Recipes recipes() { return recipes; }
     public PlayerMenus playerMenus() { return playerMenus; }
     public AdminMenus adminMenus() { return adminMenus; }
+    public ResourcePackHost packHost() { return packHost; }
 }

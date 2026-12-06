@@ -50,3 +50,6 @@ val resourcePackZip by tasks.registering(Zip::class) {
 }
 
 tasks.build { dependsOn(resourcePackZip) }
+
+// The plugin carries its own resource pack so it can serve it on LAN servers.
+tasks.processResources { from(resourcePackZip) }

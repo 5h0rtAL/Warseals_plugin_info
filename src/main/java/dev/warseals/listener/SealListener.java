@@ -65,18 +65,26 @@ public final class SealListener implements Listener {
     }
 
     private void sendPack(Player p) {
-        String url = plugin.cfg().packUrl();
+        String url;
+        String hash;
+        if (plugin.cfg().packSelfHost() && plugin.packHost().running()) {
+            url = plugin.packHost().urlFor(p);
+            hash = plugin.packHost().sha1();
+        } else {
+            url = plugin.cfg().packUrl();
+            hash = plugin.cfg().packSha1() == null ? "" : plugin.cfg().packSha1();
+        }
         if (url == null || url.isBlank()) return;
         try {
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo()
-                    .id(UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8)))
+                    .id(UUID.nameUUIDFromBytes(("warseals:" + hash).getBytes(StandardCharsets.UTF_8)))
                     .uri(URI.create(url))
-                    .hash(plugin.cfg().packSha1() == null ? "" : plugin.cfg().packSha1())
+                    .hash(hash)
                     .build();
             p.sendResourcePacks(ResourcePackRequest.resourcePackRequest()
                     .packs(info).required(plugin.cfg().packRequired()).prompt(Text.mm(plugin.cfg().packPrompt())).build());
         } catch (IllegalArgumentException ex) {
-            plugin.getLogger().warning("Invalid resource-pack.url in config.yml: " + ex.getMessage());
+            plugin.getLogger().warning("Invalid resource pack URL '" + url + "': " + ex.getMessage());
         }
     }
 

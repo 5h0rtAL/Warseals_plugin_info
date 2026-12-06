@@ -72,6 +72,8 @@ public final class SealsConfig {
     public boolean bleedClearedByMilkOrApple() { return cfg.getBoolean("combat.bleed-cleared-by-milk-or-golden-apple", true); }
 
     // ---- resource pack ----
+    public boolean packSelfHost() { return cfg.getBoolean("resource-pack.self-host", true); }
+    public int packSelfHostPort() { return cfg.getInt("resource-pack.self-host-port", 8163); }
     public String packUrl() { return cfg.getString("resource-pack.url", ""); }
     public String packSha1() { return cfg.getString("resource-pack.sha1", ""); }
     public boolean packRequired() { return cfg.getBoolean("resource-pack.required", true); }

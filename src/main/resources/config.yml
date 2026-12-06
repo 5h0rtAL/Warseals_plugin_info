@@ -7,9 +7,14 @@
 # ============================================================
 
 resource-pack:
-  # Public direct-download URL of Warseals-ResourcePack.zip (build/resourcepack/)
+  # true = this server hands out the pack bundled in the plugin itself (no website needed).
+  #        Perfect for LAN / home servers. Players download it from this machine on the port below,
+  #        so make sure your firewall allows Java on private networks.
+  self-host: true
+  self-host-port: 8163
+  # Only used when self-host is false: public direct-download URL of Warseals-ResourcePack.zip
   url: ""
-  # SHA-1 printed by "gradle build" (lowercase hex). Leave empty to skip hash checking.
+  # SHA-1 of that file (printed by "gradle build"). Leave empty to skip hash checking.
   sha1: ""
   required: true
   prompt: "<gold>Warseals</gold> needs its resource pack to show seals."
