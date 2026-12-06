@@ -3,3 +3,22 @@ build/
 run/
 *.iml
 .idea/
+
+# server-kit runtime files (created when the server runs)
+server-kit/paper.jar
+server-kit/eula.txt
+server-kit/plugins/
+server-kit/world*/
+server-kit/logs/
+server-kit/cache/
+server-kit/libraries/
+server-kit/versions/
+server-kit/config/
+server-kit/crash-reports/
+server-kit/*.json
+server-kit/help.yml
+server-kit/commands.yml
+server-kit/bukkit.yml
+server-kit/spigot.yml
+server-kit/permissions.yml
+server-kit/.console_history

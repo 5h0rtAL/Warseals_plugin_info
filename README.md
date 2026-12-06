@@ -20,11 +20,15 @@ The full design is in `docs/superpowers/specs/2026-12-06-warseals-design.md`.
 Ready-built files are in [`dist/`](dist): `warseals-1.0.0.jar` and `Warseals-ResourcePack.zip` (SHA-1 `ed4d0d927a750d96733e466c0436ff083d798b1c`).
 
 1. Put `warseals-1.0.0.jar` in your server's `plugins/` folder and start the server once.
-2. Host `Warseals-ResourcePack.zip` anywhere with a **direct download link**, such as your own web server, a GitHub release asset or mc-packs.net.
-3. In `plugins/Warseals/config.yml`, set `resource-pack.url` and `resource-pack.sha1`. The SHA-1 of the bundled pack is printed when you build it (see below).
-4. Run `/sealadmin reload`, or restart.
+2. That's it: by default the plugin serves its own resource pack on port 8163 (allow it through your firewall). To host the pack elsewhere instead, set `resource-pack.self-host: false` plus `url` and `sha1` in `plugins/Warseals/config.yml`, then run `/sealadmin reload`.
 
 Without the pack, seals show up as amethyst shards and scrolls as paper. Everything still works.
+
+## Run your own private server
+
+[`server-kit/`](server-kit) is a ready-to-run, whitelisted Paper 1.21.11 server with Warseals preinstalled. Double-click `start.bat` (Windows) or `start.command` (Mac), or run `./start.sh` (Linux). Players on your home network join with the address the server window prints, and the plugin hands them the resource pack itself. Full steps are in [`server-kit/HOW-TO.md`](server-kit/HOW-TO.md).
+
+With `resource-pack.self-host: true` (the default), the plugin serves its bundled pack on port 8163. That works for any server, not only LAN. Set it to `false` and fill in `url`/`sha1` to use your own hosting.
 
 ## GUIs
 
