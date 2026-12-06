@@ -17,6 +17,8 @@ The full design is in `docs/superpowers/specs/2026-12-06-warseals-design.md`.
 
 ## Install
 
+Ready-built files are in [`dist/`](dist): `warseals-1.0.0.jar` and `Warseals-ResourcePack.zip` (SHA-1 `ed4d0d927a750d96733e466c0436ff083d798b1c`).
+
 1. Put `warseals-1.0.0.jar` in your server's `plugins/` folder and start the server once.
 2. Host `Warseals-ResourcePack.zip` anywhere with a **direct download link**, such as your own web server, a GitHub release asset or mc-packs.net.
 3. In `plugins/Warseals/config.yml`, set `resource-pack.url` and `resource-pack.sha1`. The SHA-1 of the bundled pack is printed when you build it (see below).
