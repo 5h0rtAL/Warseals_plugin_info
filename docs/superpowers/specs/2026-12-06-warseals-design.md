@@ -90,7 +90,7 @@ Format per ability: **effect** · tell · counter · default Squire / Knight / C
 
 ### 6.1 Pyrebrand Seal (fire, burst & zoning)
 - **Passive:** Fire Resistance; melee ignites for 3 s. *Champion:* attacking burning targets deals +15%.
-- **Primary — Pyre Charge:** dash 8 blocks forward, leaving a 4 s fire trail (damages 2 HP/s to enemies standing in it). Tell: flame burst + blaze sound. Counter: water, fire resistance, stepping off the line. CD 14 / 12 / 10 s.
+- **Primary — Pyre Charge:** dash 8 blocks forward, striking anyone in the way for 4 / 5 / 6 HP and setting them alight, leaving a 4 s fire trail (damages 2 HP/s to enemies standing in it). Tell: flame burst + blaze sound. Counter: water, fire resistance, stepping off the line. CD 14 / 12 / 10 s.
 - **Secondary — Siegefire:** mark a block within 30 blocks; after a 1.5 s warning ring of particles, a flaming trebuchet stone (display entity) slams down: 8 / 10 / 12 HP in 4-block radius, launches up, ignites; fake crater debris flies out (BlockDisplays, removed after 3 s). Counter: leave the warning ring. CD 60 / 50 / 45 s. *Champion:* leaves **Smoldering Ruin**, a 5 s magma field (slowness + 1 HP/s).
 
 ### 6.2 Tempest Seal (lightning, chaining burst)

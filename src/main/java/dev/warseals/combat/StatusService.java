@@ -178,6 +178,8 @@ public final class StatusService {
     }
 
     private void tickFields() {
+        // A target is hurt by at most one field per caster per half-second, however many overlap.
+        Set<String> hitThisCycle = new HashSet<>();
         Iterator<Field> it = fields.iterator();
         while (it.hasNext()) {
             Field f = it.next();
@@ -189,6 +191,7 @@ public final class StatusService {
             Player src = Bukkit.getPlayer(f.source);
             if (src == null) continue;
             for (LivingEntity e : combat.enemiesNear(src, f.center, f.radius)) {
+                if (!hitThisCycle.add(f.source + ">" + e.getUniqueId())) continue;
                 combat.trueDamage(src, e, f.damagePerHalfSecond);
                 if (f.igniteTicks > 0) e.setFireTicks(Math.max(e.getFireTicks(), f.igniteTicks));
                 if (f.slowTicks > 0) e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, f.slowTicks, 0));

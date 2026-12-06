@@ -39,6 +39,7 @@ seals:
     primary:                          # Pyre Charge
       cooldown: [14, 12, 10]
       dash-strength: 1.8              # roughly 8 blocks
+      dash-damage: [4, 5, 6]          # anyone you dash through is struck and set alight
       trail-seconds: 4
       trail-dps: [2.0, 2.5, 3.0]
     secondary:                        # Siegefire
