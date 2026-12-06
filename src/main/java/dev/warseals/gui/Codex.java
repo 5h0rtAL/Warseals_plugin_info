@@ -1,0 +1,45 @@
+package dev.warseals.gui;
+
+import dev.warseals.model.SealType;
+
+/** Short player-facing descriptions (numbers live in config.yml). */
+public final class Codex {
+    private Codex() { }
+
+    public record Entry(String passive, String champion, String primary, String secondary) { }
+
+    public static Entry of(SealType t) {
+        return switch (t) {
+            case PYREBRAND -> new Entry(
+                    "Fire Resistance. Your strikes set foes ablaze.",
+                    "Champion: +15% damage to burning foes; Siegefire leaves Smoldering Ruin.",
+                    "Pyre Charge: dash forward, leaving a trail of searing flame.",
+                    "Siegefire: call down a flaming trebuchet stone on a marked spot.");
+            case TEMPEST -> new Entry(
+                    "Speed I. Strikes may spark for armor-piercing damage.",
+                    "Champion: the Tourney Ring closes in on those trapped inside.",
+                    "Herald's Arc: a bolt that leaps from foe to foe.",
+                    "Tourney Ring: a ring of lightning that punishes anyone walking out.");
+            case BLOODTITHE -> new Entry(
+                    "Lifesteal on every melee strike.",
+                    "Champion: Tithe of Blood overheals into absorption hearts.",
+                    "Barbed Edge: your next 3 strikes inflict Bloodletting.",
+                    "Tithe of Blood: rip life from every foe around you.");
+            case GIANTSBLOOD -> new Entry(
+                    "Strength I. Resists knockback.",
+                    "Champion: Strength II while below half health.",
+                    "Sundering Blow: leap and crash down, flinging foes skyward.",
+                    "Mailbreaker: your next strike inflicts Rent Mail, breaking armor.");
+            case NIGHTSHROUD -> new Entry(
+                    "Night Vision. Ender pearls don't hurt you.",
+                    "Champion: the first strike after any teleport is a critical.",
+                    "Knave's Step: blink behind a foe; your next strike hits harder.",
+                    "Abyss Maw: a black hole drags foes in, then implodes.");
+            case WINTERBOUND -> new Entry(
+                    "Strikes slow foes. Immune to freezing.",
+                    "Champion: +10% damage to slowed foes.",
+                    "Hoarfrost Pikes: a line of ice pikes bursts from the ground.",
+                    "Rime Shackles: freeze nearby foes; the next strike shatters them.");
+        };
+    }
+}

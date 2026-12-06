@@ -1,0 +1,82 @@
+package dev.warseals.ability.impl;
+
+import dev.warseals.ability.Ability;
+import dev.warseals.ability.AbilityContext;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.block.Block;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Winterbound primary: a line of ice pikes bursts from the ground. */
+public final class HoarfrostPikes implements Ability {
+    private static final int TELL_TICKS = 6;
+
+    @Override public boolean activate(AbilityContext c) {
+        Player p = c.player();
+        Vector dir = p.getLocation().getDirection().setY(0);
+        if (dir.lengthSquared() < 1e-4) dir = new Vector(0, 0, 1);
+        dir.normalize();
+        int length = (int) c.stat("length");
+        List<Location> points = new ArrayList<>();
+        Location base = p.getLocation();
+        for (int i = 1; i <= length; i++) {
+            Location g = ground(base.clone().add(dir.clone().multiply(i)));
+            if (g == null) break; // line stops at walls / cliffs
+            points.add(g);
+        }
+        if (points.isEmpty()) { c.fail("No ground ahead."); return false; }
+        // Tell: frost cracks race along the line first.
+        for (Location l : points) {
+            l.getWorld().spawnParticle(Particle.BLOCK, l, 6, 0.3, 0.05, 0.3, Material.ICE.createBlockData());
+        }
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_POWDER_SNOW_STEP, 1.5f, 0.6f);
+        Set<UUID> hit = new HashSet<>();
+        for (int i = 0; i < points.size(); i++) {
+            Location l = points.get(i);
+            c.later(TELL_TICKS + i, () -> erupt(c, l, hit));
+        }
+        return true;
+    }
+
+    private void erupt(AbilityContext c, Location at, Set<UUID> hit) {
+        Player p = c.player();
+        if (!p.isOnline()) return;
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        c.fx().display(at, Material.PACKED_ICE.createBlockData(),
+                new Vector3f(0.7f, (float) r.nextDouble(1.4, 2.2), 0.7f), (float) r.nextDouble(Math.PI), 50);
+        at.getWorld().playSound(at, Sound.BLOCK_GLASS_BREAK, 0.8f, 1.4f);
+        at.getWorld().spawnParticle(Particle.SNOWFLAKE, at.clone().add(0, 1, 0), 8, 0.3, 0.6, 0.3, 0.02);
+        for (LivingEntity e : c.combat().enemiesNear(p, at.clone().add(0, 0.5, 0), 1.5)) {
+            if (!hit.add(e.getUniqueId())) continue;
+            c.combat().damage(p, e, c.stat("damage"));
+            e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, c.ticks("slow-seconds"), 1));
+            c.combat().launch(e, new Vector(0, 0.45, 0));
+        }
+    }
+
+    /** Standing surface near this column (within 3 blocks up/down), or null. */
+    private static Location ground(Location l) {
+        Block b = l.getBlock();
+        for (int dy = 2; dy >= -3; dy--) {
+            Block feet = b.getRelative(0, dy, 0);
+            if (feet.isPassable() && feet.getRelative(0, -1, 0).getType().isSolid()) {
+                return feet.getLocation().add(0.5, 0, 0.5);
+            }
+        }
+        return null;
+    }
+}

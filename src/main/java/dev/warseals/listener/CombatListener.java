@@ -1,0 +1,64 @@
+package dev.warseals.listener;
+
+import dev.warseals.Warseals;
+import dev.warseals.item.Keys;
+import org.bukkit.damage.DamageType;
+import org.bukkit.entity.FallingBlock;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.persistence.PersistentDataType;
+
+public final class CombatListener implements Listener {
+    private final Warseals plugin;
+
+    public CombatListener(Warseals plugin) { this.plugin = plugin; }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent e) {
+        if (plugin.combat().isInternalEvent()) return;
+        Player attacker = null;
+        if (e.getDamager() instanceof Player p) attacker = p;
+        else if (e.getDamager() instanceof Projectile proj && proj.getShooter() instanceof Player p) attacker = p;
+        if (attacker == null || !(e.getEntity() instanceof LivingEntity victim)) return;
+        if (victim instanceof Player vp) plugin.combat().mark(attacker, vp);
+        boolean melee = e.getDamager() == attacker && (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                || e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
+        if (melee) plugin.passives().onMelee(e, attacker, victim);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        DamageType type = e.getDamageSource().getDamageType();
+        if (e.getCause() == EntityDamageEvent.DamageCause.FALL && plugin.hits().noFall(p.getUniqueId())) {
+            e.setCancelled(true);
+        } else if (type == DamageType.ENDER_PEARL && plugin.passives().immuneToPearlDamage(p)) {
+            e.setCancelled(true);
+        } else if (type == DamageType.FREEZE && plugin.passives().immuneToFreeze(p)) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent e) {
+        if (e.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL) plugin.passives().onTeleport(e.getPlayer());
+    }
+
+    /** Debris never turns into blocks. */
+    @EventHandler
+    public void onDebrisLand(EntityChangeBlockEvent e) {
+        if (e.getEntity() instanceof FallingBlock fb
+                && fb.getPersistentDataContainer().has(Keys.DEBRIS, PersistentDataType.BYTE)) {
+            e.setCancelled(true);
+            fb.remove();
+        }
+    }
+}

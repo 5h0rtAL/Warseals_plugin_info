@@ -1,0 +1,28 @@
+name: Warseals
+version: '${version}'
+main: dev.warseals.Warseals
+api-version: '1.21'
+description: Medieval PvP ability seals that rank up from Squire to Champion.
+authors: [Warseals]
+softdepend: [WorldGuard]
+
+commands:
+  seal:
+    description: Open your Warseal menu, or /seal info | withdraw [n] | codex | recipes
+    usage: /seal [info|withdraw [n]|codex|recipes]
+    permission: warseals.use
+  sealadmin:
+    description: Open the Warseals admin menu, or manage seals from console.
+    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|reload]
+    permission: warseals.admin
+
+permissions:
+  warseals.use:
+    description: Bear a seal and use /seal.
+    default: true
+  warseals.admin:
+    description: Use /sealadmin and the admin menu.
+    default: op
+  warseals.bypass.cooldown:
+    description: Ignore ability cooldowns.
+    default: false

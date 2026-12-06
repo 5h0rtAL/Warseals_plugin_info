@@ -1,0 +1,46 @@
+package dev.warseals.ability.impl;
+
+import dev.warseals.ability.Ability;
+import dev.warseals.ability.AbilityContext;
+import dev.warseals.fx.Fx;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+
+import java.util.List;
+
+/** Bloodtithe secondary: rip life from everyone nearby after a short wind-up. */
+public final class TitheOfBlood implements Ability {
+    @Override public boolean activate(AbilityContext c) {
+        Player p = c.player();
+        double radius = c.stat("radius");
+        int windup = Math.max(4, c.ticks("windup"));
+        c.fx().warningRing(p.getLocation(), radius, Fx.dust(0xB0102A, 1.8f), windup);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 2f, 0.8f);
+        c.later(windup, () -> {
+            if (!p.isOnline() || p.isDead()) return;
+            Location at = p.getLocation();
+            List<LivingEntity> victims = c.combat().enemiesNear(p, at, radius);
+            for (LivingEntity e : victims) {
+                c.combat().trueDamage(p, e, c.stat("drain"));
+                c.fx().line(e.getLocation().add(0, 1, 0), p.getLocation().add(0, 1, 0), Particle.CRIMSON_SPORE, 0.3);
+                e.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, e.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0.1);
+            }
+            at.getWorld().playSound(at, Sound.ENTITY_PLAYER_HURT, 1.5f, 0.5f);
+            at.getWorld().spawnParticle(Particle.CRIMSON_SPORE, at.clone().add(0, 1, 0), 80, radius / 2, 1, radius / 2, 0);
+            double heal = victims.size() * c.stat("heal-per-enemy");
+            if (heal <= 0) return;
+            double max = p.getAttribute(Attribute.MAX_HEALTH).getValue();
+            double newHealth = p.getHealth() + heal;
+            if (newHealth > max && c.champion()) {
+                double extra = newHealth - max;
+                p.setAbsorptionAmount(Math.min(c.stat("champion-max-absorption"), p.getAbsorptionAmount() + extra));
+            }
+            p.setHealth(Math.min(max, newHealth));
+        });
+        return true;
+    }
+}

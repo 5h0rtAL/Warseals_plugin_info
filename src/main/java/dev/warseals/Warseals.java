@@ -1,0 +1,117 @@
+package dev.warseals;
+
+import dev.warseals.ability.AbilityService;
+import dev.warseals.ability.HitState;
+import dev.warseals.ability.Passives;
+import dev.warseals.combat.CombatService;
+import dev.warseals.combat.StatusService;
+import dev.warseals.command.SealAdminCommand;
+import dev.warseals.command.SealCommand;
+import dev.warseals.config.SealsConfig;
+import dev.warseals.data.PlayerStore;
+import dev.warseals.data.ValorService;
+import dev.warseals.fx.Fx;
+import dev.warseals.gui.AdminMenus;
+import dev.warseals.gui.GuiListener;
+import dev.warseals.gui.Menu;
+import dev.warseals.gui.PlayerMenus;
+import dev.warseals.item.Keys;
+import dev.warseals.listener.CombatListener;
+import dev.warseals.listener.SealListener;
+import dev.warseals.recipe.Recipes;
+import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class Warseals extends JavaPlugin {
+    private SealsConfig cfg;
+    private PlayerStore store;
+    private CombatService combat;
+    private StatusService status;
+    private Fx fx;
+    private HitState hits;
+    private AbilityService abilities;
+    private Passives passives;
+    private ValorService valor;
+    private Recipes recipes;
+    private PlayerMenus playerMenus;
+    private AdminMenus adminMenus;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        Keys.init(this);
+        cfg = new SealsConfig(getConfig(), getLogger());
+        store = new PlayerStore(() -> cfg);
+        combat = new CombatService(() -> cfg, store);
+        fx = new Fx(this);
+        status = new StatusService(this, combat, fx);
+        hits = new HitState();
+        abilities = new AbilityService(this);
+        passives = new Passives(this);
+        valor = new ValorService(this);
+        recipes = new Recipes(this);
+        playerMenus = new PlayerMenus(this);
+        adminMenus = new AdminMenus(this);
+
+        status.start();
+        passives.start();
+        abilities.startHud();
+        recipes.register(cfg);
+
+        var pm = getServer().getPluginManager();
+        pm.registerEvents(new SealListener(this), this);
+        pm.registerEvents(new CombatListener(this), this);
+        pm.registerEvents(new GuiListener(), this);
+        bind("seal", new SealCommand(this));
+        bind("sealadmin", new SealAdminCommand(this));
+
+        // Players already online after a /reload.
+        for (Player p : Bukkit.getOnlinePlayers()) store.ensureSeal(p);
+        if (cfg.packUrl().isBlank()) {
+            getLogger().warning("resource-pack.url is empty: players will see plain amethyst shards and paper. See README.");
+        }
+        getLogger().info("Warseals enabled: 6 seals, 3 ranks.");
+    }
+
+    private void bind(String name, TabExecutor exec) {
+        PluginCommand c = getCommand(name);
+        if (c == null) throw new IllegalStateException("Command missing from plugin.yml: " + name);
+        c.setExecutor(exec);
+        c.setTabCompleter(exec);
+    }
+
+    @Override
+    public void onDisable() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getOpenInventory().getTopInventory().getHolder() instanceof Menu) p.closeInventory();
+            if (passives != null) passives.remove(p);
+        }
+        if (status != null) status.stop();
+        if (fx != null) fx.removeAll();
+        if (recipes != null) recipes.unregister();
+    }
+
+    /** Re-reads config.yml and re-registers recipes. */
+    public void reload() {
+        reloadConfig();
+        cfg = new SealsConfig(getConfig(), getLogger());
+        recipes.register(cfg);
+        for (Player p : Bukkit.getOnlinePlayers()) store.refreshSeal(p);
+    }
+
+    public SealsConfig cfg() { return cfg; }
+    public PlayerStore store() { return store; }
+    public CombatService combat() { return combat; }
+    public StatusService status() { return status; }
+    public Fx fx() { return fx; }
+    public HitState hits() { return hits; }
+    public AbilityService abilities() { return abilities; }
+    public Passives passives() { return passives; }
+    public ValorService valor() { return valor; }
+    public Recipes recipes() { return recipes; }
+    public PlayerMenus playerMenus() { return playerMenus; }
+    public AdminMenus adminMenus() { return adminMenus; }
+}

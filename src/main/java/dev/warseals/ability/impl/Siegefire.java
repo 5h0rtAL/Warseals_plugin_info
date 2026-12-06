@@ -1,0 +1,70 @@
+package dev.warseals.ability.impl;
+
+import dev.warseals.ability.Ability;
+import dev.warseals.ability.AbilityContext;
+import dev.warseals.combat.StatusService;
+import dev.warseals.fx.Fx;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+import org.joml.Vector3f;
+
+/** Pyrebrand secondary: a flaming trebuchet stone crashes onto a marked spot. */
+public final class Siegefire implements Ability {
+    private static final int DROP_HEIGHT = 20;
+
+    @Override public boolean activate(AbilityContext c) {
+        Player p = c.player();
+        Location target = c.lookBlock(c.stat("range"));
+        if (target == null) { c.fail("No target within range."); return false; }
+        double radius = c.stat("radius");
+        int warn = Math.max(10, c.ticks("warning-seconds"));
+        c.fx().warningRing(target, radius, Fx.dust(0xFF3300, 1.6f), warn);
+        target.getWorld().playSound(target, Sound.ITEM_FIRECHARGE_USE, 2f, 0.5f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITHER_SHOOT, 1f, 0.6f);
+
+        Location start = target.clone().add(0, DROP_HEIGHT, 0);
+        BlockDisplay stone = c.fx().display(start, Material.MAGMA_BLOCK.createBlockData(), new Vector3f(1.6f, 1.6f, 1.6f), 0.6f, warn + 5);
+        stone.setTeleportDuration(1);
+        double step = (double) DROP_HEIGHT / warn;
+        c.repeat(1, t -> {
+            if (t < warn) {
+                Location l = start.clone().subtract(0, step * (t + 1), 0);
+                stone.teleport(l);
+                l.getWorld().spawnParticle(Particle.FLAME, l.clone().add(0, 0.8, 0), 10, 0.5, 0.5, 0.5, 0.02);
+                l.getWorld().spawnParticle(Particle.LARGE_SMOKE, l.clone().add(0, 1.4, 0), 4, 0.3, 0.3, 0.3, 0.01);
+                return true;
+            }
+            stone.remove();
+            impact(c, target, radius);
+            return false;
+        });
+        return true;
+    }
+
+    private void impact(AbilityContext c, Location at, double radius) {
+        Player p = c.player();
+        at.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, at, 1);
+        at.getWorld().spawnParticle(Particle.FLAME, at, 120, radius / 2, 0.5, radius / 2, 0.15);
+        at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2.5f, 0.7f);
+        c.fx().debris(at, radius, 16);
+        int ignite = c.ticks("ignite-seconds");
+        for (LivingEntity e : c.combat().enemiesNear(p, at, radius)) {
+            c.combat().damage(p, e, c.stat("damage"));
+            Vector away = e.getLocation().toVector().subtract(at.toVector()).setY(0);
+            if (away.lengthSquared() > 1e-4) away.normalize().multiply(0.5);
+            c.combat().launch(e, away.setY(0.8));
+            e.setFireTicks(Math.max(e.getFireTicks(), ignite));
+        }
+        if (c.champion()) {
+            c.status().addField(new StatusService.Field(p.getUniqueId(), at.clone().add(0, 0.1, 0), radius,
+                    c.stat("ruin-dps"), c.status().now() + c.ticks("ruin-seconds"),
+                    Particle.LAVA, Material.MAGMA_BLOCK.createBlockData(), 0, 40));
+        }
+    }
+}
