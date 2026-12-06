@@ -30,7 +30,12 @@ public final class AbyssMaw implements Ability {
             center.getWorld().spawnParticle(Particle.SQUID_INK, center, 6, 0.25, 0.25, 0.25, 0.01);
             if (t % 20 == 0) center.getWorld().playSound(center, Sound.BLOCK_PORTAL_TRIGGER, 0.6f, 1.6f);
             if (t < duration) {
+                boolean tear = t % 10 == 0 && t > 0;
                 for (LivingEntity e : c.combat().enemiesNear(p, center, pullR)) {
+                    if (tear) {
+                        c.combat().trueDamage(p, e, c.stat("pull-dps") / 2);
+                        e.getWorld().spawnParticle(Particle.REVERSE_PORTAL, e.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.02);
+                    }
                     Vector pull = center.toVector().subtract(e.getLocation().toVector());
                     if (pull.lengthSquared() < 0.5) continue;
                     Vector v = pull.normalize().multiply(strength);

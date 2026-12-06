@@ -45,14 +45,15 @@ public final class HoarfrostPikes implements Ability {
         }
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_POWDER_SNOW_STEP, 1.5f, 0.6f);
         Set<UUID> hit = new HashSet<>();
+        java.util.Map<UUID, Long> contact = new java.util.HashMap<>(); // last contact-hit time per foe
         for (int i = 0; i < points.size(); i++) {
             Location l = points.get(i);
-            c.later(TELL_TICKS + i, () -> erupt(c, l, hit));
+            c.later(TELL_TICKS + i, () -> erupt(c, l, hit, contact));
         }
         return true;
     }
 
-    private void erupt(AbilityContext c, Location at, Set<UUID> hit) {
+    private void erupt(AbilityContext c, Location at, Set<UUID> hit, java.util.Map<UUID, Long> contact) {
         Player p = c.player();
         if (!p.isOnline()) return;
         ThreadLocalRandom r = ThreadLocalRandom.current();
@@ -65,7 +66,24 @@ public final class HoarfrostPikes implements Ability {
             c.combat().damage(p, e, c.stat("damage"));
             e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, c.ticks("slow-seconds"), 1));
             c.combat().launch(e, new Vector(0, 0.45, 0));
+            contact.put(e.getUniqueId(), System.currentTimeMillis());
         }
+        // The pike keeps standing for ~2.5 s: touching it hurts, at most once a second per foe (across all pikes).
+        double contactDamage = c.stat("pike-contact-damage");
+        if (contactDamage <= 0) return;
+        c.repeat(5, t -> {
+            if (t < 5) return true;
+            long now = System.currentTimeMillis();
+            for (LivingEntity e : c.combat().enemiesNear(p, at.clone().add(0, 0.8, 0), 1.0)) {
+                Long last = contact.get(e.getUniqueId());
+                if (last != null && now - last < 1000) continue;
+                contact.put(e.getUniqueId(), now);
+                c.combat().damage(p, e, contactDamage);
+                e.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 1));
+                e.getWorld().playSound(e.getLocation(), Sound.BLOCK_GLASS_BREAK, 0.6f, 1.8f);
+            }
+            return t < 45;
+        });
     }
 
     /** Standing surface near this column (within 3 blocks up/down), or null. */

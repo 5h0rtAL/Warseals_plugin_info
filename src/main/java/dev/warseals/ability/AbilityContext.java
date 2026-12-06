@@ -59,6 +59,32 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
         }.runTaskTimer(plugin, 0, period);
     }
 
+    /**
+     * Debris that hurts: each flying chunk damages a foe it passes through (once per chunk),
+     * and one cast can hit the same foe with at most maxHitsPerTarget chunks.
+     */
+    public void hurtfulDebris(Location center, double radius, int count, double damagePerChunk, int maxHitsPerTarget) {
+        java.util.List<org.bukkit.entity.FallingBlock> chunks = fx().debris(center, radius, count);
+        if (damagePerChunk <= 0 || maxHitsPerTarget <= 0) return;
+        java.util.Map<java.util.UUID, Integer> hitsPerTarget = new java.util.HashMap<>();
+        java.util.Set<String> chunkHits = new java.util.HashSet<>();
+        repeat(1, t -> {
+            boolean anyAlive = false;
+            for (org.bukkit.entity.FallingBlock fb : chunks) {
+                if (!fb.isValid()) continue;
+                anyAlive = true;
+                for (LivingEntity e : combat().enemiesNear(player, fb.getLocation(), 1.1)) {
+                    if (hitsPerTarget.getOrDefault(e.getUniqueId(), 0) >= maxHitsPerTarget) continue;
+                    if (!chunkHits.add(fb.getUniqueId() + ">" + e.getUniqueId())) continue;
+                    hitsPerTarget.merge(e.getUniqueId(), 1, Integer::sum);
+                    combat().damage(player, e, damagePerChunk);
+                    e.getWorld().spawnParticle(org.bukkit.Particle.BLOCK, e.getLocation().add(0, 1, 0), 12, 0.3, 0.4, 0.3, fb.getBlockData());
+                }
+            }
+            return anyAlive && t < 40;
+        });
+    }
+
     public void later(int delay, Runnable r) { plugin.getServer().getScheduler().runTaskLater(plugin, r, delay); }
 
     public static boolean safeSpot(Location feet) {

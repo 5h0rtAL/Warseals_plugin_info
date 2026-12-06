@@ -14,12 +14,12 @@ public final class Codex {
                     "Fire Resistance. Your strikes set foes ablaze.",
                     "Champion: +15% damage to burning foes; Siegefire leaves Smoldering Ruin.",
                     "Pyre Charge: dash forward, leaving a trail of searing flame.",
-                    "Siegefire: call down a flaming trebuchet stone on a marked spot.");
+                    "Siegefire: a flaming trebuchet stone crashes down; flying debris hurts too.");
             case TEMPEST -> new Entry(
                     "Speed I. Strikes may spark for armor-piercing damage.",
                     "Champion: the Tourney Ring closes in on those trapped inside.",
                     "Herald's Arc: a bolt that leaps from foe to foe.",
-                    "Tourney Ring: a ring of lightning that punishes anyone walking out.");
+                    "Tourney Ring: a lightning ring; bolts strike its edge, walking out hurts.");
             case BLOODTITHE -> new Entry(
                     "Lifesteal on every melee strike.",
                     "Champion: Tithe of Blood overheals into absorption hearts.",
@@ -28,17 +28,17 @@ public final class Codex {
             case GIANTSBLOOD -> new Entry(
                     "Strength I. Resists knockback.",
                     "Champion: Strength II while below half health.",
-                    "Sundering Blow: leap and crash down, flinging foes skyward.",
+                    "Sundering Blow: leap and crash down; foes and debris fly skyward.",
                     "Mailbreaker: your next strike inflicts Rent Mail, breaking armor.");
             case NIGHTSHROUD -> new Entry(
                     "Night Vision. Ender pearls don't hurt you.",
                     "Champion: the first strike after any teleport is a critical.",
                     "Knave's Step: blink behind a foe; your next strike hits harder.",
-                    "Abyss Maw: a black hole drags foes in, then implodes.");
+                    "Abyss Maw: a black hole tears at foes as it drags them in, then implodes.");
             case WINTERBOUND -> new Entry(
                     "Strikes slow foes. Immune to freezing.",
                     "Champion: +10% damage to slowed foes.",
-                    "Hoarfrost Pikes: a line of ice pikes bursts from the ground.",
+                    "Hoarfrost Pikes: ice pikes burst from the ground and cut anyone who touches them.",
                     "Rime Shackles: freeze nearby foes; the next strike shatters them.");
         };
     }

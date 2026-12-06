@@ -68,7 +68,8 @@ public final class Fx {
     }
 
     /** Chunks of the ground fly up and vanish. Purely visual: they never land as blocks or drop items. */
-    public void debris(Location center, double radius, int count) {
+    public java.util.List<FallingBlock> debris(Location center, double radius, int count) {
+        java.util.List<FallingBlock> chunks = new java.util.ArrayList<>();
         World w = center.getWorld();
         ThreadLocalRandom r = ThreadLocalRandom.current();
         for (int i = 0; i < count; i++) {
@@ -89,7 +90,9 @@ public final class Fx {
             });
             fb.setVelocity(new Vector(r.nextDouble(-0.25, 0.25), r.nextDouble(0.45, 0.85), r.nextDouble(-0.25, 0.25)));
             track(fb, 40);
+            chunks.add(fb);
         }
+        return chunks;
     }
 
     public BlockDisplay display(Location at, BlockData data, Vector3f scale, float yawRadians, int lifeTicks) {

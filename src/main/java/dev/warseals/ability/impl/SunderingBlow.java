@@ -38,7 +38,7 @@ public final class SunderingBlow implements Ability {
         at.getWorld().spawnParticle(Particle.EXPLOSION, at, 6, radius / 3, 0.2, radius / 3, 0);
         at.getWorld().spawnParticle(Particle.BLOCK, at, 80, radius / 2, 0.2, radius / 2,
                 at.clone().subtract(0, 1, 0).getBlock().getBlockData());
-        c.fx().debris(at, radius, 18);
+        c.hurtfulDebris(at, radius, 18, c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         for (LivingEntity e : c.combat().enemiesNear(p, at, radius)) {
             c.combat().damage(p, e, c.stat("damage"));
             Vector away = e.getLocation().toVector().subtract(at.toVector()).setY(0);

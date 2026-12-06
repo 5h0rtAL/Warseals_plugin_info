@@ -77,7 +77,7 @@ Every recipe is editable under `recipes:` in `config.yml`, and the `/seal` → R
 - Killing the same player again within 30 minutes gives no Valor and no Ember. Kills between two players on the same IP give nothing.
 - Abilities can't harm anyone inside world-spawn protection (50 blocks), or anywhere a protection plugin (WorldGuard, claims and so on) blocks PvP. The check asks those plugins directly, so no hook is needed.
 - Seals are soulbound. They can't be dropped, stored, framed, bundled or crafted with. A lost seal is re-created automatically.
-- Terrain "destruction" is visual only. Nothing an ability does changes the world.
+- Terrain "destruction" never changes the world, but it does hurt: flying debris, standing ice pikes, the Abyss Maw vortex and Tourney Ring's edge bolts all damage foes they touch (capped, and credited to the caster).
 
 ## Build from source
 

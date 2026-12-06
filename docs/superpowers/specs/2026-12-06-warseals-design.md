@@ -118,6 +118,14 @@ Format per ability: **effect** · tell · counter · default Squire / Knight / C
 - **Primary — Hoarfrost Pikes:** line of ice pikes erupts 12 blocks forward (display entities): 5 / 6 / 7 HP, launches slightly, 3 s Slowness II. Tell: frost cracks race along the ground 0.3 s ahead. Counter: sidestep. CD 14 / 12 / 10 s.
 - **Secondary — Rime Shackles:** **shackle** enemies within 5 blocks in place for 1.5 / 2 / 2.5 s (can't move/jump; can still attack/eat). The next hit on a frozen target **shatters** it: +6 HP armor-piercing (capped) and ends the freeze. Tell: 0.5 s ice wind-up. Counter: leave radius during wind-up; fire/lava thaws instantly. CD 65 / 55 / 50 s.
 
+### 6.7 World hazards (added after playtesting)
+Every part of an ability that changes the scenery also hurts. Damage is credited to the caster and goes through the same protection checks and caps as everything else.
+- **Debris** (Siegefire, Sundering Blow): each flying chunk damages a foe it hits, 1.5 HP, at most 3 chunks per foe per cast.
+- **Standing ice pikes** (Hoarfrost Pikes): touching one deals 2 / 2.5 / 3 HP and slows, at most once a second per foe.
+- **Vortex** (Abyss Maw): 1 / 1.5 / 2 HP per second of armor-piercing damage while being dragged in.
+- **Edge bolts** (Tourney Ring): the bolt that strikes the edge each second deals 4 / 5 / 6 HP within 2.5 blocks and ignites.
+- Pyre Charge's fire trail and Smoldering Ruin already hurt on contact.
+
 ## 7. Commands & permissions
 - `/seal info` — your seal, tier, valor, cooldowns.
 - `/seal withdraw [amount]` — valor → Valor Tokens.

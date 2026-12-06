@@ -37,7 +37,12 @@ public final class TourneyRing implements Ability {
             c.fx().ring(center.clone().add(0, 1.2, 0), r, dust);
             if (t % 20 == 0) {
                 double a = Math.random() * Math.PI * 2;
-                center.getWorld().strikeLightningEffect(center.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r));
+                Location bolt = center.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r);
+                center.getWorld().strikeLightningEffect(bolt);
+                for (LivingEntity e : c.combat().enemiesNear(p, bolt, c.stat("bolt-radius"))) {
+                    c.combat().damage(p, e, c.stat("bolt-damage"));
+                    e.setFireTicks(Math.max(e.getFireTicks(), 40));
+                }
             }
             trapped.entrySet().removeIf(en -> {
                 Entity ent = Bukkit.getEntity(en.getKey());
