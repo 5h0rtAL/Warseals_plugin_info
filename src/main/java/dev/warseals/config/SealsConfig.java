@@ -1,0 +1,81 @@
+package dev.warseals.config;
+
+import dev.warseals.model.AbilitySlot;
+import dev.warseals.model.SealType;
+import dev.warseals.model.Tier;
+import dev.warseals.rules.StatValue;
+import dev.warseals.rules.ValorRules;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.logging.Logger;
+
+/** Typed, cached view over config.yml. Rebuilt on /sealadmin reload. */
+public final class SealsConfig {
+    private final FileConfiguration cfg;
+    private final Logger log;
+    private final Map<String, StatValue> cache = new HashMap<>();
+    private final ValorRules valorRules;
+
+    public SealsConfig(FileConfiguration cfg, Logger log) {
+        this.cfg = cfg;
+        this.log = log;
+        this.valorRules = new ValorRules(cfg.getInt("valor.start", 5), cfg.getInt("valor.max", 10));
+    }
+
+    public FileConfiguration raw() { return cfg; }
+    public ValorRules valorRules() { return valorRules; }
+
+    // ---- per-seal stats ----
+    public boolean enabled(SealType type) { return cfg.getBoolean("seals." + type.id() + ".enabled", true); }
+
+    public double stat(SealType type, AbilitySlot slot, String key, Tier tier) {
+        return stat(type, slot.configKey(), key, tier);
+    }
+
+    public double passive(SealType type, String key, Tier tier) { return stat(type, "passive", key, tier); }
+
+    public double stat(SealType type, String section, String key, Tier tier) {
+        String path = "seals." + type.id() + "." + section + "." + key;
+        StatValue v = cache.computeIfAbsent(path, p -> {
+            Object raw = cfg.get(p);
+            if (raw == null) {
+                log.warning("Missing config value " + p + ", using 0");
+                return StatValue.of(0);
+            }
+            try {
+                return StatValue.of(raw);
+            } catch (IllegalArgumentException e) {
+                log.warning("Bad config value at " + p + ": " + e.getMessage() + " (using 0)");
+                return StatValue.of(0);
+            }
+        });
+        return v.forTier(tier.index());
+    }
+
+    public double cooldownSeconds(SealType type, AbilitySlot slot, Tier tier) { return stat(type, slot, "cooldown", tier); }
+
+    // ---- valor ----
+    public long repeatKillWindowMillis() { return cfg.getLong("valor.repeat-kill-cooldown-minutes", 30) * 60_000L; }
+    public boolean sameIpBlock() { return cfg.getBoolean("valor.same-ip-block", true); }
+    public boolean withdrawEnabled() { return cfg.getBoolean("valor.withdraw-enabled", true); }
+    public int emberMinVictimValor() { return cfg.getInt("valor.ember-min-victim-valor", 5); }
+
+    // ---- combat ----
+    public int battleMarkSeconds() { return cfg.getInt("combat.battle-mark-seconds", 15); }
+    public double damageCap() { return cfg.getDouble("combat.damage-cap", 12.0); }
+    public double trueDamageCap() { return cfg.getDouble("combat.true-damage-cap", 6.0); }
+    public int spawnProtectionRadius() { return cfg.getInt("combat.spawn-protection-radius", 50); }
+    public boolean hitMobs() { return cfg.getBoolean("combat.abilities-hit-mobs", true); }
+    public boolean bleedClearedByMilkOrApple() { return cfg.getBoolean("combat.bleed-cleared-by-milk-or-golden-apple", true); }
+
+    // ---- resource pack ----
+    public String packUrl() { return cfg.getString("resource-pack.url", ""); }
+    public String packSha1() { return cfg.getString("resource-pack.sha1", ""); }
+    public boolean packRequired() { return cfg.getBoolean("resource-pack.required", true); }
+    public String packPrompt() { return cfg.getString("resource-pack.prompt", "Warseals needs its resource pack."); }
+
+    public ConfigurationSection recipes() { return cfg.getConfigurationSection("recipes"); }
+}

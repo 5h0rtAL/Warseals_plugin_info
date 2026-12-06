@@ -1,0 +1,165 @@
+# ============================================================
+#  Warseals configuration
+#  Any number below may be ONE value (used for every tier) or a
+#  LIST of three values: [Squire, Knight, Champion].
+#  Damage is in half-hearts (HP). 2 HP = 1 heart. Times in seconds.
+#  Apply changes with /sealadmin reload
+# ============================================================
+
+resource-pack:
+  # Public direct-download URL of Warseals-ResourcePack.zip (build/resourcepack/)
+  url: ""
+  # SHA-1 printed by "gradle build" (lowercase hex). Leave empty to skip hash checking.
+  sha1: ""
+  required: true
+  prompt: "<gold>Warseals</gold> needs its resource pack to show seals."
+
+valor:
+  start: 5
+  max: 10
+  repeat-kill-cooldown-minutes: 30   # killing the same player again within this window gives nothing
+  same-ip-block: true                # kills between players on the same IP give nothing
+  withdraw-enabled: true             # /seal withdraw -> Valor Tokens
+  ember-min-victim-valor: 5          # Conqueror's Ember drops only when the victim had at least this much valor
+
+combat:
+  battle-mark-seconds: 15            # logging out while marked = death
+  damage-cap: 12.0                   # max HP per ability hit, before armor
+  true-damage-cap: 6.0               # max armor-piercing HP per instance
+  spawn-protection-radius: 50        # abilities can't hurt anyone this close to world spawn (0 = off)
+  abilities-hit-mobs: true
+  bleed-cleared-by-milk-or-golden-apple: true
+
+seals:
+  pyrebrand:
+    enabled: true
+    passive:
+      ignite-seconds: 3
+      champion-burning-bonus: 0.15    # +15% melee damage vs burning targets (Champion)
+    primary:                          # Pyre Charge
+      cooldown: [14, 12, 10]
+      dash-strength: 1.8              # roughly 8 blocks
+      trail-seconds: 4
+      trail-dps: [2.0, 2.5, 3.0]
+    secondary:                        # Siegefire
+      cooldown: [60, 50, 45]
+      range: 30
+      warning-seconds: 1.5
+      damage: [8, 10, 12]
+      radius: 4
+      ignite-seconds: 4
+      ruin-seconds: 5                 # Smoldering Ruin field (Champion only)
+      ruin-dps: 1.0
+
+  tempest:
+    enabled: true
+    passive:
+      spark-chance: 0.15
+      spark-damage: 2.0               # armor-piercing
+    primary:                          # Herald's Arc
+      cooldown: [18, 15, 12]
+      range: 20
+      chain-radius: 6
+      chains: [2, 3, 4]
+      damage: [6, 7, 8]
+      falloff: 1.0                    # damage lost per jump
+    secondary:                        # Tourney Ring
+      cooldown: [70, 60, 50]
+      radius: 6
+      duration: 5
+      edge-damage: [5, 6, 7]
+      slow-seconds: 2
+      champion-shrink-to: 3
+
+  bloodtithe:
+    enabled: true
+    passive:
+      lifesteal: [0.10, 0.12, 0.15]
+    primary:                          # Barbed Edge -> Bloodletting
+      cooldown: [20, 17, 14]
+      charges: 3
+      window: 8
+      bleed-seconds: 5
+      bleed-dps: 1.0                  # armor-piercing, per stack
+      max-stacks: 3
+    secondary:                        # Tithe of Blood
+      cooldown: [75, 65, 55]
+      radius: 6
+      windup: 0.8
+      drain: [4, 5, 6]                # armor-piercing (capped)
+      heal-per-enemy: 2.0
+      champion-max-absorption: 8.0    # overheal -> absorption, in HP
+
+  giantsblood:
+    enabled: true
+    passive:
+      knockback-resistance: 0.5
+    primary:                          # Sundering Blow
+      cooldown: [16, 14, 12]
+      leap-strength: 1.15
+      damage: [6, 7, 8]
+      radius: 5
+      launch: 0.9
+    secondary:                        # Mailbreaker -> Rent Mail
+      cooldown: [50, 45, 40]
+      window: 6
+      armor-reduction: [0.30, 0.40, 0.50]
+      duration: 8
+      durability-damage: 20           # extra durability lost per armor piece
+
+  nightshroud:
+    enabled: true
+    passive:
+      champion-crit-multiplier: 1.5   # first hit after a teleport (Champion)
+      crit-window: 3
+    primary:                          # Knave's Step
+      cooldown: [15, 13, 11]
+      range: 15
+      blink-distance: 10
+      bonus-damage: 4.0
+      bonus-window: 3
+    secondary:                        # Abyss Maw
+      cooldown: [70, 60, 50]
+      range: 20
+      pull-radius: 8
+      pull-seconds: 3
+      pull-strength: 0.35
+      implode-radius: 3
+      damage: [8, 10, 12]
+
+  winterbound:
+    enabled: true
+    passive:
+      slow-seconds: 2
+      champion-slowed-bonus: 0.10
+    primary:                          # Hoarfrost Pikes
+      cooldown: [14, 12, 10]
+      length: 12
+      damage: [5, 6, 7]
+      slow-seconds: 3
+    secondary:                        # Rime Shackles
+      cooldown: [65, 55, 50]
+      radius: 5
+      windup: 0.5
+      duration: [1.5, 2.0, 2.5]
+      shatter-damage: 6.0             # armor-piercing, capped
+
+# Recipes. "shape" rows use single letters; "ingredients" map a letter to a
+# Minecraft material name, or to "warseals:<item>" for a Warseals item.
+recipes:
+  accolade_scroll:
+    enabled: true
+    shape: ["DED", "ENE", "DED"]
+    ingredients: { D: DIAMOND_BLOCK, E: ECHO_SHARD, N: NETHERITE_INGOT }
+  champions_writ:
+    enabled: true
+    shape: ["GNG", "NCN", "GNG"]
+    ingredients: { G: GOLD_BLOCK, N: NETHERITE_INGOT, C: "warseals:conquerors_ember" }
+  pilgrims_writ:
+    enabled: true
+    shape: ["EDE", "DPD", "EDE"]
+    ingredients: { E: EMERALD_BLOCK, D: DIAMOND, P: ENDER_EYE }
+  writ_of_absolution:
+    enabled: true
+    shape: ["GDG", "DTD", "GDG"]
+    ingredients: { G: GOLD_BLOCK, D: DIAMOND_BLOCK, T: TOTEM_OF_UNDYING }
