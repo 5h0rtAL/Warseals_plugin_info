@@ -20,7 +20,7 @@ public final class Siegefire implements Ability {
 
     @Override public boolean activate(AbilityContext c) {
         Player p = c.player();
-        Location target = c.lookBlock(c.stat("range"));
+        Location target = c.aimPoint(c.stat("range"));
         if (target == null) { c.fail("No target within range."); return false; }
         double radius = c.stat("radius");
         int warn = Math.max(10, c.ticks("warning-seconds"));

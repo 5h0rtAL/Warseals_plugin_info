@@ -139,7 +139,7 @@ seals:
       range: 20
       pull-radius: 8
       pull-seconds: 3
-      pull-strength: 0.35
+      pull-speed: [0.5, 0.55, 0.6]    # blocks per tick, applied every tick (a sprinting player pushes back ~0.17)
       implode-radius: 3
       pull-dps: [1.0, 1.5, 2.0]       # armor-piercing damage while being dragged in
       damage: [8, 10, 12]

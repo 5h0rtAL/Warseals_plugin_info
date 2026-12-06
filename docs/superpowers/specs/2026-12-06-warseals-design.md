@@ -125,6 +125,9 @@ Format per ability: **effect** · tell · counter · default Squire / Knight / C
 - **Primary — Hoarfrost Pikes:** line of ice pikes erupts 12 blocks forward (display entities): 5 / 6 / 7 HP, launches slightly, 3 s Slowness II. Tell: frost cracks race along the ground 0.3 s ahead. Counter: sidestep. CD 14 / 12 / 10 s.
 - **Secondary — Rime Shackles:** **shackle** enemies within 5 blocks in place for 1.5 / 2 / 2.5 s (can't move/jump; can still attack/eat). The next hit on a frozen target **shatters** it: +6 HP armor-piercing (capped) and ends the freeze. Tell: 0.5 s ice wind-up. Counter: leave radius during wind-up; fire/lava thaws instantly. CD 65 / 55 / 50 s.
 
+### 6.6.1 Aiming ground-targeted abilities (fixed after playtesting)
+Siegefire and Abyss Maw land at the feet of the foe under your crosshair. Otherwise they land on the block you're looking at. Before this fix, aiming at a player sent the ray straight past them, so the ability landed 12–19 blocks behind them or nowhere. Abyss Maw sets each caught foe's velocity toward the core every tick (`pull-speed`), so running away can't cancel the pull out, and it holds them in the core until the implosion. Ender pearls and walls still get you out.
+
 ### 6.7 World hazards (added after playtesting)
 Every part of an ability that changes the scenery also hurts. Damage is credited to the caster and goes through the same protection checks and caps as everything else.
 - **Debris** (Siegefire, Sundering Blow): each flying chunk damages a foe it hits, 1.5 HP, at most 3 chunks per foe per cast.

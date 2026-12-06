@@ -13,21 +13,23 @@ import org.bukkit.util.Vector;
 public final class AbyssMaw implements Ability {
     @Override public boolean activate(AbilityContext c) {
         Player p = c.player();
-        Location hit = c.lookBlock(c.stat("range"));
+        Location hit = c.aimPoint(c.stat("range"));
         if (hit == null) { c.fail("No target within range."); return false; }
         Location center = hit.add(0, 1.0, 0);
-        double pullR = c.stat("pull-radius"), strength = c.stat("pull-strength");
+        double pullR = c.stat("pull-radius"), strength = c.stat("pull-speed");
         int duration = c.ticks("pull-seconds");
         center.getWorld().playSound(center, Sound.BLOCK_PORTAL_TRIGGER, 1.5f, 0.6f);
-        c.repeat(2, t -> {
-            // vortex
-            for (int i = 0; i < 3; i++) {
-                double a = t * 0.35 + i * (Math.PI * 2 / 3);
-                double rr = pullR * (1 - (t % 20) / 20.0);
-                center.getWorld().spawnParticle(Particle.REVERSE_PORTAL,
-                        center.clone().add(Math.cos(a) * rr, 0.2 * Math.sin(t * 0.2), Math.sin(a) * rr), 3, 0.05, 0.05, 0.05, 0);
+        c.repeat(1, t -> {
+            if (t % 2 == 0) {
+                // vortex
+                for (int i = 0; i < 3; i++) {
+                    double a = t * 0.35 + i * (Math.PI * 2 / 3);
+                    double rr = pullR * (1 - (t % 20) / 20.0);
+                    center.getWorld().spawnParticle(Particle.REVERSE_PORTAL,
+                            center.clone().add(Math.cos(a) * rr, 0.2 * Math.sin(t * 0.2), Math.sin(a) * rr), 3, 0.05, 0.05, 0.05, 0);
+                }
+                center.getWorld().spawnParticle(Particle.SQUID_INK, center, 6, 0.25, 0.25, 0.25, 0.01);
             }
-            center.getWorld().spawnParticle(Particle.SQUID_INK, center, 6, 0.25, 0.25, 0.25, 0.01);
             if (t % 20 == 0) center.getWorld().playSound(center, Sound.BLOCK_PORTAL_TRIGGER, 0.6f, 1.6f);
             if (t < duration) {
                 boolean tear = t % 10 == 0 && t > 0;
@@ -36,11 +38,15 @@ public final class AbyssMaw implements Ability {
                         c.combat().trueDamage(p, e, c.stat("pull-dps") / 2);
                         e.getWorld().spawnParticle(Particle.REVERSE_PORTAL, e.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.02);
                     }
-                    Vector pull = center.toVector().subtract(e.getLocation().toVector());
-                    if (pull.lengthSquared() < 0.5) continue;
-                    Vector v = pull.normalize().multiply(strength);
-                    v.setY(Math.max(v.getY(), 0.05));
-                    e.setVelocity(e.getVelocity().multiply(0.5).add(v));
+                    // Set (not add) the velocity every tick: a player's own running can't cancel it out,
+                    // and it no longer depends on the server's estimate of their velocity.
+                    Vector flat = center.toVector().subtract(e.getLocation().toVector()).setY(0);
+                    double dist = flat.length();
+                    if (dist < 0.05) { e.setVelocity(new Vector(0, e.isOnGround() ? -0.08 : -0.1, 0)); continue; }
+                    double speed = Math.min(strength, dist * 0.35);          // ease off at the core, no overshoot
+                    Vector v = flat.multiply(speed / dist);
+                    v.setY(e.isOnGround() ? -0.08 : -0.1);                   // keep them down: no jumping out
+                    e.setVelocity(v);
                 }
                 return true;
             }

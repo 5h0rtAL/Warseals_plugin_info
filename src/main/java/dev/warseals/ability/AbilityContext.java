@@ -40,6 +40,28 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
         return r != null && r.getHitEntity() instanceof LivingEntity le ? le : null;
     }
 
+    /**
+     * Where a ground-targeted ability should land: at the feet of the foe under the crosshair
+     * (block rays pass straight through players, so aiming at someone would otherwise land far
+     * behind them), or else the top-centre of the block the player is looking at. Null if neither.
+     */
+    public Location aimPoint(double range) {
+        LivingEntity foe = lookTarget(range);
+        if (foe == null) return lookBlock(range);
+        Location feet = foe.getLocation();
+        // Land on the ground under a foe who is jumping or standing on a ledge edge.
+        for (int down = 0; down < 6; down++) {
+            Block below = feet.clone().subtract(0, down + 0.01, 0).getBlock();
+            if (below.getType().isSolid()) {
+                Location l = feet.clone();
+                l.setY(below.getY() + 1.0);
+                l.setPitch(0); l.setYaw(0);
+                return l;
+            }
+        }
+        return feet;
+    }
+
     /** Top-centre of the block the player is looking at, or null. */
     public Location lookBlock(double range) {
         RayTraceResult r = player.rayTraceBlocks(range, FluidCollisionMode.NEVER);
