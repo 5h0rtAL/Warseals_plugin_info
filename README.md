@@ -1,0 +1,88 @@
+# Warseals
+
+A Paper **1.21.11** plugin of medieval PvP ability seals. Every player is bound to one **Warseal**. Hold it in your offhand to gain its passive. Press **F** for its primary ability and **Shift+F** for its secondary. Seals rank up from **Squire** to **Knight** to **Champion**. **Valor** (0–10) is lost on death and won by slaying foes. At 0 your seal is **Tarnished** and stops working.
+
+Server-side only. Players need only the resource pack, which the server can push to them on join.
+
+| Seal | Passive | [F] Primary | [Shift+F] Secondary (Knight+) |
+|---|---|---|---|
+| Pyrebrand | Fire Resistance, ignite on hit | Pyre Charge: dash with a fire trail | Siegefire: flaming trebuchet stone |
+| Tempest | Speed I, sparks on hit | Herald's Arc: chain lightning | Tourney Ring: lightning cage |
+| Bloodtithe | Lifesteal | Barbed Edge: next hits inflict Bloodletting | Tithe of Blood: AoE life drain |
+| Giantsblood | Strength I, knockback resistance | Sundering Blow: leap and slam | Mailbreaker: next hit inflicts Rent Mail |
+| Nightshroud | Night Vision, no pearl damage | Knave's Step: blink behind a foe | Abyss Maw: black hole |
+| Winterbound | Slow on hit, freeze immunity | Hoarfrost Pikes: line of ice pikes | Rime Shackles: freeze, then shatter |
+
+The full design is in `docs/superpowers/specs/2026-12-06-warseals-design.md`.
+
+## Install
+
+1. Put `warseals-1.0.0.jar` in your server's `plugins/` folder and start the server once.
+2. Host `Warseals-ResourcePack.zip` anywhere with a **direct download link**, such as your own web server, a GitHub release asset or mc-packs.net.
+3. In `plugins/Warseals/config.yml`, set `resource-pack.url` and `resource-pack.sha1`. The SHA-1 of the bundled pack is printed when you build it (see below).
+4. Run `/sealadmin reload`, or restart.
+
+Without the pack, seals show up as amethyst shards and scrolls as paper. Everything still works.
+
+## GUIs
+
+- **`/seal`**: your seal, both abilities with live cooldowns, passive, Valor, the rank path, Battle Mark status, a **Withdraw Valor** button, the **Seal Codex** (all six seals) and a **Recipe** viewer.
+- **`/sealadmin`**: every online player at a glance. Click one to:
+  - assign any seal, or reroll at random
+  - set their rank
+  - adjust Valor (−1, +1, 0, max)
+  - reset cooldowns
+  - re-give a lost seal item
+  - cleanse their Battle Mark and status effects
+  - give them items
+
+  The menu also has a **Reload config** button and a "give items to yourself" page.
+
+## Commands & permissions
+
+| Command | Permission | |
+|---|---|---|
+| `/seal` | `warseals.use` (default: everyone) | Opens the menu |
+| `/seal info` / `withdraw [n]` / `codex` / `recipes` | `warseals.use` | |
+| `/sealadmin` | `warseals.admin` (default: op) | Opens the admin menu |
+| `/sealadmin give <player> <seal> [tier]` | `warseals.admin` | Also works from console |
+| `/sealadmin settier <player> <squire\|knight\|champion>` | `warseals.admin` | |
+| `/sealadmin setvalor <player> <n>` | `warseals.admin` | |
+| `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
+| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution` |
+| `/sealadmin reload` | `warseals.admin` | |
+| — | `warseals.bypass.cooldown` (default: nobody) | Ignore cooldowns |
+
+## Progression
+
+- **Accolade Scroll** (crafted) raises Squire to Knight and unlocks the secondary ability.
+- **Champion's Writ** raises Knight to Champion. You craft it around a **Conqueror's Ember**, which drops only when you kill a player who had 5+ Valor.
+- A **Valor Token** comes from `/seal withdraw` and is tradeable. Right-click it for +1 Valor. It can't revive a Tarnished seal.
+- A **Writ of Absolution** (crafted) restores a Tarnished seal to 1 Valor.
+- A **Pilgrim's Writ** (crafted) rerolls your seal type and keeps your rank.
+
+Every recipe is editable under `recipes:` in `config.yml`, and the `/seal` → Recipes page shows them.
+
+## Balance & fairness rules (all configurable)
+
+- Every damage, cooldown, radius and duration lives in `config.yml`. A value can be one number, or a `[Squire, Knight, Champion]` list.
+- Ability damage is capped at 12 HP per hit before armor. Armor-piercing damage is capped at 6 HP, and lethal armor-piercing damage still lets a totem pop.
+- **Battle Mark** (15 s after a PvP hit): logging out while marked kills you, and your last attacker gets the credit.
+- Killing the same player again within 30 minutes gives no Valor and no Ember. Kills between two players on the same IP give nothing.
+- Abilities can't harm anyone inside world-spawn protection (50 blocks), or anywhere a protection plugin (WorldGuard, claims and so on) blocks PvP. The check asks those plugins directly, so no hook is needed.
+- Seals are soulbound. They can't be dropped, stored, framed, bundled or crafted with. A lost seal is re-created automatically.
+- Terrain "destruction" is visual only. Nothing an ability does changes the world.
+
+## Build from source
+
+Requires Java 21.
+
+```bash
+gradle build
+```
+
+This produces `build/libs/warseals-1.0.0.jar` and `build/resourcepack/Warseals-ResourcePack.zip`, and prints the pack's SHA-1. To regenerate textures after editing `tools/gen_textures.py` (needs Pillow):
+
+```bash
+python3 tools/gen_textures.py
+```

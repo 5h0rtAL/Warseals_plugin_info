@@ -147,6 +147,12 @@ public final class SealListener implements Listener {
                 || e.getAction() == InventoryAction.DROP_ALL_CURSOR || e.getAction() == InventoryAction.DROP_ONE_CURSOR;
         if (dropAction && (SealItems.isSeal(current) || SealItems.isSeal(cursor))) { e.setCancelled(true); return; }
 
+        // Bundles could carry a seal out of the inventory.
+        if ((isBundle(cursor) && SealItems.isSeal(current)) || (SealItems.isSeal(cursor) && isBundle(current))) {
+            e.setCancelled(true);
+            return;
+        }
+
         boolean clickedTop = e.getClickedInventory() != null && e.getClickedInventory().equals(top);
         boolean ownInventoryView = top.getType() == InventoryType.CRAFTING;
         if (blocks(top.getType(), cursor, clickedTop, false)
@@ -155,6 +161,10 @@ public final class SealListener implements Listener {
                 || (e.isShiftClick() && !clickedTop && !ownInventoryView && blocks(top.getType(), current, true, true))) {
             e.setCancelled(true);
         }
+    }
+
+    private static boolean isBundle(ItemStack item) {
+        return item != null && item.getType().name().endsWith("BUNDLE");
     }
 
     /** Would putting this item into the top inventory break the rules? */
