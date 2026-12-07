@@ -54,14 +54,18 @@ public final class Siegefire implements Ability {
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2.5f, 0.7f);
         c.hurtfulDebris(at, radius, 16, c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         int ignite = c.ticks("ignite-seconds");
-        for (LivingEntity e : c.combat().enemiesNear(p, at, radius)) {
-            c.combat().damage(p, e, c.stat("damage"));
+        java.util.List<LivingEntity> hit = c.combat().enemiesNear(p, at, radius);
+        for (LivingEntity e : hit) {
+            // falling_anvil: a crushing blow that shields can't block (armor still counts).
+            c.combat().damage(p, e, c.stat("damage"), org.bukkit.damage.DamageType.FALLING_ANVIL);
             Vector away = e.getLocation().toVector().subtract(at.toVector()).setY(0);
             if (away.lengthSquared() > 1e-4) away.normalize().multiply(0.5);
             c.combat().launch(e, away.setY(0.8));
             e.setFireTicks(Math.max(e.getFireTicks(), ignite));
         }
-        if (c.champion()) {
+        if (hit.isEmpty()) c.explainMiss("Siegefire", at, radius);
+        // Burning ground: keeps hurting anyone standing in the area (armor-piercing).
+        if (c.stat("ruin-seconds") > 0) {
             c.status().addField(new StatusService.Field(p.getUniqueId(), at.clone().add(0, 0.1, 0), radius,
                     c.stat("ruin-dps"), c.status().now() + c.ticks("ruin-seconds"),
                     Particle.LAVA, Material.MAGMA_BLOCK.createBlockData(), 0, 40));

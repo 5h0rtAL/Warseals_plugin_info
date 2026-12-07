@@ -46,7 +46,13 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
      * behind them), or else the top-centre of the block the player is looking at. Null if neither.
      */
     public Location aimPoint(double range) {
-        LivingEntity foe = lookTarget(range);
+        // Any living thing under the crosshair counts, even one the ability can't hurt: land where the
+        // player aimed, and let explainMiss say why it was spared.
+        Location eye = player.getEyeLocation();
+        RayTraceResult r = player.getWorld().rayTrace(eye, eye.getDirection(), range, FluidCollisionMode.NEVER, true, 0.6,
+                e -> e instanceof LivingEntity && !e.equals(player)
+                        && !(e instanceof Player pl && pl.getGameMode() == org.bukkit.GameMode.SPECTATOR));
+        LivingEntity foe = r != null && r.getHitEntity() instanceof LivingEntity le ? le : null;
         if (foe == null) return lookBlock(range);
         Location feet = foe.getLocation();
         // Land on the ground under a foe who is jumping or standing on a ledge edge.
@@ -60,6 +66,21 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
             }
         }
         return feet;
+    }
+
+    /** Tells the caster why an area ability hurt nobody: nobody in range, or the first reason someone in range was spared. */
+    public void explainMiss(String ability, Location at, double radius) {
+        for (LivingEntity e : at.getNearbyLivingEntities(radius)) {
+            if (e.equals(player) || e.getLocation().distanceSquared(at) > radius * radius) continue;
+            String why = combat().harmBlocker(player, e);
+            if (why != null) { missNotice(ability + " missed: " + e.getName() + " " + why + "."); return; }
+        }
+        missNotice(ability + " hit no one: nobody was within " + (int) Math.round(radius) + " blocks of where it landed.");
+    }
+
+    private void missNotice(String msg) {
+        plugin.abilities().notice(player, Text.mm("<red>" + msg));   // held on the HUD for a moment
+        player.sendMessage(Text.msg("<gray>" + msg));                 // and kept in chat
     }
 
     /** Top-centre of the block the player is looking at, or null. */

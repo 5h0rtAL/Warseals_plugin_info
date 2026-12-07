@@ -51,11 +51,11 @@ seals:
       cooldown: [60, 50, 45]
       range: 30
       warning-seconds: 1.5
-      damage: [8, 10, 12]
-      radius: 4
+      damage: [8, 10, 12]             # everyone in the radius; shields can't block it, armor still counts
+      radius: 5
       ignite-seconds: 4
-      ruin-seconds: 5                 # Smoldering Ruin field (Champion only)
-      ruin-dps: 1.0
+      ruin-seconds: [3, 4, 5]         # the impact area keeps burning...
+      ruin-dps: [1.0, 1.5, 2.0]       # ...for this much armor-piercing damage per second
       debris-damage: 1.5              # each flying chunk of ground that hits a foe
       debris-max-hits: 3              # max chunks that can hit the same foe per cast
 

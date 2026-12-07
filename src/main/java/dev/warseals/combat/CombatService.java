@@ -50,15 +50,23 @@ public final class CombatService {
 
     // ------------------------------------------------------------------ protection
 
-    public boolean canHarm(Player caster, LivingEntity target) {
-        if (target == null || target.equals(caster) || target.isDead() || !target.isValid()) return false;
-        if (target instanceof ArmorStand) return false;
+    public boolean canHarm(Player caster, LivingEntity target) { return harmBlocker(caster, target) == null; }
+
+    /** Why the caster's abilities can't hurt this target, or null if they can. Shown to players when an ability misses. */
+    public String harmBlocker(Player caster, LivingEntity target) {
+        if (target == null || target.isDead() || !target.isValid()) return "is gone";
+        if (target.equals(caster)) return "is you";
+        if (target instanceof ArmorStand) return "is an armor stand";
         if (target instanceof Player tp) {
-            if (tp.getGameMode() != GameMode.SURVIVAL && tp.getGameMode() != GameMode.ADVENTURE) return false;
+            if (tp.getGameMode() != GameMode.SURVIVAL && tp.getGameMode() != GameMode.ADVENTURE)
+                return "is in " + tp.getGameMode().name().toLowerCase() + " mode";
+            if (Boolean.FALSE.equals(target.getWorld().getGameRuleValue(org.bukkit.GameRule.PVP)))
+                return "can't be hurt: PvP is turned off in this world (/gamerule pvp true)";
         } else if (!config.get().hitMobs()) {
-            return false;
+            return "is a mob, and abilities-hit-mobs is off";
         }
-        if (inSpawnProtection(target.getLocation()) || inSpawnProtection(caster.getLocation())) return false;
+        if (inSpawnProtection(target.getLocation())) return "is inside spawn protection";
+        if (inSpawnProtection(caster.getLocation())) return "can't be hurt while YOU are inside spawn protection";
         // Ask every protection plugin (WorldGuard, claims, ...) whether this hit would be allowed.
         DamageSource src = DamageSource.builder(DamageType.PLAYER_ATTACK)
                 .withCausingEntity(caster).withDirectEntity(caster).build();
@@ -71,7 +79,7 @@ public final class CombatService {
         } finally {
             probing = false;
         }
-        return !probe.isCancelled();
+        return probe.isCancelled() ? "is protected here (a protection plugin blocked the hit)" : null;
     }
 
     public boolean inSpawnProtection(Location loc) {
@@ -102,11 +110,14 @@ public final class CombatService {
     }
 
     /** Normal ability damage (armor applies). Caller should have filtered targets with canHarm. */
-    public void damage(Player caster, LivingEntity target, double amount) {
+    public void damage(Player caster, LivingEntity target, double amount) { damage(caster, target, amount, DamageType.PLAYER_ATTACK); }
+
+    /** Ability damage of a given type (e.g. one shields can't block). Armor still applies unless the type bypasses it. */
+    public void damage(Player caster, LivingEntity target, double amount, DamageType type) {
         if (amount <= 0 || target.isDead()) return;
         double dmg = scale(caster, amount);
         markIfPlayer(caster, target);
-        DamageSource src = DamageSource.builder(DamageType.PLAYER_ATTACK)
+        DamageSource src = DamageSource.builder(type)
                 .withCausingEntity(caster).withDirectEntity(caster).build();
         target.setNoDamageTicks(0);
         abilityDepth++;
