@@ -1,6 +1,6 @@
 # Warseals
 
-A Paper **1.21.11** plugin of medieval PvP ability seals. Every player is bound to one **Warseal**. Hold it in your offhand to gain its passive. Press **F** for its primary ability and **Shift+F** for its secondary. Seals rank up from **Squire** to **Knight** to **Champion**. **Valor** (0–10) is lost on death and won by slaying foes. At 0 your seal is **Tarnished** and stops working.
+A Paper **1.21.11** plugin of medieval PvP ability seals. Every player is bound to one **Warseal**. Hold it in your offhand to gain its passive. Press **F** for its primary ability and **Shift+F** for its secondary (each player can change these keys in `/seal` → Keybinds). Seals rank up from **Squire** to **Knight** to **Champion**. **Valor** (0–10) is lost on death and won by slaying foes. At 0 your seal is **Tarnished** and stops working.
 
 Server-side only. Players need only the resource pack, which the server can push to them on join.
 
@@ -32,7 +32,7 @@ With `resource-pack.self-host: true` (the default), the plugin serves its bundle
 
 ## Trims
 
-Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armor (all 4 pieces) carrying the same trim pattern, in any material, and you get that trim's passives and one ability. Press **Shift+Q** (drop while sneaking) to cast it. You need an item in your hand for this: with an empty hand the game sends the server nothing. The item is not dropped. Server owners can switch the key to double-sneak or F in `trims.key`.
+Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armor (all 4 pieces) carrying the same trim pattern, in any material, and you get that trim's passives and one ability. Press **Shift+Q** (drop while sneaking) to cast it; the item in your hand is not dropped. Shift+Q needs an item in your hand, because with an empty hand the game sends the server nothing. Players who want an empty-hand key can pick **Shift+Jump** or **Double Shift** in Keybinds.
 
 `mode` at the top of `config.yml` picks what the server runs: `both` (default), `seals` or `trims`. Every number below, plus the cooldowns, is in the `trims:` section of `config.yml`, and each trim can be turned off on its own.
 
@@ -41,27 +41,41 @@ Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armo
 | Rib | Fire Resistance; Strength I + Speed I in the Nether | Ghast Bomb (45s): a fireball meteor dealing 4 hearts of armor-piercing damage to everyone in its blast |
 | Vex | No fall damage; Hero of the Village VII | Wings (60s): your chestplate becomes an elytra (same protection) for 15s; punch the air to boost like a rocket, at the cost of hunger, then health |
 | Wild | Absorption you gain is 1 level higher; Speed II | Vine (20s): a vine that damages the player it hits and pulls you to them, or to the block it hits |
-| Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): dash forward behind a lightning spear that damages what it hits |
-| Flow | Triple jump (tap jump twice more in the air); 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
+| Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): dash forward behind a lightning spear that deals 6 hearts to what it hits |
+| Flow | Triple jump: tap jump in mid-air to launch up and forward, twice before landing; 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
 | Dune | Crossbows fire TNT; Haste II | Sand Slip (35s): dash 35 blocks forward, damaging enemies you pass |
-| Shaper | — | Flashbang (40s): a thrown grenade that blinds everyone who looks at it |
-| Host | — | Trap (90s): everyone within 8 blocks can't move or jump for 10s |
+| Shaper | Resistance I; Haste I | Earth Spikes (35s): the ground cracks under every enemy within 8 blocks, then 0.5s later stone spikes burst up, dealing 3.5 hearts and launching them into the air. Step off a crack in time to dodge |
+| Host | — | Trap (60s): everyone within 8 blocks can't move or jump for 10s |
 | Wayfinder | — | Compass (30s): pick a player's head in a menu and track them for 60s |
 | Tide | Throwing a trident riptides you, anywhere (sneak to throw normally); Dolphin's Grace | Whirlpool (45s): sucks in and damages nearby enemies, then flings them away |
 | Ward | +2 hearts; Absorption I after eating | Guard (30s): knock every nearby enemy away and gain Haste II |
 | Silence | Immune to negative effects; hidden from the tab list and from join, quit, kill and death messages | Sonic Screech (60s): 10s of true invisibility (armor and items hidden), Strength II, Speed II and Fire Resistance, plus a roar that damages everyone around |
-| Eye | Ender pearls heal 2 hearts instead of teleporting (3s cooldown); invisibility without particles | Eye Beam (25s): teleport behind the target in your crosshair and hit it with a beam |
+| Eye | Ender pearls heal 2 hearts instead of teleporting (3s cooldown); invisibility without particles | Eye Beam (25s): teleport behind the target in your crosshair and hit it with a beam for 5 hearts |
 | Sentry | Arrows deal +1 heart of armor-piercing damage and curve toward the nearest entity | Explosive Arrows (40s): every arrow you shoot in the next 5s explodes |
 | Coast | Walk on water; Water Breathing | Wave (35s): a huge wave that hits harder the further it travels |
 | Raiser | — | Reverse Knockback (45s): for 20s your hits pull targets toward you instead of pushing them away |
 | Snout | Strength I; faster axe attack cooldown | Quad Chops (60s): 4 axes orbit you for 30s; punch to throw one. They return like a loyalty trident and hit harder the further they fly |
 | Spire | Chorus fruit eaten faster; invisibility, Night Vision and Fire Resistance | Spire Dash (20s): dash 6 blocks up and 9 blocks forward, landing safely |
 
-Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blocks (`tnt-breaks-blocks` / `breaks-blocks`), and ability damage ignores the seal Valor scaling. **`/trim`** opens a menu of all trims, and **`/sealadmin trim <player> <trim>`** dresses a player in a diamond set with that trim (`none` takes it off).
+Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blocks (`tnt-breaks-blocks` / `breaks-blocks`), and ability damage ignores the seal Valor scaling. **`/trim`** (or the **Your Trim** button in `/seal`) opens your trim page, and **`/sealadmin trim <player> <trim>`** dresses a player in a diamond set with that trim (`none` takes it off).
+
+## Keybinds
+
+Every player can choose the key for each ability: open `/seal` → **Keybinds** (or `/seal keys`, `/trim keys`). Left-click an ability for the next key, right-click for the previous one. Two abilities can never share a key: taking a key that's in use swaps the two. The seal item's description always shows your current keys.
+
+| Key | How |
+|---|---|
+| F | Press F (swap hands) |
+| Shift+F | Sneak and press F |
+| Shift+Q | Sneak and press Q. Needs an item in your hand; it isn't dropped |
+| Double Shift | Tap sneak twice quickly |
+| Shift+Jump | Sneak and jump. Works with an empty hand |
+
+Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owners set the defaults in the `keybinds:` section of `config.yml`, or lock everyone to them with `allow-custom: false`. Seal abilities only fire while the seal is in your offhand.
 
 ## GUIs
 
-- **`/seal`**: your seal, both abilities with live cooldowns, passive, Valor, the rank path, Battle Mark status, a **Withdraw Valor** button, the **Seal Codex** (all six seals) and a **Recipe** viewer.
+- **`/seal`**: your seal, both abilities with live cooldowns, passive, Valor, the rank path, Battle Mark status, a **Withdraw Valor** button, the **Seal Codex** (all six seals), a **Recipe** viewer, **Keybinds**, and **Your Trim**: your trim's ability with a live cooldown, its passives and the **Trim Codex** (all 18 trims). On a trims-only server `/seal` opens straight on the trim page.
 - **`/sealadmin`**: every online player at a glance. Click one to:
   - assign any seal, or reroll at random
   - set their rank
@@ -70,6 +84,8 @@ Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blo
   - re-give a lost seal item
   - cleanse their Battle Mark and status effects
   - give them items
+  - give them any trim (a full diamond set), remove it, or reset their trim cooldown
+  - reset their keybinds
 
   The menu also has a **Reload config** button and a "give items to yourself" page.
 
@@ -78,14 +94,14 @@ Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blo
 | Command | Permission | |
 |---|---|---|
 | `/seal` | `warseals.use` (default: everyone) | Opens the menu |
-| `/seal info` / `withdraw [n]` / `codex` / `recipes` | `warseals.use` | |
+| `/seal info` / `withdraw [n]` / `codex` / `recipes` / `trims` / `keys` | `warseals.use` | |
 | `/sealadmin` | `warseals.admin` (default: op) | Opens the admin menu |
 | `/sealadmin give <player> <seal> [tier]` | `warseals.admin` | Also works from console |
 | `/sealadmin settier <player> <squire\|knight\|champion>` | `warseals.admin` | |
 | `/sealadmin setvalor <player> <n>` | `warseals.admin` | |
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
 | `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution` |
-| `/trim` / `trim info` | `warseals.use` | Trims menu / your trim in chat |
+| `/trim` / `trim info` / `codex` / `keys` | `warseals.use` | Your trim page / in chat / all trims / keybinds |
 | `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full diamond set with that trim |
 | `/sealadmin reload` | `warseals.admin` | |
 | — | `warseals.bypass.cooldown` (default: nobody) | Ignore cooldowns |

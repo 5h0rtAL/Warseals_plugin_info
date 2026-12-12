@@ -2,6 +2,9 @@ package dev.warseals.gui;
 
 import dev.warseals.Warseals;
 import dev.warseals.item.SpecialItem;
+import dev.warseals.keys.Bind;
+import dev.warseals.keys.KeyAction;
+import dev.warseals.trim.TrimType;
 import dev.warseals.item.Text;
 import dev.warseals.model.AbilitySlot;
 import dev.warseals.model.SealType;
@@ -43,8 +46,11 @@ public final class PlayerMenus {
                 "<gray>Rank: <white>" + tier.displayName(),
                 tarnished ? "<red>Tarnished" : "<green>Bound to you",
                 "", "<gray>Keep it in your <white>offhand</white> to use it."));
-        m.set(11, abilityIcon(p, type, tier, AbilitySlot.PRIMARY, codex.primary(), true));
-        m.set(15, abilityIcon(p, type, tier, AbilitySlot.SECONDARY, codex.secondary(), tier.atLeast(Tier.KNIGHT)));
+        Runnable abilities = () -> {
+            m.set(11, abilityIcon(p, type, tier, AbilitySlot.PRIMARY, codex.primary(), true));
+            m.set(15, abilityIcon(p, type, tier, AbilitySlot.SECONDARY, codex.secondary(), tier.atLeast(Tier.KNIGHT)));
+        };
+        abilities.run();
         m.set(20, Menu.icon(Icons.passive(type), "<yellow>Passive", "<gray>" + codex.passive(), "",
                 (tier == Tier.CHAMPION ? "<gold>" : "<dark_gray>") + codex.champion()));
 
@@ -72,13 +78,22 @@ public final class PlayerMenus {
         }
         m.button(31, Menu.icon(Material.BOOK, "<gold>Seal Codex", "<gray>Every seal and what it does."), e -> openCodex(p));
         m.button(33, Menu.icon(Material.CRAFTING_TABLE, "<gold>Recipes", "<gray>How to forge scrolls and writs."), e -> openRecipes(p));
+        if (plugin.cfg().trimsOn()) {
+            TrimType trim = plugin.trims().trim(p);
+            m.button(38, Menu.icon(trim == null ? Material.ARMOR_STAND : trim.icon(), "<aqua>Your Trim",
+                    trim == null ? "<gray>No trim yet." : "<" + trim.hex() + ">" + trim.displayName() + " <gray>— " + trim.abilityName(),
+                    "<gray>Armor trims give a second set of powers."), e -> openTrim(p));
+        }
+        m.button(42, Menu.icon(Material.TRIPWIRE_HOOK, "<yellow>Keybinds", "<gray>Choose the key for each ability."),
+                e -> openKeybinds(p, () -> openMain(p)));
         m.button(40, Menu.icon(Material.BARRIER, "<red>Close"), e -> p.closeInventory());
         m.fill(Material.BLACK_STAINED_GLASS_PANE);
         m.open(p);
+        m.live(plugin, p, abilities);
     }
 
     private ItemStack abilityIcon(Player p, SealType type, Tier tier, AbilitySlot slot, String desc, boolean unlocked) {
-        String key = slot == AbilitySlot.PRIMARY ? "[F]" : "[Shift+F]";
+        String key = "[" + plugin.keybinds().label(p, KeyAction.of(slot)) + "]";
         if (!unlocked) {
             return Menu.icon(Material.GRAY_DYE, "<dark_gray>" + key + " " + type.abilityName(slot) + " (locked)",
                     "<gray>" + desc, "", "<red>Unlocks at Knight rank.");
@@ -105,14 +120,162 @@ public final class PlayerMenus {
             Codex.Entry c = Codex.of(t);
             m.set(slots[i], Icons.seal(t, Tier.CHAMPION, Icons.colored(t, "<bold>" + t.displayName()),
                     "<yellow>Passive: <gray>" + c.passive(),
-                    "<yellow>[F] <gray>" + c.primary(),
-                    "<yellow>[Shift+F] <gray>" + c.secondary(),
+                    "<yellow>[" + plugin.keybinds().label(p, KeyAction.SEAL_PRIMARY) + "] <gray>" + c.primary(),
+                    "<yellow>[" + plugin.keybinds().label(p, KeyAction.SEAL_SECONDARY) + "] <gray>" + c.secondary(),
                     "<gold>" + c.champion(),
                     plugin.cfg().enabled(t) ? "" : "<red>Disabled on this server"));
         }
         m.button(22, Menu.icon(Material.ARROW, "<gray>Back"), e -> openMain(p));
         m.fill(Material.GRAY_STAINED_GLASS_PANE);
         m.open(p);
+    }
+
+    // ------------------------------------------------------------------ trims
+
+    /** Your trim: its ability with a live cooldown, its passives, the codex and your keybinds. */
+    public void openTrim(Player p) {
+        TrimType t = plugin.trims().trim(p);
+        boolean seals = plugin.cfg().sealsOn();
+        Menu m = new Menu(5, "<dark_gray>Your Trim");
+        String need = "<gray>Wear all " + plugin.cfg().trimPiecesNeeded() + " armor pieces with the same";
+        if (t == null) {
+            m.set(13, Menu.icon(Material.ARMOR_STAND, "<gray>No trim", need, "<gray>trim pattern, in any material.",
+                    "", "<dark_gray>See the Trim Codex for all 18."));
+        } else {
+            m.set(13, Menu.glow(Menu.icon(t.icon(), "<" + t.hex() + "><bold>" + t.displayName() + " Trim",
+                    "<green>Active", "", need, "<gray>trim pattern to keep it."), true));
+            Runnable ability = () -> m.set(11, trimAbilityIcon(p, t));
+            ability.run();
+            m.set(15, Menu.icon(Material.GLOWSTONE_DUST, "<yellow>Passives", wrap(t.passiveText())));
+            m.live(plugin, p, ability);
+        }
+        m.button(29, Menu.icon(Material.BOOK, "<gold>Trim Codex", "<gray>Every trim and what it does."), e -> openTrimCodex(p));
+        m.button(31, Menu.icon(Material.TRIPWIRE_HOOK, "<yellow>Keybinds", "<gray>Choose the key for each ability."),
+                e -> openKeybinds(p, () -> openTrim(p)));
+        m.set(33, Menu.icon(Material.SMITHING_TABLE, "<gold>How trims work", need, "<gray>trim pattern (any material).",
+                "<gray>Trims are found in structures and", "<gray>applied at a smithing table."));
+        if (seals) m.button(36, Menu.icon(Material.ARROW, "<gray>Back to your seal"), e -> openMain(p));
+        m.button(40, Menu.icon(Material.BARRIER, "<red>Close"), e -> p.closeInventory());
+        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.open(p);
+    }
+
+    private ItemStack trimAbilityIcon(Player p, TrimType t) {
+        long left = plugin.trims().remainingMillis(p);
+        List<String> lore = new java.util.ArrayList<>(List.of(wrap(t.abilityText())));
+        lore.add("");
+        lore.add("<gray>Cooldown: <white>" + fmt(plugin.cfg().trimStat(t, "ability.cooldown")) + "s");
+        lore.add(left > 0 ? "<red>Ready in " + ((left + 999) / 1000) + "s" : "<green>Ready");
+        return Menu.icon(Material.NETHER_STAR, "<" + t.hex() + ">[" + plugin.keybinds().label(p, KeyAction.TRIM) + "] " + t.abilityName(),
+                lore.toArray(new String[0]));
+    }
+
+    public void openTrimCodex(Player p) {
+        Menu m = new Menu(4, "<dark_gray>Trim Codex");
+        TrimType mine = plugin.trims().trim(p);
+        String key = plugin.keybinds().label(p, KeyAction.TRIM);
+        int slot = 0;
+        for (TrimType t : TrimType.values()) {
+            boolean own = t == mine;
+            List<String> lore = new java.util.ArrayList<>();
+            lore.add("<yellow>Passives");
+            lore.addAll(List.of(wrap(t.passiveText())));
+            lore.add("");
+            lore.add("<yellow>[" + key + "] " + t.abilityName() + " <dark_gray>(" + fmt(plugin.cfg().trimStat(t, "ability.cooldown")) + "s)");
+            lore.addAll(List.of(wrap(t.abilityText())));
+            lore.add("");
+            lore.add(plugin.cfg().trimEnabled(t) ? "<dark_gray>Wear a full set with this trim." : "<red>Disabled on this server.");
+            m.set(slot++, Menu.glow(Menu.icon(t.icon(), "<" + t.hex() + ">" + t.displayName() + (own ? " <green>(yours)" : ""),
+                    lore.toArray(new String[0])), own));
+        }
+        m.button(31, Menu.icon(Material.ARROW, "<gray>Back"), e -> openTrim(p));
+        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        m.open(p);
+    }
+
+    /** Splits a long description into lore lines of about 36 characters. */
+    static String[] wrap(String text) {
+        List<String> lines = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (line.length() > 0 && line.length() + word.length() > 36) { lines.add("<gray>" + line); line.setLength(0); }
+            if (line.length() > 0) line.append(' ');
+            line.append(word);
+        }
+        if (line.length() > 0) lines.add("<gray>" + line);
+        return lines.toArray(new String[0]);
+    }
+
+    // ------------------------------------------------------------------ keybinds
+
+    /** One button per ability: click for the next key, right-click for the previous. Keys never clash. */
+    public void openKeybinds(Player p, Runnable back) {
+        Menu m = new Menu(3, "<dark_gray>Keybinds");
+        boolean custom = plugin.cfg().keybindsCustom();
+        List<KeyAction> actions = plugin.keybinds().actions();
+        int[] slots = actions.size() == 3 ? new int[]{11, 13, 15} : actions.size() == 2 ? new int[]{11, 15} : new int[]{13};
+        java.util.Map<KeyAction, Bind> now = plugin.keybinds().all(p);
+        for (int i = 0; i < actions.size(); i++) {
+            KeyAction a = actions.get(i);
+            Bind cur = now.get(a);
+            List<String> lore = new java.util.ArrayList<>();
+            lore.add("<gray>" + abilityName(p, a));
+            lore.add("");
+            for (Bind b : Bind.values()) {
+                KeyAction owner = null;
+                for (var en : now.entrySet()) if (en.getValue() == b && actions.contains(en.getKey())) owner = en.getKey();
+                lore.add((b == cur ? "<green>▶ " : "<dark_gray>  ") + b.label()
+                        + (owner != null && owner != a ? " <dark_gray>(" + owner.label() + ")" : ""));
+            }
+            lore.add("");
+            lore.add("<gray>" + cur.hint());
+            lore.add("");
+            if (custom) {
+                lore.add("<yellow>Left-click: <white>next key");
+                lore.add("<yellow>Right-click: <white>previous key");
+            } else {
+                lore.add("<red>Keybinds are fixed on this server.");
+            }
+            ItemStack icon = Menu.icon(keyIcon(a), "<gold>" + a.label() + ": <white>" + cur.label(), lore.toArray(new String[0]));
+            m.button(slots[i], icon, e -> {
+                if (!custom) return;
+                Bind next = e.isRightClick() ? cur.previous() : cur.next();
+                KeyAction swapped = plugin.keybinds().set(p, a, next);
+                p.playSound(p.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.6f, 1.4f);
+                if (swapped != null && actions.contains(swapped)) {
+                    p.sendMessage(Text.msg("<gray>" + a.label() + " is now on <white>" + next.label()
+                            + "<gray>; " + swapped.label() + " moved to <white>" + plugin.keybinds().label(p, swapped) + "<gray>."));
+                }
+                openKeybinds(p, back);
+            });
+        }
+        if (custom) {
+            m.button(18, Menu.icon(Material.WATER_BUCKET, "<aqua>Reset to server defaults"), e -> {
+                plugin.keybinds().reset(p);
+                openKeybinds(p, back);
+            });
+        }
+        m.button(22, Menu.icon(Material.ARROW, "<gray>Back"), e -> back.run());
+        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        m.open(p);
+    }
+
+    private String abilityName(Player p, KeyAction a) {
+        if (a == KeyAction.TRIM) {
+            TrimType t = plugin.trims().trim(p);
+            return t == null ? "Your trim's ability (no trim yet)" : t.displayName() + " trim: " + t.abilityName();
+        }
+        SealType type = plugin.store().type(p);
+        String name = type.displayName() + ": " + type.abilityName(a.slot());
+        return a == KeyAction.SEAL_SECONDARY && !plugin.store().tier(p).atLeast(Tier.KNIGHT) ? name + " (Knight rank)" : name;
+    }
+
+    private static Material keyIcon(KeyAction a) {
+        return switch (a) {
+            case SEAL_PRIMARY -> Material.IRON_SWORD;
+            case SEAL_SECONDARY -> Material.GOLDEN_SWORD;
+            case TRIM -> Material.NETHER_STAR;
+        };
     }
 
     // ------------------------------------------------------------------ recipes

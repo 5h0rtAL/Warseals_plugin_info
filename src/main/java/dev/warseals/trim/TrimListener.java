@@ -6,7 +6,6 @@ import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import dev.warseals.Warseals;
 import dev.warseals.item.Keys;
 import dev.warseals.trim.ability.OffenseAbilities;
-import dev.warseals.trim.ability.UtilityAbilities;
 import dev.warseals.trim.ability.WayfinderCompass;
 import dev.warseals.trim.ability.Wings;
 import io.papermc.paper.event.entity.EntityLoadCrossbowEvent;
@@ -22,7 +21,6 @@ import org.bukkit.entity.LargeFireball;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.entity.Snowball;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.Trident;
 import org.bukkit.entity.WindCharge;
@@ -45,10 +43,7 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.event.player.PlayerToggleFlightEvent;
-import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -120,28 +115,10 @@ public final class TrimListener implements Listener {
 
     // ------------------------------------------------------------------ ability key
 
+    /** The Wayfinder compass can't be dropped. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent e) {
-        Player p = e.getPlayer();
-        if (WayfinderCompass.isCompass(e.getItemDrop().getItemStack())) { e.setCancelled(true); return; }
-        if (!plugin.cfg().trimKey().equals("sneak-drop") || !p.isSneaking() || trims().trim(p) == null) return;
-        e.setCancelled(true);
-        trims().activate(p);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onSneak(PlayerToggleSneakEvent e) {
-        if (!e.isSneaking() || !plugin.cfg().trimKey().equals("double-sneak")) return;
-        if (trims().trim(e.getPlayer()) != null && trims().doubleSneak(e.getPlayer())) trims().activate(e.getPlayer());
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onSwap(PlayerSwapHandItemsEvent e) {
-        Player p = e.getPlayer();
-        if (!plugin.cfg().trimKey().equals("swap") || trims().trim(p) == null) return;
-        if (plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p)) return; // the seal owns F
-        e.setCancelled(true);
-        trims().activate(p);
+        if (WayfinderCompass.isCompass(e.getItemDrop().getItemStack())) e.setCancelled(true);
     }
 
     /** Punches: Vex boosts, Snout throws an axe. */
@@ -261,10 +238,6 @@ public final class TrimListener implements Listener {
 
     // ------------------------------------------------------------------ movement passives
 
-    @EventHandler(ignoreCancelled = true)
-    public void onFlightToggle(PlayerToggleFlightEvent e) {
-        if (e.isFlying() && trims().airJump(e.getPlayer())) e.setCancelled(true);
-    }
 
     @EventHandler(ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
@@ -361,8 +334,6 @@ public final class TrimListener implements Listener {
         Player shooter = pr.getShooter() instanceof Player sp ? sp : null;
         if (pr instanceof LargeFireball && pdc.has(Keys.GHAST_BOMB, PersistentDataType.BYTE)) {
             OffenseAbilities.ghastBombHit(plugin, pr, shooter);
-        } else if (pr instanceof Snowball && pdc.has(Keys.FLASHBANG, PersistentDataType.BYTE)) {
-            UtilityAbilities.detonate(plugin, shooter, pr.getLocation());
         } else if (pr instanceof AbstractArrow && pdc.has(Keys.EXPLOSIVE_ARROW, PersistentDataType.BYTE)) {
             pdc.remove(Keys.EXPLOSIVE_ARROW);
             float power = (float) stat(TrimType.SENTRY, "ability.explosion-power");

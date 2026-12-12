@@ -3,6 +3,7 @@ package dev.warseals.data;
 import dev.warseals.config.SealsConfig;
 import dev.warseals.item.Keys;
 import dev.warseals.item.SealItems;
+import dev.warseals.model.AbilitySlot;
 import dev.warseals.model.SealData;
 import dev.warseals.model.SealType;
 import dev.warseals.model.Tier;
@@ -25,7 +26,13 @@ import java.util.function.Supplier;
 public final class PlayerStore {
     private final Supplier<SealsConfig> config;
 
+    private java.util.function.BiFunction<Player, AbilitySlot, String> keyLabel =
+            (p, slot) -> slot == AbilitySlot.PRIMARY ? "F" : "Shift+F";
+
     public PlayerStore(Supplier<SealsConfig> config) { this.config = config; }
+
+    /** How the seal item names each ability's key for its owner. */
+    public void setKeyLabels(java.util.function.BiFunction<Player, AbilitySlot, String> keyLabel) { this.keyLabel = keyLabel; }
 
     public boolean hasSeal(Player p) { return p.getPersistentDataContainer().has(Keys.PLAYER_TYPE, PersistentDataType.STRING); }
 
@@ -82,7 +89,10 @@ public final class PlayerStore {
         if (findOwnSealSlot(p) < 0) give(p, freshItem(p));
     }
 
-    public ItemStack freshItem(Player p) { return SealItems.create(type(p), tier(p), p.getUniqueId(), tarnished(p)); }
+    public ItemStack freshItem(Player p) {
+        return SealItems.create(type(p), tier(p), p.getUniqueId(), tarnished(p),
+                keyLabel.apply(p, AbilitySlot.PRIMARY), keyLabel.apply(p, AbilitySlot.SECONDARY));
+    }
 
     /** Replace the carried seal with an up-to-date copy (type/tier/tarnish changed). */
     public void refreshSeal(Player p) {

@@ -176,14 +176,28 @@ seals:
       shatter-damage: 6.0             # armor-piercing, capped
 
 # ============================================================
+#  Keybinds: the default key for each ability. Players can pick their own
+#  in /seal -> Keybinds (unless allow-custom is false). Keys:
+#    f             press F (swap hands)
+#    shift-f       sneak + F
+#    shift-q       sneak + Q (drop). Needs any item in your hand; it isn't dropped.
+#    double-shift  tap sneak twice quickly
+#    shift-jump    sneak + jump (works with an empty hand)
+#  Seal abilities only fire while your seal is in your offhand.
+# ============================================================
+keybinds:
+  allow-custom: true
+  seal-primary: f
+  seal-secondary: shift-f
+  trim: shift-q
+
+# ============================================================
 #  Trims: wear a FULL SET (all 4 pieces) with the same armor trim
 #  pattern, any material, to get that trim's passives and ability.
-#  Trim ability key: Shift + Q (the drop key while sneaking, holding
-#  any item; the item is not dropped). Numbers are plain values here,
-#  no tier lists. Damage in HP (2 HP = 1 heart), times in seconds.
+#  The ability key is set under "keybinds" below. Numbers are plain
+#  values here, no tier lists. Damage in HP (2 HP = 1 heart), times in seconds.
 # ============================================================
 trims:
-  key: sneak-drop          # sneak-drop (Shift+Q) | double-sneak (tap Shift twice) | swap (F, only without a seal in offhand)
   pieces-needed: 4         # matching trimmed pieces needed (4 = full set)
   # "effects" lists are permanent potion effects: "<effect>:<level>" (level 1 = I)
 
@@ -224,11 +238,12 @@ trims:
     ability:                 # Conduct
       cooldown: 30
       distance: 14
-      damage: 8
+      damage: 12
   flow:
     enabled: true
-    extra-jumps: 2                 # triple jump = 2 extra jumps in the air
-    jump-velocity: 0.6
+    extra-jumps: 2                 # triple jump = 2 extra jumps in the air (tap jump while airborne)
+    jump-velocity: 0.8             # upward launch of each air jump
+    jump-forward: 0.6              # push toward where you look on each air jump
     wind-charge-refund-chance: 0.25
     ability:                 # Heavenscent
       cooldown: 40
@@ -248,16 +263,17 @@ trims:
       damage: 6
   shaper:
     enabled: true
-    ability:                 # Flashbang
-      cooldown: 40
-      fuse: 1.5                    # seconds, or on impact
-      radius: 10
-      blind-seconds: 6             # for those looking toward the flash
-      glance-seconds: 2            # for those looking away
+    effects: ["resistance:1", "haste:1"]
+    ability:                 # Earth Spikes
+      cooldown: 35
+      radius: 8                    # enemies this close get a spike under them
+      warning: 0.5                 # seconds the ground cracks before the spikes burst (time to dodge)
+      damage: 7
+      launch: 1.1                  # how hard the spikes throw targets upward
   host:
     enabled: true
     ability:                 # Trap
-      cooldown: 90
+      cooldown: 60
       radius: 8
       seconds: 10
   wayfinder:
@@ -311,7 +327,7 @@ trims:
     ability:                 # Eye Beam
       cooldown: 25
       range: 30
-      damage: 6
+      damage: 10
   sentry:
     enabled: true
     arrow-true-damage: 2           # 1 heart of armor-piercing damage on every arrow hit

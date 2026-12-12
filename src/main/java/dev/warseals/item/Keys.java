@@ -7,7 +7,7 @@ import org.bukkit.plugin.Plugin;
 public final class Keys {
     public static NamespacedKey SEAL_TYPE, SEAL_TIER, SEAL_OWNER, SPECIAL, DEBRIS,
             PLAYER_VALOR, PLAYER_TYPE, PLAYER_TIER, MOD_RENT_MAIL, MOD_SHACKLE_SPEED, MOD_SHACKLE_JUMP, MOD_GIANT_KB,
-            MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, WINGS, WAYFINDER, GHAST_BOMB, FLASHBANG, EXPLOSIVE_ARROW;
+            MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, WINGS, WAYFINDER, GHAST_BOMB, EXPLOSIVE_ARROW;
 
     private Keys() { }
 
@@ -31,7 +31,6 @@ public final class Keys {
         WINGS = new NamespacedKey(plugin, "wings_until");
         WAYFINDER = new NamespacedKey(plugin, "wayfinder_compass");
         GHAST_BOMB = new NamespacedKey(plugin, "ghast_bomb");
-        FLASHBANG = new NamespacedKey(plugin, "flashbang");
         EXPLOSIVE_ARROW = new NamespacedKey(plugin, "explosive_arrow");
     }
 

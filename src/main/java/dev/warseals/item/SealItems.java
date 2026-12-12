@@ -21,6 +21,10 @@ public final class SealItems {
     private SealItems() { }
 
     public static ItemStack create(SealType type, Tier tier, UUID owner, boolean tarnished) {
+        return create(type, tier, owner, tarnished, "F", "Shift+F");
+    }
+
+    public static ItemStack create(SealType type, Tier tier, UUID owner, boolean tarnished, String primaryKey, String secondaryKey) {
         ItemStack stack = new ItemStack(Material.AMETHYST_SHARD);
         ItemMeta meta = stack.getItemMeta();
         String hex = type.color().asHexString();
@@ -31,10 +35,10 @@ public final class SealItems {
         lore.add(Text.item("<gray>Rank: <white>" + tier.displayName()));
         lore.add(Text.item(""));
         lore.add(Text.item("<gray>Hold in <white>offhand</white> to bear its power."));
-        lore.add(Text.item("<" + hex + ">[F]</" + hex + "> <white>" + type.abilityName(AbilitySlot.PRIMARY)));
+        lore.add(Text.item("<" + hex + ">[" + primaryKey + "]</" + hex + "> <white>" + type.abilityName(AbilitySlot.PRIMARY)));
         lore.add(tier.atLeast(Tier.KNIGHT)
-                ? Text.item("<" + hex + ">[Shift+F]</" + hex + "> <white>" + type.abilityName(AbilitySlot.SECONDARY))
-                : Text.item("<dark_gray>[Shift+F] " + type.abilityName(AbilitySlot.SECONDARY) + " — needs Knight rank"));
+                ? Text.item("<" + hex + ">[" + secondaryKey + "]</" + hex + "> <white>" + type.abilityName(AbilitySlot.SECONDARY))
+                : Text.item("<dark_gray>[" + secondaryKey + "] " + type.abilityName(AbilitySlot.SECONDARY) + " — needs Knight rank"));
         lore.add(Text.item(""));
         if (tarnished) lore.add(Text.item("<red>Tarnished: your Valor is spent. A Writ of Absolution restores it."));
         lore.add(Text.item("<dark_purple>Soulbound"));

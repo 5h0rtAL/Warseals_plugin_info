@@ -5,7 +5,6 @@ import dev.warseals.gui.Menu;
 import dev.warseals.item.SealItems;
 import dev.warseals.item.SpecialItem;
 import dev.warseals.item.Text;
-import dev.warseals.model.AbilitySlot;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
 import org.bukkit.Bukkit;
@@ -30,7 +29,6 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -125,13 +123,6 @@ public final class SealListener implements Listener {
 
     // ------------------------------------------------------------------ activation
 
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onSwap(PlayerSwapHandItemsEvent e) {
-        Player p = e.getPlayer();
-        if (!plugin.cfg().sealsOn() || !plugin.store().sealInOffhand(p)) return; // pressing F to *equip* the seal is allowed
-        e.setCancelled(true);
-        plugin.abilities().activate(p, p.isSneaking() ? AbilitySlot.SECONDARY : AbilitySlot.PRIMARY);
-    }
 
     // ------------------------------------------------------------------ soulbound
 

@@ -90,7 +90,18 @@ public final class SealsConfig {
 
     // ---- trims ----
     public boolean trimEnabled(dev.warseals.trim.TrimType t) { return cfg.getBoolean("trims." + t.id() + ".enabled", true); }
-    public String trimKey() { return cfg.getString("trims.key", "sneak-drop").toLowerCase(java.util.Locale.ROOT); }
+
+    // ---- keybinds ----
+    public boolean keybindsCustom() { return cfg.getBoolean("keybinds.allow-custom", true); }
+
+    /** The server's default key id for "seal-primary", "seal-secondary" or "trim". */
+    public String defaultBind(String action, String fallback) {
+        // Older configs set the trim key as trims.key: honour it unless keybinds.trim is set in the file.
+        if (action.equals("trim") && cfg.contains("trims.key", true) && !cfg.contains("keybinds.trim", true)) {
+            return cfg.getString("trims.key", fallback);
+        }
+        return cfg.getString("keybinds." + action, fallback);
+    }
     public int trimPiecesNeeded() { return Math.max(1, Math.min(4, cfg.getInt("trims.pieces-needed", 4))); }
     public boolean trimFlag(dev.warseals.trim.TrimType t, String key, boolean def) { return cfg.getBoolean("trims." + t.id() + "." + key, def); }
     public java.util.List<String> trimList(dev.warseals.trim.TrimType t, String key) { return cfg.getStringList("trims." + t.id() + "." + key); }

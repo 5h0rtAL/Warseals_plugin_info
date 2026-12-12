@@ -39,7 +39,7 @@ In Minecraft Java 1.21.11: **Multiplayer → Add Server**. For the address:
 
 When asked to download the server resource pack, choose **Yes**. Without it, seals look like plain amethyst shards.
 
-Then type `/seal` to see your seal. Hold it in your **offhand** and press **F** (or **Shift+F**) to use its abilities.
+Then type `/seal` to see your seal. Hold it in your **offhand** and press **F** (or **Shift+F**) to use its abilities. Wearing a full armor set with one trim pattern also gives a trim power (**Shift+Q** while holding any item). Change any key in `/seal` → **Keybinds**.
 
 ## 5. Day to day
 

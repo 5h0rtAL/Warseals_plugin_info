@@ -2,11 +2,15 @@ package dev.warseals.trim.ability;
 
 import dev.warseals.Warseals;
 import dev.warseals.fx.Fx;
-import dev.warseals.item.Keys;
 import dev.warseals.trim.TrimContext;
 import dev.warseals.trim.TrimType;
-import org.bukkit.Color;
-import org.bukkit.FluidCollisionMode;
+import org.bukkit.Bukkit;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.type.PointedDripstone;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.util.Transformation;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -14,59 +18,102 @@ import org.bukkit.Sound;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Snowball;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /** Shaper, Host, Tide, Ward and Silence abilities. */
 public final class UtilityAbilities {
     private UtilityAbilities() { }
 
-    // ------------------------------------------------------------------ Shaper: Flashbang
+    // ------------------------------------------------------------------ Shaper: Earth Spikes
 
-    public static boolean flashbang(TrimContext c) {
+    private static final PointedDripstone.Thickness[] SPIKE = {
+            PointedDripstone.Thickness.BASE, PointedDripstone.Thickness.MIDDLE, PointedDripstone.Thickness.TIP};
+
+    /**
+     * The ground cracks under every enemy nearby, then a stone spike bursts up from each crack:
+     * damage and a launch upward. Whoever steps off the crack in time is spared.
+     */
+    public static boolean earthSpikes(TrimContext c) {
         Player p = c.player();
-        Snowball sb = p.launchProjectile(Snowball.class, p.getEyeLocation().getDirection().multiply(1.3));
-        sb.setItem(new ItemStack(Material.FIREWORK_STAR));
-        sb.getPersistentDataContainer().set(Keys.FLASHBANG, PersistentDataType.BYTE, (byte) 1);
-        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 1f, 0.6f);
-        c.later(Math.max(1, c.ticks("fuse")), () -> {
-            if (sb.isValid()) { detonate(c.plugin(), p, sb.getLocation()); sb.remove(); }
+        double radius = c.stat("radius");
+        List<LivingEntity> foes = c.combat().enemiesNear(p, p.getLocation(), radius);
+        if (foes.isEmpty()) {
+            c.h().explainMiss("Earth Spikes", p.getLocation(), radius);
+            return false;
+        }
+        int warn = Math.max(1, c.ticks("warning"));
+        double damage = c.stat("damage");
+        double launch = c.stat("launch");
+        List<Location> spots = new ArrayList<>();
+        for (LivingEntity e : foes) spots.add(c.h().groundUnder(e));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.8f, 0.5f);
+        p.getWorld().spawnParticle(Particle.BLOCK, p.getLocation(), 40, 1.2, 0.1, 1.2, Material.STONE.createBlockData());
+        c.repeat(2, t -> {
+            if (t >= warn) return false;
+            for (Location at : spots) {
+                at.getWorld().spawnParticle(Particle.BLOCK, at.clone().add(0, 0.1, 0), 8, 0.4, 0.05, 0.4, Material.STONE.createBlockData());
+                if (t % 6 == 0) at.getWorld().playSound(at, Sound.BLOCK_STONE_HIT, 1f, 0.6f);
+            }
+            return true;
+        });
+        Set<UUID> struck = new HashSet<>();
+        c.later(warn, () -> {
+            for (Location at : spots) {
+                burst(c.plugin(), at);
+                for (LivingEntity e : at.getNearbyLivingEntities(1.3, 2.5)) {
+                    if (e.equals(p) || !c.combat().canHarm(p, e) || !struck.add(e.getUniqueId())) continue;
+                    c.combat().damageExact(p, e, damage, DamageType.STALAGMITE);
+                    Vector v = e.getVelocity();
+                    e.setVelocity(new Vector(v.getX() * 0.3, launch, v.getZ() * 0.3));
+                }
+            }
+            if (struck.isEmpty()) c.fail("Everyone stepped off the cracks in time.");
         });
         return true;
     }
 
-    /** Everyone who can see the flash is blinded: longer if they were looking toward it. */
-    public static void detonate(Warseals plugin, Player shooter, Location at) {
-        double radius = plugin.cfg().trimStat(TrimType.SHAPER, "ability.radius");
-        int blind = (int) Math.round(plugin.cfg().trimStat(TrimType.SHAPER, "ability.blind-seconds") * 20);
-        int glance = (int) Math.round(plugin.cfg().trimStat(TrimType.SHAPER, "ability.glance-seconds") * 20);
-        at.getWorld().spawnParticle(Particle.FLASH, at, 3, 0.2, 0.2, 0.2, 0, Color.WHITE);
-        at.getWorld().spawnParticle(Particle.END_ROD, at, 80, 0.5, 0.5, 0.5, 0.4);
-        at.getWorld().spawnParticle(Particle.DUST, at, 60, 1.5, 1.5, 1.5, 0, Fx.dust(0xFFFFFF, 2.5f));
-        at.getWorld().playSound(at, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 3f, 1.8f);
-        at.getWorld().playSound(at, Sound.BLOCK_BELL_RESONATE, 1.5f, 2f);
-        if (shooter == null) return;
-        for (LivingEntity e : plugin.combat().enemiesNear(shooter, at, radius)) {
-            Location eye = e.getEyeLocation();
-            Vector to = at.toVector().subtract(eye.toVector());
-            double dist = to.length();
-            if (dist > 0.3 && eye.getWorld().rayTraceBlocks(eye, to.clone().normalize(), dist, FluidCollisionMode.NEVER, true) != null) continue;
-            // too close to look away from, or facing it
-            boolean looking = dist <= 2.0 || eye.getDirection().dot(to.normalize()) > 0.4;
-            int ticks = looking ? blind : glance;
-            if (ticks <= 0) continue;
-            e.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, ticks, 0));
-            if (looking) {
-                e.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, ticks, 0));
-                e.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, ticks, 0));
-            }
+    /** A stone spike rising out of the ground, then sinking back after a moment. */
+    private static void burst(Warseals plugin, Location at) {
+        at.getWorld().playSound(at, Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.2f, 0.6f);
+        at.getWorld().playSound(at, Sound.BLOCK_POINTED_DRIPSTONE_LAND, 1.5f, 0.7f);
+        at.getWorld().spawnParticle(Particle.BLOCK, at.clone().add(0, 0.3, 0), 50, 0.5, 0.3, 0.5, Material.STONE.createBlockData());
+        List<BlockDisplay> parts = new ArrayList<>();
+        for (int i = 0; i < SPIKE.length; i++) {
+            PointedDripstone data = (PointedDripstone) Material.POINTED_DRIPSTONE.createBlockData();
+            data.setVerticalDirection(BlockFace.UP);
+            data.setThickness(SPIKE[i]);
+            float y = i;
+            parts.add(at.getWorld().spawn(at.clone(), BlockDisplay.class, d -> {
+                d.setBlock(data);
+                d.setPersistent(false);
+                d.setTransformation(spike(y - 3.2f));
+            }));
         }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> move(parts, 0f, 3), 1);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> move(parts, -3.2f, 8), 30);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> parts.forEach(BlockDisplay::remove), 40);
+    }
+
+    private static void move(List<BlockDisplay> parts, float base, int ticks) {
+        for (int i = 0; i < parts.size(); i++) {
+            BlockDisplay d = parts.get(i);
+            if (!d.isValid()) continue;
+            d.setInterpolationDelay(0);
+            d.setInterpolationDuration(ticks);
+            d.setTransformation(spike(base + i));
+        }
+    }
+
+    private static Transformation spike(float y) {
+        return new Transformation(new Vector3f(-1f, y, -1f), new AxisAngle4f(), new Vector3f(2f, 1f, 2f), new AxisAngle4f());
     }
 
     // ------------------------------------------------------------------ Host: Trap

@@ -45,6 +45,16 @@ public class Menu implements InventoryHolder {
 
     public void open(Player p) { p.openInventory(inventory); }
 
+    /** Runs update every second while this menu stays open for the player (live cooldowns). */
+    public void live(org.bukkit.plugin.Plugin plugin, Player p, Runnable update) {
+        new org.bukkit.scheduler.BukkitRunnable() {
+            @Override public void run() {
+                if (!p.isOnline() || p.getOpenInventory().getTopInventory().getHolder() != Menu.this) { cancel(); return; }
+                update.run();
+            }
+        }.runTaskTimer(plugin, 20, 20);
+    }
+
     void handle(InventoryClickEvent e) {
         Consumer<InventoryClickEvent> b = buttons.get(e.getRawSlot());
         if (b != null) b.accept(e);

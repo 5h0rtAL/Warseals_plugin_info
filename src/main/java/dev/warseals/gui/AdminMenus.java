@@ -6,6 +6,8 @@ import dev.warseals.item.SpecialItem;
 import dev.warseals.item.Text;
 import dev.warseals.model.SealType;
 import dev.warseals.model.Tier;
+import dev.warseals.trim.TrimKit;
+import dev.warseals.trim.TrimType;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -68,7 +70,14 @@ public final class AdminMenus {
                 "<gray>Rank: <white>" + plugin.store().tier(t).displayName(),
                 "<gray>Valor: <white>" + plugin.store().valor(t) + (plugin.store().tarnished(t) ? " <red>(Tarnished)" : ""),
                 plugin.combat().isMarked(t) ? "<gold>⚑ Battle Marked" : "<dark_gray>Not in battle",
+                trimLine(t),
                 "", "<yellow>Click to manage"};
+    }
+
+    private String trimLine(Player t) {
+        if (!plugin.cfg().trimsOn()) return "";
+        TrimType tt = plugin.trims().trim(t);
+        return "<gray>Trim: " + (tt == null ? "<dark_gray>none" : "<" + tt.hex() + ">" + tt.displayName());
     }
 
     private static ItemStack head(Player t, String name, String... lore) {
@@ -166,7 +175,57 @@ public final class AdminMenus {
                     plugin.combat().clearMark(p);
                     log(admin, "cleansed " + p.getName());
                 }, refresh)));
+        if (plugin.cfg().trimsOn()) {
+            TrimType cur = plugin.trims().trim(t);
+            m.button(46, Menu.icon(cur == null ? Material.ARMOR_STAND : cur.icon(), "<aqua>Trims",
+                    "<gray>Current: " + (cur == null ? "<dark_gray>none" : "<" + cur.hex() + ">" + cur.displayName()),
+                    "<gray>Give or remove a trim."), guarded(admin, () -> openTrims(admin, targetId)));
+        }
+        m.button(52, Menu.icon(Material.TRIPWIRE_HOOK, "<yellow>Reset keybinds", "<gray>Back to the server's default keys."),
+                guarded(admin, () -> online(admin, targetId, p -> {
+                    plugin.keybinds().reset(p);
+                    log(admin, "reset " + p.getName() + "'s keybinds");
+                }, refresh)));
         m.button(53, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
+        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.open(admin);
+    }
+
+    // ------------------------------------------------------------------ trims
+
+    /** Click a trim to dress the player in a full diamond set with it. */
+    public void openTrims(Player admin, UUID targetId) {
+        Player t = Bukkit.getPlayer(targetId);
+        if (t == null) { admin.sendMessage(Text.msg("<red>That player went offline.")); openPlayers(admin, 0); return; }
+        TrimType cur = plugin.trims().trim(t);
+        Menu m = new Menu(5, "<dark_red>Trims <gray>→ " + t.getName());
+        Runnable refresh = () -> openTrims(admin, targetId);
+        int slot = 0;
+        for (TrimType tt : TrimType.values()) {
+            ItemStack icon = Menu.icon(tt.icon(), "<" + tt.hex() + ">" + tt.displayName(),
+                    "<gray>" + tt.abilityName(),
+                    tt == cur ? "<green>Current trim" : "<yellow>Click to give a full diamond set",
+                    plugin.cfg().trimEnabled(tt) ? "" : "<red>Disabled on this server");
+            m.button(slot++, Menu.glow(icon, tt == cur), guarded(admin, () -> online(admin, targetId, p -> {
+                TrimKit.equip(p, tt);
+                plugin.trims().recompute(p);
+                log(admin, "gave " + p.getName() + " the " + tt.displayName() + " trim");
+                p.sendMessage(Text.msg("<gray>An admin gave you the <" + tt.hex() + ">" + tt.displayName() + "</" + tt.hex() + "> trim."));
+            }, refresh)));
+        }
+        m.set(31, head(t, "<yellow>" + t.getName(), trimLine(t)));
+        m.button(36, Menu.icon(Material.ARROW, "<gray>Back"), guarded(admin, () -> openPanel(admin, targetId)));
+        m.button(38, Menu.icon(Material.GRINDSTONE, "<red>Remove trim", "<gray>Takes the trim off every armor piece worn."),
+                guarded(admin, () -> online(admin, targetId, p -> {
+                    TrimKit.strip(p);
+                    plugin.trims().recompute(p);
+                    log(admin, "removed " + p.getName() + "'s trim");
+                }, refresh)));
+        m.button(40, Menu.icon(Material.CLOCK, "<aqua>Reset trim cooldown"), guarded(admin, () -> online(admin, targetId, p -> {
+            plugin.trims().resetCooldowns(p);
+            log(admin, "reset " + p.getName() + "'s trim cooldown");
+        }, refresh)));
+        m.button(44, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
         m.fill(Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
     }

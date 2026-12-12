@@ -4,6 +4,7 @@ import dev.warseals.Warseals;
 import dev.warseals.combat.StatusService;
 import dev.warseals.fx.Fx;
 import dev.warseals.item.Keys;
+import dev.warseals.keys.KeyAction;
 import dev.warseals.item.Text;
 import dev.warseals.rules.Cooldowns;
 import dev.warseals.trim.ability.MobilityAbilities;
@@ -72,11 +73,9 @@ public final class TrimService {
     private final Map<UUID, Long> reverseUntil = new HashMap<>();
     private final Map<UUID, Long> screechUntil = new HashMap<>();
     private final Map<UUID, Long> trappedUntil = new HashMap<>();
-    private final Map<UUID, Long> doubleSneak = new HashMap<>();
 
     // Flow triple jump
     private final Map<UUID, Integer> jumpsLeft = new HashMap<>();
-    private final Set<UUID> ownsFlight = new HashSet<>();
     // Coast: blocks shown to that player as water you can stand on
     private final Map<UUID, Set<Block>> fakeWater = new HashMap<>();
     // Dune TNT and Sentry homing arrows
@@ -100,7 +99,7 @@ public final class TrimService {
         abilities.put(TrimType.BOLT, OffenseAbilities::conduct);
         abilities.put(TrimType.FLOW, MobilityAbilities::heavenscent);
         abilities.put(TrimType.DUNE, OffenseAbilities::sandSlip);
-        abilities.put(TrimType.SHAPER, UtilityAbilities::flashbang);
+        abilities.put(TrimType.SHAPER, UtilityAbilities::earthSpikes);
         abilities.put(TrimType.HOST, UtilityAbilities::trap);
         abilities.put(TrimType.WAYFINDER, compass::open);
         abilities.put(TrimType.TIDE, UtilityAbilities::whirlpool);
@@ -167,7 +166,7 @@ public final class TrimService {
 
     private void gain(Player p, TrimType t) {
         plugin.abilities().notice(p, Text.mm("<" + t.hex() + ">◆ " + t.displayName() + " trim awakened. "
-                + "<gray>" + t.abilityName() + ": " + keyName()));
+                + "<gray>" + t.abilityName() + ": " + plugin.keybinds().label(p, KeyAction.TRIM)));
         if (t == TrimType.SILENCE && plugin.cfg().trimFlag(t, "hide-from-tablist", true)) {
             for (Player o : Bukkit.getOnlinePlayers()) if (!o.equals(p)) o.unlistPlayer(p);
         }
@@ -190,13 +189,6 @@ public final class TrimService {
         reverseUntil.remove(p.getUniqueId());
     }
 
-    public String keyName() {
-        return switch (plugin.cfg().trimKey()) {
-            case "double-sneak" -> "tap Shift twice";
-            case "swap" -> "press F";
-            default -> "Shift + Q";
-        };
-    }
 
     // ------------------------------------------------------------------ activation
 
@@ -234,13 +226,6 @@ public final class TrimService {
 
     public void resetCooldowns(Player p) { cooldowns.clear(p.getUniqueId()); }
 
-    /** Double-tapping sneak, for servers that use that key. */
-    public boolean doubleSneak(Player p) {
-        long now = System.currentTimeMillis();
-        Long last = doubleSneak.put(p.getUniqueId(), now);
-        if (last != null && now - last < 350) { doubleSneak.remove(p.getUniqueId()); return true; }
-        return false;
-    }
 
     // ------------------------------------------------------------------ timed states
 
@@ -305,33 +290,41 @@ public final class TrimService {
 
     // ------------------------------------------------------------------ Flow triple jump
 
-    /** Flight toggles from a Flow player are air jumps. Returns true if the event should be cancelled. */
+    /**
+     * The jump key went down. A Flow player in mid-air spends one of their extra jumps:
+     * a launch upward and toward where they look. Returns true if a jump was made.
+     */
     public boolean airJump(Player p) {
-        if (!ownsFlight.contains(p.getUniqueId()) || !has(p, TrimType.FLOW)) return false;
-        p.setFlying(false);
+        if (!has(p, TrimType.FLOW) || !survivalLike(p)) return false;
+        if (p.isOnGround() || p.isFlying() || p.isGliding() || p.isInWater() || p.isInsideVehicle() || p.isClimbing()
+                || p.isRiptiding() || trapped(p)) return false;
         int left = jumpsLeft.getOrDefault(p.getUniqueId(), 0);
-        if (left <= 0) { p.setAllowFlight(false); return true; }
+        if (left <= 0) return false;
+        jumpsLeft.put(p.getUniqueId(), left - 1);
         Vector look = p.getLocation().getDirection().setY(0);
-        Vector v = p.getVelocity();
-        if (look.lengthSquared() > 1e-4) v.add(look.normalize().multiply(0.15));
+        Vector v = p.getVelocity().multiply(0.35);
+        if (look.lengthSquared() > 1e-4) v.add(look.normalize().multiply(plugin.cfg().trimStat(TrimType.FLOW, "jump-forward")));
         v.setY(plugin.cfg().trimStat(TrimType.FLOW, "jump-velocity"));
         p.setVelocity(v);
         p.setFallDistance(0);
-        jumpsLeft.put(p.getUniqueId(), left - 1);
-        if (left - 1 <= 0) p.setAllowFlight(false);
-        p.getWorld().spawnParticle(Particle.GUST, p.getLocation(), 1);
-        p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 12, 0.3, 0.05, 0.3, 0.02);
-        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BREEZE_JUMP, 0.8f, 1.4f);
+        Location at = p.getLocation();
+        p.getWorld().spawnParticle(Particle.GUST_EMITTER_SMALL, at, 1);
+        p.getWorld().spawnParticle(Particle.CLOUD, at, 16, 0.4, 0.05, 0.4, 0.03);
+        p.getWorld().playSound(at, Sound.ENTITY_BREEZE_JUMP, 1f, 1.3f);
+        p.getWorld().playSound(at, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 0.5f, 1.6f);
+        new org.bukkit.scheduler.BukkitRunnable() {
+            int n;
+            @Override public void run() {
+                if (!p.isOnline() || p.isOnGround() || ++n > 8) { cancel(); return; }
+                p.getWorld().spawnParticle(Particle.SMALL_GUST, p.getLocation().add(0, 0.2, 0), 2, 0.2, 0.1, 0.2, 0);
+            }
+        }.runTaskTimer(plugin, 1, 1);
         return true;
     }
 
-    private void releaseFlight(Player p) {
-        jumpsLeft.remove(p.getUniqueId());
-        if (ownsFlight.remove(p.getUniqueId()) && survivalLike(p)) {
-            p.setFlying(false);
-            p.setAllowFlight(false);
-        }
-    }
+    public int jumpsLeft(Player p) { return jumpsLeft.getOrDefault(p.getUniqueId(), 0); }
+
+    private void releaseFlight(Player p) { jumpsLeft.remove(p.getUniqueId()); }
 
     private static boolean survivalLike(Player p) {
         return p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE;
@@ -432,10 +425,8 @@ public final class TrimService {
     }
 
     private void tickFlow(Player p) {
-        if (!survivalLike(p)) { ownsFlight.remove(p.getUniqueId()); return; }
-        if (p.isOnGround()) {
+        if (p.isOnGround() || p.isInWater() || p.isClimbing()) {
             jumpsLeft.put(p.getUniqueId(), (int) plugin.cfg().trimStat(TrimType.FLOW, "extra-jumps"));
-            if (!p.getAllowFlight()) { p.setAllowFlight(true); ownsFlight.add(p.getUniqueId()); }
         }
     }
 
@@ -578,6 +569,7 @@ public final class TrimService {
             case VEX -> wings.hud(p, now);
             case SNOUT -> chops.hud(p, now);
             case WAYFINDER -> compass.hud(p);
+            case FLOW -> "<white>💨 " + jumpsLeft(p);
             default -> null;
         };
         if (extra != null) sb.append(" <dark_gray>| ").append(extra);
@@ -609,7 +601,6 @@ public final class TrimService {
     public void forget(Player p) {
         TrimType t = current.remove(p.getUniqueId());
         if (t != null) lose(p, t);
-        doubleSneak.remove(p.getUniqueId());
         release(p.getUniqueId());
     }
 

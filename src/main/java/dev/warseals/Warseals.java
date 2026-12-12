@@ -23,6 +23,9 @@ import dev.warseals.resourcepack.ResourcePackHost;
 import dev.warseals.trim.TrimListener;
 import dev.warseals.trim.TrimService;
 import dev.warseals.command.TrimCommand;
+import dev.warseals.keys.KeyAction;
+import dev.warseals.keys.KeybindListener;
+import dev.warseals.keys.Keybinds;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -44,6 +47,7 @@ public final class Warseals extends JavaPlugin {
     private AdminMenus adminMenus;
     private ResourcePackHost packHost;
     private TrimService trims;
+    private Keybinds keybinds;
 
     @Override
     public void onEnable() {
@@ -51,6 +55,8 @@ public final class Warseals extends JavaPlugin {
         Keys.init(this);
         cfg = new SealsConfig(getConfig(), getLogger());
         store = new PlayerStore(() -> cfg);
+        keybinds = new Keybinds(this);
+        store.setKeyLabels((p, slot) -> keybinds.label(p, KeyAction.of(slot)));
         combat = new CombatService(() -> cfg, store);
         fx = new Fx(this);
         status = new StatusService(this, combat, fx);
@@ -77,6 +83,7 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new CombatListener(this), this);
         pm.registerEvents(new GuiListener(), this);
         pm.registerEvents(new TrimListener(this), this);
+        pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
         bind("trim", new TrimCommand(this));
@@ -115,7 +122,10 @@ public final class Warseals extends JavaPlugin {
         cfg = new SealsConfig(getConfig(), getLogger());
         recipes.register(cfg);
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();
-        for (Player p : Bukkit.getOnlinePlayers()) { store.refreshSeal(p); store.ensureSeal(p); trims.recompute(p); }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (cfg.sealsOn()) { store.refreshSeal(p); store.ensureSeal(p); }
+            trims.recompute(p);
+        }
     }
 
     public SealsConfig cfg() { return cfg; }
@@ -132,4 +142,5 @@ public final class Warseals extends JavaPlugin {
     public AdminMenus adminMenus() { return adminMenus; }
     public ResourcePackHost packHost() { return packHost; }
     public TrimService trims() { return trims; }
+    public Keybinds keybinds() { return keybinds; }
 }

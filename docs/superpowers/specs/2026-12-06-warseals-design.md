@@ -145,11 +145,13 @@ Every part of an ability that changes the scenery also hurts. Damage is credited
 A second, independent power system built on vanilla armor trims. Its numbers follow the source document exactly; the cooldowns are the builder's call. All of it lives in `config.yml` under `trims:`.
 - **Who has a trim:** someone wearing all 4 armor pieces with the same trim pattern (`pieces-needed: 4`), any material. Recomputed on every armor change, join and respawn. Passives are refreshed every 10 ticks as short ambient effects, so taking a piece off ends them within a second.
 - **Seals vs trims:** top-level `mode: both | seals | trims`. With `seals` off, no seal is given, seal passives and abilities are inert, and `/seal` points to `/trim`.
-- **Activation:** Shift+Q by default, cancelling the drop. It needs an item in the main hand, because an empty-hand drop sends no packet. Alternatives: `double-sneak`, or `swap` (F, only when no seal is in the offhand). One shared cooldown per player for the trim ability.
+- **Activation:** Shift+Q by default, cancelling the drop (needs an item in the main hand: an empty-hand drop sends no packet). Players can rebind it (§6.9). One cooldown per player for the trim ability.
 - **Damage:** trim abilities use exact damage (no Valor scaling or seal damage caps), and still go through the usual PvP and protection checks. "Armor-piercing" means true damage.
 - **Per trim:** see the README table. Implementation notes:
   - Vex Wings swap the chestplate's components (glider plus elytra model) and keep its armor; they are stripped on expiry, death, quit and join.
-  - Flow triple jump uses flight toggling (tap jump in the air).
+  - Flow triple jump reads the jump key from the player's input packets (`PlayerInputEvent`): each fresh press in mid-air launches up (0.8) and toward the look direction (0.6), twice, refilled on landing. No flight toggling, so it never clashes with flying.
+  - Shaper (changed after playtesting): Earth Spikes replaces Flashbang. The ground cracks under every enemy within 8 blocks for 0.5s, then a pointed-dripstone spike (block displays) bursts up from each crack: 7 damage and an upward launch to whoever is on it. Passive: Resistance I and Haste I.
+  - Balance after playtesting: Trap cooldown 90s → 60s, Eye Beam 6 → 10 damage, Conduct 8 → 12 damage.
   - Coast water-walking sends fake waterlogged barriers under the player, so nothing real is placed.
   - Silence hides the player with `unlistPlayer`; screech invisibility also sends empty equipment to the other players.
   - Tide's riptide works out of water through `startRiptideAttack`; sneak to throw a trident normally.
@@ -158,11 +160,18 @@ A second, independent power system built on vanilla armor trims. Its numbers fol
   - Quad Chops are item displays; a thrown axe's damage is `min(cap, base + per-block × distance)`.
 - **Safety defaults:** Dune TNT and Sentry explosive arrows don't break blocks. Heavenscent and Spire Dash cancel the fall damage of their own landing. Trapped (Host) players can't pearl or chorus out.
 
+### 6.9 Keybinds
+Each player picks the key for each ability (seal primary, seal secondary, trim) in `/seal` → Keybinds. Keys the server can see: F, Shift+F, Shift+Q (needs an item in hand), Double Shift (two sneak taps within 350 ms) and Shift+Jump (from input packets, works with an empty hand).
+- Choices are stored on the player (PDC). Anything unchosen uses the defaults in `keybinds:`. `allow-custom: false` locks everyone to the defaults.
+- No two abilities share a key: picking a taken key swaps the two, and clashes from changed defaults are resolved in favour of the player's choice.
+- A key fires its ability only when it can: seal abilities need the seal in the offhand, the trim ability needs a trim. Otherwise the key does its normal thing (F still swaps, Q still drops).
+- The seal item's lore, `/seal info`, the menus and the codexes show each player's own keys.
+
 ## 7. Commands & permissions
 - `/seal info` — your seal, tier, valor, cooldowns.
 - `/seal withdraw [amount]` — valor → Valor Tokens.
 - `/sealadmin give <player> <seal> [tier]`, `settier`, `setvalor`, `reroll`, `resetcd`, `trim <player> <trim|none>`, `reload`.
-- `/trim` (menu of all 18 trims), `/trim info`.
+- `/trim` (your trim page), `/trim info`, `/trim codex` (all 18 trims), `/trim keys`; `/seal trims`, `/seal keys`.
 - Permissions: `warseals.use` (default true), `warseals.admin` (op), `warseals.bypass.cooldown`.
 
 ## 8. Config shape (sketch)

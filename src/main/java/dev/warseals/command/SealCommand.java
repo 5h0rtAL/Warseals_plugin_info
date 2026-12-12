@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-/** /seal [info|withdraw [n]|codex|recipes] — no arguments opens the menu. */
+/** /seal [info|withdraw [n]|codex|recipes|trims|keys] — no arguments opens the menu. */
 public final class SealCommand implements TabExecutor {
     private final Warseals plugin;
 
@@ -22,7 +22,9 @@ public final class SealCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) { sender.sendMessage("Players only. Admins: use /sealadmin."); return true; }
         if (!plugin.cfg().sealsOn()) {
-            p.sendMessage(Text.msg("<gray>Seals are turned off on this server. See <white>/trim</white> for trims."));
+            // Trims-only server: /seal is the same menu, opened on the trim page.
+            if (args.length > 0 && args[0].toLowerCase(java.util.Locale.ROOT).startsWith("key")) plugin.playerMenus().openKeybinds(p, () -> plugin.playerMenus().openTrim(p));
+            else plugin.playerMenus().openTrim(p);
             return true;
         }
         String sub = args.length == 0 ? "menu" : args[0].toLowerCase();
@@ -30,6 +32,11 @@ public final class SealCommand implements TabExecutor {
             case "menu" -> plugin.playerMenus().openMain(p);
             case "codex" -> plugin.playerMenus().openCodex(p);
             case "recipes" -> plugin.playerMenus().openRecipes(p);
+            case "trim", "trims" -> {
+                if (plugin.cfg().trimsOn()) plugin.playerMenus().openTrim(p);
+                else p.sendMessage(Text.msg("<gray>Trims are turned off on this server."));
+            }
+            case "keys", "keybinds" -> plugin.playerMenus().openKeybinds(p, () -> plugin.playerMenus().openMain(p));
             case "info" -> info(p);
             case "withdraw" -> {
                 int n = 1;
@@ -41,7 +48,7 @@ public final class SealCommand implements TabExecutor {
                 }
                 plugin.valor().withdraw(p, n);
             }
-            default -> p.sendMessage(Text.msg("<gray>/seal <white>[info | withdraw [n] | codex | recipes]"));
+            default -> p.sendMessage(Text.msg("<gray>/seal <white>[info | withdraw [n] | codex | recipes | trims | keys]"));
         }
         return true;
     }
@@ -56,14 +63,14 @@ public final class SealCommand implements TabExecutor {
         for (AbilitySlot slot : AbilitySlot.values()) {
             long left = plugin.abilities().remainingMillis(p, slot);
             boolean locked = slot == AbilitySlot.SECONDARY && !tier.atLeast(Tier.KNIGHT);
-            p.sendMessage(Text.mm("  <gray>" + (slot == AbilitySlot.PRIMARY ? "[F] " : "[Shift+F] ") + "<white>" + type.abilityName(slot) + " <gray>— "
+            p.sendMessage(Text.mm("  <gray>" + "[" + plugin.keybinds().label(p, dev.warseals.keys.KeyAction.of(slot)) + "] " + "<white>" + type.abilityName(slot) + " <gray>— "
                     + (locked ? "<dark_gray>locked" : left > 0 ? "<red>" + (left + 999) / 1000 + "s" : "<green>ready")));
         }
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String label, String[] args) {
-        if (args.length == 1) return Completion.filter(args[0], List.of("info", "withdraw", "codex", "recipes"));
+        if (args.length == 1) return Completion.filter(args[0], List.of("info", "withdraw", "codex", "recipes", "trims", "keys"));
         return List.of();
     }
 }
