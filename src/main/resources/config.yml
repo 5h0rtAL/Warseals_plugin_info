@@ -51,6 +51,7 @@ seals:
       cooldown: [60, 50, 45]
       range: 30
       warning-seconds: 1.5
+      lock-seconds: 0.5               # the stone follows the targeted foe until this long before it lands
       damage: [8, 10, 12]             # everyone in the radius; shields can't block it, armor still counts
       radius: 5
       ignite-seconds: 4

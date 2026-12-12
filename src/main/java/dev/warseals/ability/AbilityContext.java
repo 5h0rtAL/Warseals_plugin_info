@@ -46,16 +46,25 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
      * behind them), or else the top-centre of the block the player is looking at. Null if neither.
      */
     public Location aimPoint(double range) {
-        // Any living thing under the crosshair counts, even one the ability can't hurt: land where the
-        // player aimed, and let explainMiss say why it was spared.
+        LivingEntity foe = aimEntity(range);
+        return foe == null ? lookBlock(range) : groundUnder(foe);
+    }
+
+    /**
+     * The living thing under the crosshair within range, or null. Any living thing counts, even one the
+     * ability can't hurt: land where the player aimed, and let explainMiss say why it was spared.
+     */
+    public LivingEntity aimEntity(double range) {
         Location eye = player.getEyeLocation();
         RayTraceResult r = player.getWorld().rayTrace(eye, eye.getDirection(), range, FluidCollisionMode.NEVER, true, 0.6,
                 e -> e instanceof LivingEntity && !e.equals(player)
                         && !(e instanceof Player pl && pl.getGameMode() == org.bukkit.GameMode.SPECTATOR));
-        LivingEntity foe = r != null && r.getHitEntity() instanceof LivingEntity le ? le : null;
-        if (foe == null) return lookBlock(range);
-        Location feet = foe.getLocation();
-        // Land on the ground under a foe who is jumping or standing on a ledge edge.
+        return r != null && r.getHitEntity() instanceof LivingEntity le ? le : null;
+    }
+
+    /** The ground under an entity (so a foe who is jumping or on a ledge edge is still hit), or its feet. */
+    public Location groundUnder(LivingEntity e) {
+        Location feet = e.getLocation();
         for (int down = 0; down < 6; down++) {
             Block below = feet.clone().subtract(0, down + 0.01, 0).getBlock();
             if (below.getType().isSolid()) {
@@ -65,6 +74,7 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
                 return l;
             }
         }
+        feet.setPitch(0); feet.setYaw(0);
         return feet;
     }
 

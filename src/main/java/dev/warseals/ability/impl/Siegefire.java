@@ -14,37 +14,62 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
-/** Pyrebrand secondary: a flaming trebuchet stone crashes onto a marked spot. */
+/** Pyrebrand secondary: a flaming trebuchet stone chases the targeted foe, locks on half a second before landing, then crashes down. */
 public final class Siegefire implements Ability {
     private static final int DROP_HEIGHT = 20;
 
     @Override public boolean activate(AbilityContext c) {
         Player p = c.player();
-        Location target = c.aimPoint(c.stat("range"));
-        if (target == null) { c.fail("No target within range."); return false; }
+        double range = c.stat("range");
+        LivingEntity foe = c.aimEntity(range);
+        Location first = foe != null ? c.groundUnder(foe) : c.lookBlock(range);
+        if (first == null) { c.fail("No target within range."); return false; }
         double radius = c.stat("radius");
         int warn = Math.max(10, c.ticks("warning-seconds"));
-        c.fx().warningRing(target, radius, Fx.dust(0xFF3300, 1.6f), warn);
-        target.getWorld().playSound(target, Sound.ITEM_FIRECHARGE_USE, 2f, 0.5f);
+        // The stone chases a foe under the crosshair, then locks this long before it lands: the dodge window.
+        int lockAt = foe == null ? 0 : Math.max(0, warn - Math.max(0, c.ticks("lock-seconds")));
+        Location[] at = { first };
+        first.getWorld().playSound(first, Sound.ITEM_FIRECHARGE_USE, 2f, 0.5f);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITHER_SHOOT, 1f, 0.6f);
 
-        Location start = target.clone().add(0, DROP_HEIGHT, 0);
-        BlockDisplay stone = c.fx().display(start, Material.MAGMA_BLOCK.createBlockData(), new Vector3f(1.6f, 1.6f, 1.6f), 0.6f, warn + 5);
+        BlockDisplay stone = c.fx().display(first.clone().add(0, DROP_HEIGHT, 0), Material.MAGMA_BLOCK.createBlockData(),
+                new Vector3f(1.6f, 1.6f, 1.6f), 0.6f, warn + 5);
         stone.setTeleportDuration(1);
         double step = (double) DROP_HEIGHT / warn;
+        boolean[] chasing = { foe != null };
         c.repeat(1, t -> {
             if (t < warn) {
-                Location l = start.clone().subtract(0, step * (t + 1), 0);
+                if (chasing[0]) {
+                    if (t < lockAt && stillChaseable(p, foe, range + radius)) {
+                        at[0] = c.groundUnder(foe);
+                    } else {
+                        chasing[0] = false;   // locked: this is where it will land
+                        at[0].getWorld().playSound(at[0], Sound.BLOCK_ANVIL_PLACE, 1.5f, 0.6f);
+                    }
+                }
+                Location target = at[0];
+                if (t % 3 == 0) {
+                    Particle.DustOptions dust = Fx.dust(chasing[0] ? 0xFF8800 : 0xFF1100, 1.6f);
+                    c.fx().ring(target, radius, dust);
+                    c.fx().ring(target, radius * (1 - (double) t / warn), dust);
+                }
+                Location l = target.clone().add(0, DROP_HEIGHT - step * (t + 1), 0);
                 stone.teleport(l);
                 l.getWorld().spawnParticle(Particle.FLAME, l.clone().add(0, 0.8, 0), 10, 0.5, 0.5, 0.5, 0.02);
                 l.getWorld().spawnParticle(Particle.LARGE_SMOKE, l.clone().add(0, 1.4, 0), 4, 0.3, 0.3, 0.3, 0.01);
                 return true;
             }
             stone.remove();
-            impact(c, target, radius);
+            impact(c, at[0], radius);
             return false;
         });
         return true;
+    }
+
+    /** Keep chasing while the foe is alive, in this world, and hasn't escaped (e.g. by ender pearl) out of reach. */
+    private static boolean stillChaseable(Player caster, LivingEntity foe, double reach) {
+        return foe.isValid() && !foe.isDead() && foe.getWorld().equals(caster.getWorld())
+                && foe.getLocation().distanceSquared(caster.getLocation()) <= reach * reach;
     }
 
     private void impact(AbilityContext c, Location at, double radius) {

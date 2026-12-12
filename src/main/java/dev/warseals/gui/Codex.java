@@ -14,7 +14,7 @@ public final class Codex {
                     "Fire Resistance. Your strikes set foes ablaze.",
                     "Champion: +15% damage to burning foes.",
                     "Pyre Charge: dash forward, leaving a trail of searing flame.",
-                    "Siegefire: a flaming stone crushes everyone in the area (shields can't block it), then the ground burns.");
+                    "Siegefire: a flaming stone follows your target, locks on 0.5s before it lands, crushes everyone in the area (shields can't block it), then the ground burns.");
             case TEMPEST -> new Entry(
                     "Speed I. Strikes may spark for armor-piercing damage.",
                     "Champion: the Tourney Ring closes in on those trapped inside.",

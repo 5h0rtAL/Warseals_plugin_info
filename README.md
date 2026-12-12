@@ -6,7 +6,7 @@ Server-side only. Players need only the resource pack, which the server can push
 
 | Seal | Passive | [F] Primary | [Shift+F] Secondary (Knight+) |
 |---|---|---|---|
-| Pyrebrand | Fire Resistance, ignite on hit | Pyre Charge: dash with a fire trail | Siegefire: area strike shields can't block, then burning ground |
+| Pyrebrand | Fire Resistance, ignite on hit | Pyre Charge: dash with a fire trail | Siegefire: a stone that follows its target, then an area strike shields can't block and burning ground |
 | Tempest | Speed I, sparks on hit | Herald's Arc: chain lightning | Tourney Ring: lightning cage |
 | Bloodtithe | Lifesteal | Barbed Edge: next hits inflict Bloodletting | Tithe of Blood: AoE life drain |
 | Giantsblood | Strength I, knockback resistance | Sundering Blow: leap and slam | Mailbreaker: next hit inflicts Rent Mail |
@@ -78,7 +78,7 @@ Every recipe is editable under `recipes:` in `config.yml`, and the `/seal` → R
 - Abilities can't harm anyone inside world-spawn protection (50 blocks), or anywhere a protection plugin (WorldGuard, claims and so on) blocks PvP. The check asks those plugins directly, so no hook is needed.
 - Seals are soulbound. They can't be dropped, stored, framed, bundled or crafted with. A lost seal is re-created automatically.
 - Nightshroud pays for its mobility. After a Knave's Step you glow and take +15% damage for 3 s (**Exposed**). Under the open daytime sky you lose pearl immunity and the Champion crit (**Sunlit**).
-- Siegefire and Abyss Maw land on the foe under your crosshair, or on the block you're looking at if there's no foe. If Siegefire hurts no one, it tells the caster why (nobody in range, creative mode, PvP off, spawn or plugin protection).
+- Siegefire and Abyss Maw land on the foe under your crosshair, or on the block you're looking at if there's no foe. Siegefire's stone follows that foe as it falls and locks in place 0.5 s before landing (`lock-seconds`), so a foe can still dodge it by leaving the ring in that last half second, or with an ender pearl. If Siegefire hurts no one, it tells the caster why (nobody in range, creative mode, PvP off, spawn or plugin protection).
 - Terrain "destruction" never changes the world, but it does hurt: flying debris, standing ice pikes, the Abyss Maw vortex and Tourney Ring's edge bolts all damage foes they touch (capped, and credited to the caster).
 
 ## Build from source

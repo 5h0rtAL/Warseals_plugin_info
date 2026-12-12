@@ -128,6 +128,8 @@ Format per ability: **effect** · tell · counter · default Squire / Knight / C
 ### 6.1.1 Siegefire rework (after playtesting)
 Siegefire is now pure area damage. The impact hits everyone within 5 blocks for 8 / 10 / 12 as `falling_anvil` damage, which shields can't block (armor still counts). The ground then burns for 3 / 4 / 5 s at 1 / 1.5 / 2 armor-piercing damage per second, at every rank (Smoldering Ruin used to be Champion-only). If it hurts no one, the caster is told why, on the HUD and in chat: nobody in range, the target is in creative mode, PvP is off, spawn protection, or a protection plugin.
 
+The stone follows the foe it was aimed at: for the first 1.0 s of the 1.5 s fall, the stone and its warning ring (orange) move with the foe. 0.5 s before landing (`lock-seconds`) it locks in place: the ring turns red and an anvil sound plays. That last half second is the dodge window. It also stops following, and locks where it is, if the foe dies, changes world or gets out of reach (range + radius from the caster, e.g. by ender pearl). A cast at empty ground doesn't move.
+
 ### 6.6.1 Aiming ground-targeted abilities (fixed after playtesting)
 Siegefire and Abyss Maw land at the feet of whoever is under your crosshair, even someone they can't hurt. Otherwise they land on the block you're looking at. Before this fix, aiming at a player sent the ray straight past them, so the ability landed 12–19 blocks behind them or nowhere. Abyss Maw sets each caught foe's velocity toward the core every tick (`pull-speed`), so running away can't cancel the pull out, and it holds them in the core until the implosion. Ender pearls and walls still get you out.
 
