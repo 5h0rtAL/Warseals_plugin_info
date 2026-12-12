@@ -6,7 +6,8 @@ import org.bukkit.plugin.Plugin;
 /** All PersistentDataContainer keys, namespace "warseals". */
 public final class Keys {
     public static NamespacedKey SEAL_TYPE, SEAL_TIER, SEAL_OWNER, SPECIAL, DEBRIS,
-            PLAYER_VALOR, PLAYER_TYPE, PLAYER_TIER, MOD_RENT_MAIL, MOD_SHACKLE_SPEED, MOD_SHACKLE_JUMP, MOD_GIANT_KB;
+            PLAYER_VALOR, PLAYER_TYPE, PLAYER_TIER, MOD_RENT_MAIL, MOD_SHACKLE_SPEED, MOD_SHACKLE_JUMP, MOD_GIANT_KB,
+            MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, WINGS, WAYFINDER, GHAST_BOMB, FLASHBANG, EXPLOSIVE_ARROW;
 
     private Keys() { }
 
@@ -23,6 +24,15 @@ public final class Keys {
         MOD_SHACKLE_SPEED = new NamespacedKey(plugin, "shackle_speed");
         MOD_SHACKLE_JUMP = new NamespacedKey(plugin, "shackle_jump");
         MOD_GIANT_KB = new NamespacedKey(plugin, "giantsblood_knockback");
+        MOD_TRAP_SPEED = new NamespacedKey(plugin, "trap_speed");
+        MOD_TRAP_JUMP = new NamespacedKey(plugin, "trap_jump");
+        MOD_WARD_HEALTH = new NamespacedKey(plugin, "ward_health");
+        MOD_SNOUT_AXE = new NamespacedKey(plugin, "snout_axe_speed");
+        WINGS = new NamespacedKey(plugin, "wings_until");
+        WAYFINDER = new NamespacedKey(plugin, "wayfinder_compass");
+        GHAST_BOMB = new NamespacedKey(plugin, "ghast_bomb");
+        FLASHBANG = new NamespacedKey(plugin, "flashbang");
+        EXPLOSIVE_ARROW = new NamespacedKey(plugin, "explosive_arrow");
     }
 
     public static NamespacedKey model(String path) { return new NamespacedKey("warseals", path); }

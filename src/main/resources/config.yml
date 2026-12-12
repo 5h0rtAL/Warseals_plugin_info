@@ -35,6 +35,12 @@ combat:
   abilities-hit-mobs: true
   bleed-cleared-by-milk-or-golden-apple: true
 
+# Which systems are on:
+#   both  = seals AND trims (a player can have one of each)
+#   seals = seals only (trims do nothing)
+#   trims = trims only (no seals are handed out, seal keys do nothing)
+mode: both
+
 seals:
   pyrebrand:
     enabled: true
@@ -168,6 +174,192 @@ seals:
       windup: 0.5
       duration: [1.5, 2.0, 2.5]
       shatter-damage: 6.0             # armor-piercing, capped
+
+# ============================================================
+#  Trims: wear a FULL SET (all 4 pieces) with the same armor trim
+#  pattern, any material, to get that trim's passives and ability.
+#  Trim ability key: Shift + Q (the drop key while sneaking, holding
+#  any item; the item is not dropped). Numbers are plain values here,
+#  no tier lists. Damage in HP (2 HP = 1 heart), times in seconds.
+# ============================================================
+trims:
+  key: sneak-drop          # sneak-drop (Shift+Q) | double-sneak (tap Shift twice) | swap (F, only without a seal in offhand)
+  pieces-needed: 4         # matching trimmed pieces needed (4 = full set)
+  # "effects" lists are permanent potion effects: "<effect>:<level>" (level 1 = I)
+
+  rib:
+    enabled: true
+    effects: ["fire_resistance:1"]
+    nether-effects: ["strength:1", "speed:1"]
+    ability:                 # Ghast Bomb
+      cooldown: 45
+      speed: 1.6             # meteor speed, blocks per tick
+      damage: 8              # 4 hearts, armor-piercing
+      radius: 4
+  vex:
+    enabled: true
+    effects: ["hero_of_the_village:7"]
+    no-fall-damage: true
+    ability:                 # Wings
+      cooldown: 60
+      duration: 15
+      boost-power: 1         # like a flight-duration-1 rocket
+      boost-saturation-cost: 2.0   # each punch takes this much saturation...
+      boost-health-cost: 1.0       # ...and once saturation is gone, this much health instead
+  wild:
+    enabled: true
+    effects: ["speed:2"]
+    absorption-bonus-levels: 1     # every Absorption you get is this many levels higher
+    ability:                 # Vine
+      cooldown: 20
+      range: 30
+      damage: 4
+      pull-speed: 1.3        # blocks per tick
+  bolt:
+    enabled: true
+    effects: ["speed:2"]
+    trident-lightning: true        # every melee hit with a trident strikes lightning
+    lightning-damage: 5
+    lightning-fire-seconds: 4
+    ability:                 # Conduct
+      cooldown: 30
+      distance: 14
+      damage: 8
+  flow:
+    enabled: true
+    extra-jumps: 2                 # triple jump = 2 extra jumps in the air
+    jump-velocity: 0.6
+    wind-charge-refund-chance: 0.25
+    ability:                 # Heavenscent
+      cooldown: 40
+      min-distance: 25
+      max-distance: 45
+      height: 14
+      safe-landing: true           # no fall damage when you land
+  dune:
+    enabled: true
+    effects: ["haste:2"]
+    crossbow-tnt: true             # every crossbow shot fires TNT that explodes on impact
+    tnt-power: 4.0                 # 4 = vanilla TNT
+    tnt-breaks-blocks: false
+    ability:                 # Sand Slip
+      cooldown: 35
+      distance: 35
+      damage: 6
+  shaper:
+    enabled: true
+    ability:                 # Flashbang
+      cooldown: 40
+      fuse: 1.5                    # seconds, or on impact
+      radius: 10
+      blind-seconds: 6             # for those looking toward the flash
+      glance-seconds: 2            # for those looking away
+  host:
+    enabled: true
+    ability:                 # Trap
+      cooldown: 90
+      radius: 8
+      seconds: 10
+  wayfinder:
+    enabled: true
+    ability:                 # Compass
+      cooldown: 30                 # starts when you pick a player
+      track-seconds: 60
+  tide:
+    enabled: true
+    effects: ["dolphins_grace:1"]
+    riptide-anywhere: true         # throwing any trident riptides you instead, even out of water
+    riptide-level: 3
+    sneak-to-throw: true           # sneak while throwing to throw the trident normally
+    ability:                 # Whirlpool
+      cooldown: 45
+      radius: 8
+      seconds: 4
+      pull-speed: 0.45
+      damage-per-second: 2
+      end-damage: 4
+      end-knockback: 1.8
+  ward:
+    enabled: true
+    extra-health: 4                # 2 hearts
+    eat-absorption-level: 1
+    eat-absorption-seconds: 60
+    ability:                 # Guard
+      cooldown: 30
+      radius: 6
+      knockback: 2.0
+      haste-level: 2
+      haste-seconds: 10
+  silence:
+    enabled: true
+    immune-to-negative-effects: true
+    hide-from-tablist: true
+    hide-join-messages: true       # join and leave messages
+    hide-death-messages: true      # deaths of, and kills by, this player
+    ability:                 # Sonic Screech
+      cooldown: 60
+      duration: 10                 # true invisibility (armor and items hidden too) + buffs
+      strength-level: 2
+      speed-level: 2
+      roar-radius: 8
+      roar-damage: 8               # sonic boom: ignores armor
+  eye:
+    enabled: true
+    effects: ["invisibility:1"]
+    pearl-heal: 4                  # ender pearls heal instead of teleporting
+    pearl-cooldown: 3
+    ability:                 # Eye Beam
+      cooldown: 25
+      range: 30
+      damage: 6
+  sentry:
+    enabled: true
+    arrow-true-damage: 2           # 1 heart of armor-piercing damage on every arrow hit
+    homing-range: 12               # arrows curve toward the closest living thing within this range
+    homing-turn: 0.2               # 0..1, how hard arrows turn each tick
+    ability:                 # Explosive Arrows
+      cooldown: 40
+      duration: 5
+      explosion-power: 2.0
+      breaks-blocks: false
+  coast:
+    enabled: true
+    effects: ["water_breathing:1"]
+    walk-on-water: true            # sneak to sink
+    ability:                 # Wave
+      cooldown: 35
+      length: 25
+      width: 5
+      base-damage: 3
+      damage-per-block: 0.3        # more damage the further it travels
+      knockback: 1.0
+  raiser:
+    enabled: true
+    ability:                 # Reverse Knockback
+      cooldown: 45
+      duration: 20
+  snout:
+    enabled: true
+    effects: ["strength:1"]
+    axe-attack-speed-bonus: 0.5    # faster axe cooldown (vanilla axes are 0.8-1.0)
+    ability:                 # Quad Chops
+      cooldown: 60
+      duration: 30                 # the 4 axes float around you this long; punch to throw one
+      axes: 4
+      throw-speed: 1.4
+      max-distance: 25
+      base-damage: 4
+      damage-per-block: 0.4        # more damage the further it flew
+      max-damage: 14
+  spire:
+    enabled: true
+    effects: ["invisibility:1", "night_vision:1", "fire_resistance:1"]
+    chorus-eat-seconds: 0.5        # vanilla is 1.6
+    ability:                 # Spire Dash
+      cooldown: 20
+      up: 6
+      forward: 9
+      safe-landing: true
 
 # Recipes. "shape" rows use single letters; "ingredients" map a letter to a
 # Minecraft material name, or to "warseals:<item>" for a Warseals item.

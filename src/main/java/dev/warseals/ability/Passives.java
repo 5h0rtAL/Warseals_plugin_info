@@ -39,7 +39,7 @@ public final class Passives {
     public void start() { Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20, 20); }
 
     private boolean active(Player p) {
-        return plugin.store().sealInOffhand(p) && !plugin.store().tarnished(p) && plugin.cfg().enabled(plugin.store().type(p));
+        return plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p) && !plugin.store().tarnished(p) && plugin.cfg().enabled(plugin.store().type(p));
     }
 
     private void tick() {

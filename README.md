@@ -30,6 +30,35 @@ Without the pack, seals show up as amethyst shards and scrolls as paper. Everyth
 
 With `resource-pack.self-host: true` (the default), the plugin serves its bundled pack on port 8163. That works for any server, not only LAN. Set it to `false` and fill in `url`/`sha1` to use your own hosting.
 
+## Trims
+
+Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armor (all 4 pieces) carrying the same trim pattern, in any material, and you get that trim's passives and one ability. Press **Shift+Q** (drop while sneaking) to cast it. You need an item in your hand for this: with an empty hand the game sends the server nothing. The item is not dropped. Server owners can switch the key to double-sneak or F in `trims.key`.
+
+`mode` at the top of `config.yml` picks what the server runs: `both` (default), `seals` or `trims`. Every number below, plus the cooldowns, is in the `trims:` section of `config.yml`, and each trim can be turned off on its own.
+
+| Trim | Passives | Ability (cooldown) |
+|---|---|---|
+| Rib | Fire Resistance; Strength I + Speed I in the Nether | Ghast Bomb (45s): a fireball meteor dealing 4 hearts of armor-piercing damage to everyone in its blast |
+| Vex | No fall damage; Hero of the Village VII | Wings (60s): your chestplate becomes an elytra (same protection) for 15s; punch the air to boost like a rocket, at the cost of hunger, then health |
+| Wild | Absorption you gain is 1 level higher; Speed II | Vine (20s): a vine that damages the player it hits and pulls you to them, or to the block it hits |
+| Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): dash forward behind a lightning spear that damages what it hits |
+| Flow | Triple jump (tap jump twice more in the air); 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
+| Dune | Crossbows fire TNT; Haste II | Sand Slip (35s): dash 35 blocks forward, damaging enemies you pass |
+| Shaper | — | Flashbang (40s): a thrown grenade that blinds everyone who looks at it |
+| Host | — | Trap (90s): everyone within 8 blocks can't move or jump for 10s |
+| Wayfinder | — | Compass (30s): pick a player's head in a menu and track them for 60s |
+| Tide | Throwing a trident riptides you, anywhere (sneak to throw normally); Dolphin's Grace | Whirlpool (45s): sucks in and damages nearby enemies, then flings them away |
+| Ward | +2 hearts; Absorption I after eating | Guard (30s): knock every nearby enemy away and gain Haste II |
+| Silence | Immune to negative effects; hidden from the tab list and from join, quit, kill and death messages | Sonic Screech (60s): 10s of true invisibility (armor and items hidden), Strength II, Speed II and Fire Resistance, plus a roar that damages everyone around |
+| Eye | Ender pearls heal 2 hearts instead of teleporting (3s cooldown); invisibility without particles | Eye Beam (25s): teleport behind the target in your crosshair and hit it with a beam |
+| Sentry | Arrows deal +1 heart of armor-piercing damage and curve toward the nearest entity | Explosive Arrows (40s): every arrow you shoot in the next 5s explodes |
+| Coast | Walk on water; Water Breathing | Wave (35s): a huge wave that hits harder the further it travels |
+| Raiser | — | Reverse Knockback (45s): for 20s your hits pull targets toward you instead of pushing them away |
+| Snout | Strength I; faster axe attack cooldown | Quad Chops (60s): 4 axes orbit you for 30s; punch to throw one. They return like a loyalty trident and hit harder the further they fly |
+| Spire | Chorus fruit eaten faster; invisibility, Night Vision and Fire Resistance | Spire Dash (20s): dash 6 blocks up and 9 blocks forward, landing safely |
+
+Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blocks (`tnt-breaks-blocks` / `breaks-blocks`), and ability damage ignores the seal Valor scaling. **`/trim`** opens a menu of all trims, and **`/sealadmin trim <player> <trim>`** dresses a player in a diamond set with that trim (`none` takes it off).
+
 ## GUIs
 
 - **`/seal`**: your seal, both abilities with live cooldowns, passive, Valor, the rank path, Battle Mark status, a **Withdraw Valor** button, the **Seal Codex** (all six seals) and a **Recipe** viewer.
@@ -56,6 +85,8 @@ With `resource-pack.self-host: true` (the default), the plugin serves its bundle
 | `/sealadmin setvalor <player> <n>` | `warseals.admin` | |
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
 | `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution` |
+| `/trim` / `trim info` | `warseals.use` | Trims menu / your trim in chat |
+| `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full diamond set with that trim |
 | `/sealadmin reload` | `warseals.admin` | |
 | — | `warseals.bypass.cooldown` (default: nobody) | Ignore cooldowns |
 

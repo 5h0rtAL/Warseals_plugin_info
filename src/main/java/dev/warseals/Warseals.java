@@ -20,6 +20,9 @@ import dev.warseals.listener.CombatListener;
 import dev.warseals.listener.SealListener;
 import dev.warseals.recipe.Recipes;
 import dev.warseals.resourcepack.ResourcePackHost;
+import dev.warseals.trim.TrimListener;
+import dev.warseals.trim.TrimService;
+import dev.warseals.command.TrimCommand;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -40,6 +43,7 @@ public final class Warseals extends JavaPlugin {
     private PlayerMenus playerMenus;
     private AdminMenus adminMenus;
     private ResourcePackHost packHost;
+    private TrimService trims;
 
     @Override
     public void onEnable() {
@@ -54,6 +58,7 @@ public final class Warseals extends JavaPlugin {
         combat.setIncomingMultiplier(e -> hits.incomingMultiplier(e.getUniqueId()));
         abilities = new AbilityService(this);
         passives = new Passives(this);
+        trims = new TrimService(this);
         valor = new ValorService(this);
         recipes = new Recipes(this);
         playerMenus = new PlayerMenus(this);
@@ -64,21 +69,24 @@ public final class Warseals extends JavaPlugin {
         status.start();
         passives.start();
         abilities.startHud();
+        trims.start();
         recipes.register(cfg);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new SealListener(this), this);
         pm.registerEvents(new CombatListener(this), this);
         pm.registerEvents(new GuiListener(), this);
+        pm.registerEvents(new TrimListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
+        bind("trim", new TrimCommand(this));
 
         // Players already online after a /reload.
-        for (Player p : Bukkit.getOnlinePlayers()) store.ensureSeal(p);
+        for (Player p : Bukkit.getOnlinePlayers()) { store.ensureSeal(p); trims.recompute(p); }
         if (!cfg.packSelfHost() && cfg.packUrl().isBlank()) {
             getLogger().warning("No resource pack: self-host is off and resource-pack.url is empty. See README.");
         }
-        getLogger().info("Warseals enabled: 6 seals, 3 ranks.");
+        getLogger().info("Warseals enabled: 6 seals, 3 ranks, 18 trims (mode: " + cfg.mode() + ").");
     }
 
     private void bind(String name, TabExecutor exec) {
@@ -94,6 +102,7 @@ public final class Warseals extends JavaPlugin {
             if (p.getOpenInventory().getTopInventory().getHolder() instanceof Menu) p.closeInventory();
             if (passives != null) passives.remove(p);
         }
+        if (trims != null) trims.shutdown();
         if (status != null) status.stop();
         if (fx != null) fx.removeAll();
         if (recipes != null) recipes.unregister();
@@ -106,7 +115,7 @@ public final class Warseals extends JavaPlugin {
         cfg = new SealsConfig(getConfig(), getLogger());
         recipes.register(cfg);
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();
-        for (Player p : Bukkit.getOnlinePlayers()) store.refreshSeal(p);
+        for (Player p : Bukkit.getOnlinePlayers()) { store.refreshSeal(p); store.ensureSeal(p); trims.recompute(p); }
     }
 
     public SealsConfig cfg() { return cfg; }
@@ -122,4 +131,5 @@ public final class Warseals extends JavaPlugin {
     public PlayerMenus playerMenus() { return playerMenus; }
     public AdminMenus adminMenus() { return adminMenus; }
     public ResourcePackHost packHost() { return packHost; }
+    public TrimService trims() { return trims; }
 }

@@ -21,6 +21,10 @@ public final class SealCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) { sender.sendMessage("Players only. Admins: use /sealadmin."); return true; }
+        if (!plugin.cfg().sealsOn()) {
+            p.sendMessage(Text.msg("<gray>Seals are turned off on this server. See <white>/trim</white> for trims."));
+            return true;
+        }
         String sub = args.length == 0 ? "menu" : args[0].toLowerCase();
         switch (sub) {
             case "menu" -> plugin.playerMenus().openMain(p);

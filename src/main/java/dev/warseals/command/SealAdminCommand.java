@@ -21,7 +21,7 @@ import java.util.Optional;
  * give, settier, setvalor, reroll, resetcd, item, reload.
  */
 public final class SealAdminCommand implements TabExecutor {
-    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "reload");
+    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "reload");
     private final Warseals plugin;
 
     public SealAdminCommand(Warseals plugin) { this.plugin = plugin; }
@@ -76,6 +76,7 @@ public final class SealAdminCommand implements TabExecutor {
             }
             case "resetcd" -> {
                 plugin.abilities().resetCooldowns(t);
+                plugin.trims().resetCooldowns(t);
                 done(s, "Reset " + t.getName() + "'s cooldowns");
             }
             case "item" -> {
@@ -85,6 +86,21 @@ public final class SealAdminCommand implements TabExecutor {
                 if (n == null || n < 1) { s.sendMessage(Text.msg("<red>Bad amount.")); return true; }
                 ValorService.giveOrDrop(t, item.get().create(Math.min(n, 64)));
                 done(s, "Gave " + Math.min(n, 64) + "x " + item.get().id() + " to " + t.getName());
+            }
+            case "trim" -> {
+                if (a.length < 3) { s.sendMessage(Text.msg("<red>Usage: /sealadmin trim <player> <trim|none>")); return true; }
+                if (a[2].equalsIgnoreCase("none")) {
+                    dev.warseals.trim.TrimKit.strip(t);
+                    plugin.trims().recompute(t);
+                    done(s, "Removed the trims from " + t.getName() + "'s armor");
+                    return true;
+                }
+                Optional<dev.warseals.trim.TrimType> trim = dev.warseals.trim.TrimType.parse(a[2]);
+                if (trim.isEmpty()) { s.sendMessage(Text.msg("<red>Unknown trim " + a[2])); return true; }
+                dev.warseals.trim.TrimKit.equip(t, trim.get());
+                plugin.trims().recompute(t);
+                plugin.trims().resetCooldowns(t);
+                done(s, t.getName() + " now wears a full " + trim.get().displayName() + " trim set");
             }
             default -> usage(s);
         }
@@ -104,6 +120,7 @@ public final class SealAdminCommand implements TabExecutor {
         s.sendMessage(Text.msg("<gray>/sealadmin <white>(opens menu)"));
         s.sendMessage(Text.mm("<gray>  give <player> <seal> [tier] | settier <player> <tier> | setvalor <player> <n>"));
         s.sendMessage(Text.mm("<gray>  reroll <player> | resetcd <player> | item <player> <item> [n] | reload"));
+        s.sendMessage(Text.mm("<gray>  trim <player> <trim|none> <dark_gray>(equips a full trimmed armor set)"));
     }
 
     @Override
@@ -117,6 +134,11 @@ public final class SealAdminCommand implements TabExecutor {
             if (sub.equals("give")) return Completion.filter(a[2], Arrays.stream(SealType.values()).map(SealType::id).toList());
             if (sub.equals("settier")) return Completion.filter(a[2], Arrays.stream(Tier.values()).map(Tier::id).toList());
             if (sub.equals("item")) return Completion.filter(a[2], Arrays.stream(SpecialItem.values()).map(SpecialItem::id).toList());
+            if (sub.equals("trim")) {
+                List<String> ids = new java.util.ArrayList<>(Arrays.stream(dev.warseals.trim.TrimType.values()).map(dev.warseals.trim.TrimType::id).toList());
+                ids.add("none");
+                return Completion.filter(a[2], ids);
+            }
         }
         if (a.length == 4 && sub.equals("give")) return Completion.filter(a[3], Arrays.stream(Tier.values()).map(Tier::id).toList());
         return List.of();

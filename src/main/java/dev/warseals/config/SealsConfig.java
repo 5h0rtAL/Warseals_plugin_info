@@ -79,5 +79,39 @@ public final class SealsConfig {
     public boolean packRequired() { return cfg.getBoolean("resource-pack.required", true); }
     public String packPrompt() { return cfg.getString("resource-pack.prompt", "Warseals needs its resource pack."); }
 
+    // ---- systems ----
+    /** "both", "seals" or "trims". */
+    public String mode() {
+        String m = cfg.getString("mode", "both").toLowerCase(java.util.Locale.ROOT);
+        return m.equals("seals") || m.equals("trims") ? m : "both";
+    }
+    public boolean sealsOn() { return !mode().equals("trims"); }
+    public boolean trimsOn() { return !mode().equals("seals"); }
+
+    // ---- trims ----
+    public boolean trimEnabled(dev.warseals.trim.TrimType t) { return cfg.getBoolean("trims." + t.id() + ".enabled", true); }
+    public String trimKey() { return cfg.getString("trims.key", "sneak-drop").toLowerCase(java.util.Locale.ROOT); }
+    public int trimPiecesNeeded() { return Math.max(1, Math.min(4, cfg.getInt("trims.pieces-needed", 4))); }
+    public boolean trimFlag(dev.warseals.trim.TrimType t, String key, boolean def) { return cfg.getBoolean("trims." + t.id() + "." + key, def); }
+    public java.util.List<String> trimList(dev.warseals.trim.TrimType t, String key) { return cfg.getStringList("trims." + t.id() + "." + key); }
+
+    public double trimStat(dev.warseals.trim.TrimType t, String key) {
+        String path = "trims." + t.id() + "." + key;
+        StatValue v = cache.computeIfAbsent(path, p -> {
+            Object raw = cfg.get(p);
+            if (raw == null) {
+                log.warning("Missing config value " + p + ", using 0");
+                return StatValue.of(0);
+            }
+            try {
+                return StatValue.of(raw);
+            } catch (IllegalArgumentException e) {
+                log.warning("Bad config value at " + p + ": " + e.getMessage() + " (using 0)");
+                return StatValue.of(0);
+            }
+        });
+        return v.forTier(0);
+    }
+
     public ConfigurationSection recipes() { return cfg.getConfigurationSection("recipes"); }
 }

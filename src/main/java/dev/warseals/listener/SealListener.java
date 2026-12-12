@@ -106,7 +106,9 @@ public final class SealListener implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         Player p = e.getPlayer();
         if (plugin.combat().isMarked(p) && !p.isDead() && p.getHealth() > 0) {
-            Bukkit.broadcast(Text.msg("<gold>" + p.getName() + "</gold> <gray>fled a battle and was cut down."));
+            if (!plugin.trims().hidesMessages(p, "hide-death-messages")) {
+                Bukkit.broadcast(Text.msg("<gold>" + p.getName() + "</gold> <gray>fled a battle and was cut down."));
+            }
             p.setHealth(0); // runs the death logic, last attacker gets the credit
         }
         cleanup(p);
@@ -126,7 +128,7 @@ public final class SealListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onSwap(PlayerSwapHandItemsEvent e) {
         Player p = e.getPlayer();
-        if (!plugin.store().sealInOffhand(p)) return; // pressing F to *equip* the seal is allowed
+        if (!plugin.cfg().sealsOn() || !plugin.store().sealInOffhand(p)) return; // pressing F to *equip* the seal is allowed
         e.setCancelled(true);
         plugin.abilities().activate(p, p.isSneaking() ? AbilitySlot.SECONDARY : AbilitySlot.PRIMARY);
     }

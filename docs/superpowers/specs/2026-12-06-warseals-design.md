@@ -141,10 +141,28 @@ Every part of an ability that changes the scenery also hurts. Damage is credited
 - **Edge bolts** (Tourney Ring): the bolt that strikes the edge each second deals 4 / 5 / 6 HP within 2.5 blocks and ignites.
 - Pyre Charge's fire trail and Smoldering Ruin already hurt on contact.
 
+### 6.8 Trims (added from "Trims SMP plugin ideas")
+A second, independent power system built on vanilla armor trims. Its numbers follow the source document exactly; the cooldowns are the builder's call. All of it lives in `config.yml` under `trims:`.
+- **Who has a trim:** someone wearing all 4 armor pieces with the same trim pattern (`pieces-needed: 4`), any material. Recomputed on every armor change, join and respawn. Passives are refreshed every 10 ticks as short ambient effects, so taking a piece off ends them within a second.
+- **Seals vs trims:** top-level `mode: both | seals | trims`. With `seals` off, no seal is given, seal passives and abilities are inert, and `/seal` points to `/trim`.
+- **Activation:** Shift+Q by default, cancelling the drop. It needs an item in the main hand, because an empty-hand drop sends no packet. Alternatives: `double-sneak`, or `swap` (F, only when no seal is in the offhand). One shared cooldown per player for the trim ability.
+- **Damage:** trim abilities use exact damage (no Valor scaling or seal damage caps), and still go through the usual PvP and protection checks. "Armor-piercing" means true damage.
+- **Per trim:** see the README table. Implementation notes:
+  - Vex Wings swap the chestplate's components (glider plus elytra model) and keep its armor; they are stripped on expiry, death, quit and join.
+  - Flow triple jump uses flight toggling (tap jump in the air).
+  - Coast water-walking sends fake waterlogged barriers under the player, so nothing real is placed.
+  - Silence hides the player with `unlistPlayer`; screech invisibility also sends empty equipment to the other players.
+  - Tide's riptide works out of water through `startRiptideAttack`; sneak to throw a trident normally.
+  - Raiser negates the horizontal knockback from the player's hits.
+  - Wayfinder gives a lodestone compass that updates every second and can't be dropped or kept.
+  - Quad Chops are item displays; a thrown axe's damage is `min(cap, base + per-block × distance)`.
+- **Safety defaults:** Dune TNT and Sentry explosive arrows don't break blocks. Heavenscent and Spire Dash cancel the fall damage of their own landing. Trapped (Host) players can't pearl or chorus out.
+
 ## 7. Commands & permissions
 - `/seal info` — your seal, tier, valor, cooldowns.
 - `/seal withdraw [amount]` — valor → Valor Tokens.
-- `/sealadmin give <player> <seal> [tier]`, `settier`, `setvalor`, `reroll`, `resetcd`, `reload`.
+- `/sealadmin give <player> <seal> [tier]`, `settier`, `setvalor`, `reroll`, `resetcd`, `trim <player> <trim|none>`, `reload`.
+- `/trim` (menu of all 18 trims), `/trim info`.
 - Permissions: `warseals.use` (default true), `warseals.admin` (op), `warseals.bypass.cooldown`.
 
 ## 8. Config shape (sketch)

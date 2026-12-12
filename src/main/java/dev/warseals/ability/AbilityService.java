@@ -34,7 +34,7 @@ public final class AbilityService {
     }
 
     public void activate(Player p, AbilitySlot slot) {
-        if (!p.hasPermission("warseals.use")) return;
+        if (!p.hasPermission("warseals.use") || !plugin.cfg().sealsOn()) return;
         SealType type = plugin.store().type(p);
         Tier tier = plugin.store().tier(p);
         if (plugin.store().tarnished(p)) { notice(p, Text.mm("<gray>Your seal is Tarnished. Earn back Valor with a Writ of Absolution.")); return; }
@@ -80,8 +80,12 @@ public final class AbilityService {
             long now = System.currentTimeMillis();
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (noticeUntil.getOrDefault(p.getUniqueId(), 0L) > now) continue;
-                if (!plugin.store().sealInOffhand(p)) continue;
-                p.sendActionBar(hud(p));
+                boolean seal = plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p);
+                String trim = plugin.trims().hud(p);
+                if (!seal && trim == null) continue;
+                if (!seal) { p.sendActionBar(Text.mm(trim)); continue; }
+                Component bar = hud(p);
+                p.sendActionBar(trim == null ? bar : bar.append(Text.mm(" <dark_gray>| " + trim)));
             }
         }, 20, 10);
     }

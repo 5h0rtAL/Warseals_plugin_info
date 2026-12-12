@@ -71,6 +71,7 @@ public final class PlayerStore {
 
     /** First join: assign a random seal. Always: make sure exactly one valid seal item is carried. */
     public void ensureSeal(Player p) {
+        if (!config.get().sealsOn()) return;
         PersistentDataContainer pdc = p.getPersistentDataContainer();
         if (!hasSeal(p)) {
             pdc.set(Keys.PLAYER_TYPE, PersistentDataType.STRING, randomType(null).id());

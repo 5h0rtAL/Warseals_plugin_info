@@ -11,9 +11,13 @@ commands:
     description: Open your Warseal menu, or /seal info | withdraw [n] | codex | recipes
     usage: /seal [info|withdraw [n]|codex|recipes]
     permission: warseals.use
+  trim:
+    description: See your armor trim's powers and what every trim does. /trim info prints yours.
+    usage: /trim [info]
+    permission: warseals.use
   sealadmin:
     description: Open the Warseals admin menu, or manage seals from console.
-    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|reload]
+    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|reload]
     permission: warseals.admin
 
 permissions:

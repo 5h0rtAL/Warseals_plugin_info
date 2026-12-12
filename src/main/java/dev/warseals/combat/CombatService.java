@@ -114,8 +114,13 @@ public final class CombatService {
 
     /** Ability damage of a given type (e.g. one shields can't block). Armor still applies unless the type bypasses it. */
     public void damage(Player caster, LivingEntity target, double amount, DamageType type) {
-        if (amount <= 0 || target.isDead()) return;
-        double dmg = scale(caster, amount);
+        if (amount <= 0) return;
+        damageExact(caster, target, scale(caster, amount), type);
+    }
+
+    /** Ability damage of exactly this amount: no Valor scaling, no cap (trims use this). Armor still applies unless the type bypasses it. */
+    public void damageExact(Player caster, LivingEntity target, double dmg, DamageType type) {
+        if (dmg <= 0 || target.isDead()) return;
         markIfPlayer(caster, target);
         DamageSource src = DamageSource.builder(type)
                 .withCausingEntity(caster).withDirectEntity(caster).build();
@@ -133,8 +138,14 @@ public final class CombatService {
      * A lethal amount is delivered as real damage so totems still work and the kill is credited.
      */
     public void trueDamage(Player caster, LivingEntity target, double amount) {
+        if (amount <= 0) return;
+        trueDamageExact(caster, target, Math.min(scale(caster, amount), config.get().trueDamageCap()));
+    }
+
+    /** Armor-piercing damage of exactly this amount: no Valor scaling, no cap (trims use this). */
+    public void trueDamageExact(Player caster, LivingEntity target, double amount) {
         if (amount <= 0 || target.isDead()) return;
-        double dmg = Math.min(scale(caster, amount), config.get().trueDamageCap()) * incoming.applyAsDouble(target);
+        double dmg = amount * incoming.applyAsDouble(target);
         markIfPlayer(caster, target);
         double absorb = target.getAbsorptionAmount();
         double fromAbsorb = Math.min(absorb, dmg);
