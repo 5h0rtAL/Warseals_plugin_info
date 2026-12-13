@@ -43,7 +43,7 @@ Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armo
 | Wild | Absorption you gain is 1 level higher; Speed II | Vine (20s): a vine that damages the player it hits and pulls you to them, or to the block it hits |
 | Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): dash forward behind a lightning spear that deals 6 hearts to what it hits |
 | Flow | No fall damage. Triple jump: tap jump in mid-air to launch up and forward, twice before landing; 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
-| Dune | Crossbows fire TNT; Haste II | Sand Slip (35s): dash 35 blocks forward, damaging enemies you pass |
+| Dune | Crossbows fire TNT; Haste II | Reed Javelins (40s): draw 6 sugar cane javelins that fan out behind your shoulders for 30s; punch to throw one. A hit deals 2.5 hearts of armor-piercing damage and sends the target flying. Thrown javelins don't come back; a miss sticks in the ground |
 | Shaper | Resistance I; Haste I | Earth Spikes (35s): the ground cracks under every enemy within 8 blocks, then 0.5s later stone spikes burst up, dealing 3.5 hearts and launching them into the air. Step off a crack in time to dodge |
 | Host | Regeneration I; melee hits on players steal 2 hunger | Trap (60s): everyone within 8 blocks can't move or jump for 10s |
 | Wayfinder | Speed I, Night Vision | Compass (30s): pick a player's head in a menu and track them for 60s |

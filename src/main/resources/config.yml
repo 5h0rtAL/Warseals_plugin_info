@@ -311,10 +311,18 @@ trims:
     crossbow-tnt: true             # every crossbow shot fires TNT that explodes on impact
     tnt-power: 4.0                 # 4 = vanilla TNT
     tnt-breaks-blocks: false
-    ability:                 # Sand Slip
-      cooldown: 35
-      distance: 35
-      damage: 6
+    ability:                 # Reed Javelins: punch to throw sugar cane javelins
+      cooldown: 40                 # starts when you draw them
+      javelins: 6
+      duration: 30                 # unthrown javelins crumble after this long
+      throw-delay: 0.25            # seconds between throws
+      throw-speed: 2.2             # blocks per tick
+      gravity: 0.02
+      max-distance: 50
+      damage: 5                    # armor-piercing (2.5 hearts)
+      knockback: 2.6               # how hard a hit throws the target along the javelin's path
+      knockback-lift: 0.55
+      stuck-seconds: 3             # a miss stays standing in the ground this long
   shaper:
     enabled: true
     effects: ["resistance:1", "haste:1"]

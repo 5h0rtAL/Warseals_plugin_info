@@ -52,6 +52,7 @@ public final class Warseals extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        migrateConfig();
         Keys.init(this);
         cfg = new SealsConfig(getConfig(), getLogger());
         store = new PlayerStore(() -> cfg);
@@ -118,8 +119,37 @@ public final class Warseals extends JavaPlugin {
     }
 
     /** Re-reads config.yml and re-registers recipes. */
+    /**
+     * When a trim's ability is replaced, an existing config.yml still holds the old ability's numbers under
+     * the same keys. Each entry is (section, a key only the old ability had): if that key is there, the
+     * section is reset to the new defaults.
+     */
+    private void migrateConfig() {
+        String[][] replaced = {
+                {"trims.snout.ability", "axes"},        // Quad Chops -> Chop Lop
+                {"trims.dune.ability", "distance"},     // Sand Slip -> Reed Javelins
+        };
+        org.bukkit.configuration.file.FileConfiguration c = getConfig();
+        org.bukkit.configuration.Configuration defaults = c.getDefaults();
+        boolean changed = false;
+        for (String[] r : replaced) {
+            org.bukkit.configuration.ConfigurationSection old = c.getConfigurationSection(r[0]);
+            if (old == null || !old.contains(r[1], true) || defaults == null) continue;
+            org.bukkit.configuration.ConfigurationSection fresh = defaults.getConfigurationSection(r[0]);
+            if (fresh == null) continue;
+            c.set(r[0], null);
+            for (String key : fresh.getKeys(true)) {
+                if (!fresh.isConfigurationSection(key)) c.set(r[0] + "." + key, fresh.get(key));
+            }
+            getLogger().info("Updated " + r[0] + " in config.yml for the new ability (the old ability's numbers no longer apply).");
+            changed = true;
+        }
+        if (changed) saveConfig();
+    }
+
     public void reload() {
         reloadConfig();
+        migrateConfig();
         cfg = new SealsConfig(getConfig(), getLogger());
         recipes.register(cfg);
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();

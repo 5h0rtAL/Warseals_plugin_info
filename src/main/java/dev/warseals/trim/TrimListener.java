@@ -107,6 +107,7 @@ public final class TrimListener implements Listener {
         e.getDrops().removeIf(WayfinderCompass::isCompass);
         trims().wings().end(p);
         trims().chops().dismiss(p);
+        trims().javelins().dismiss(p);
         trims().compass().stop(p);
     }
 
@@ -128,6 +129,7 @@ public final class TrimListener implements Listener {
         if (e.getAction() != Action.LEFT_CLICK_AIR && e.getAction() != Action.LEFT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
         if (is(p, TrimType.VEX)) trims().wings().punch(p);
+        if (is(p, TrimType.DUNE)) trims().javelins().punch(p);
     }
 
     // ------------------------------------------------------------------ damage-related passives

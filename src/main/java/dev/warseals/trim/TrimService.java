@@ -10,6 +10,7 @@ import dev.warseals.rules.Cooldowns;
 import dev.warseals.trim.ability.MobilityAbilities;
 import dev.warseals.trim.ability.OffenseAbilities;
 import dev.warseals.trim.ability.ChopLop;
+import dev.warseals.trim.ability.ReedJavelins;
 import dev.warseals.trim.ability.UtilityAbilities;
 import dev.warseals.trim.ability.WayfinderCompass;
 import dev.warseals.trim.ability.Wings;
@@ -84,6 +85,7 @@ public final class TrimService {
 
     private final Wings wings;
     private final ChopLop chops;
+    private final ReedJavelins javelins;
     private final WayfinderCompass compass;
     private BlockData waterFloor;
     private long tick;
@@ -92,13 +94,14 @@ public final class TrimService {
         this.plugin = plugin;
         this.wings = new Wings(plugin);
         this.chops = new ChopLop(plugin);
+        this.javelins = new ReedJavelins(plugin);
         this.compass = new WayfinderCompass(plugin);
         abilities.put(TrimType.RIB, OffenseAbilities::ghastBomb);
         abilities.put(TrimType.VEX, wings::activate);
         abilities.put(TrimType.WILD, OffenseAbilities::vine);
         abilities.put(TrimType.BOLT, OffenseAbilities::conduct);
         abilities.put(TrimType.FLOW, MobilityAbilities::heavenscent);
-        abilities.put(TrimType.DUNE, OffenseAbilities::sandSlip);
+        abilities.put(TrimType.DUNE, javelins::draw);
         abilities.put(TrimType.SHAPER, UtilityAbilities::earthSpikes);
         abilities.put(TrimType.HOST, UtilityAbilities::trap);
         abilities.put(TrimType.WAYFINDER, compass::open);
@@ -122,6 +125,7 @@ public final class TrimService {
 
     public Wings wings() { return wings; }
     public ChopLop chops() { return chops; }
+    public ReedJavelins javelins() { return javelins; }
     public WayfinderCompass compass() { return compass; }
 
     // ------------------------------------------------------------------ which trim
@@ -186,6 +190,7 @@ public final class TrimService {
         endScreech(p);
         wings.end(p);
         chops.dismiss(p);
+        javelins.dismiss(p);
         compass.stop(p);
         explosiveUntil.remove(p.getUniqueId());
         reverseUntil.remove(p.getUniqueId());
@@ -355,6 +360,7 @@ public final class TrimService {
         tickTnt();
         tickHoming();
         chops.tick(tick);
+        javelins.tick(tick);
         if (tick % 10 == 0) wings.tick();
         if (tick % 20 == 0) compass.tick();
     }
@@ -582,6 +588,7 @@ public final class TrimService {
             case RAISER -> timer(reverseUntil.get(p.getUniqueId()), now, "<gold>⇆ Reversed ");
             case SILENCE -> timer(screechUntil.get(p.getUniqueId()), now, "<dark_aqua>◌ Unseen ");
             case VEX -> wings.hud(p, now);
+            case DUNE -> javelins.hud(p, now);
             case WAYFINDER -> compass.hud(p);
             case FLOW -> "<white>💨 " + jumpsLeft(p);
             default -> null;

@@ -150,31 +150,6 @@ public final class OffenseAbilities {
         return l;
     }
 
-    // ------------------------------------------------------------------ Dune: Sand Slip
-
-    public static boolean sandSlip(TrimContext c) {
-        Player p = c.player();
-        int ticks = 14;
-        Vector step = MobilityAbilities.flatLook(p).multiply(c.stat("distance") / ticks);
-        double damage = c.stat("damage");
-        Set<UUID> struck = new HashSet<>();
-        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_SAND_BREAK, 1.5f, 0.6f);
-        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_HUSK_AMBIENT, 0.6f, 1.6f);
-        c.plugin().hits().noFall(p.getUniqueId(), 3);
-        MobilityAbilities.drive(c, ticks, t -> step.clone().setY(-0.05), t -> {
-            Location at = p.getLocation();
-            at.getWorld().spawnParticle(Particle.BLOCK, at, 25, 0.5, 0.2, 0.5, Material.SAND.createBlockData());
-            at.getWorld().spawnParticle(Particle.DUST_PLUME, at, 4, 0.3, 0.1, 0.3, 0.02);
-            for (LivingEntity e : c.combat().enemiesNear(p, at.clone().add(0, 1, 0), 2.0)) {
-                if (!struck.add(e.getUniqueId())) continue;
-                c.combat().damageExact(p, e, damage, DamageType.PLAYER_ATTACK);
-                e.getWorld().spawnParticle(Particle.BLOCK, e.getLocation().add(0, 1, 0), 20, 0.3, 0.5, 0.3, Material.SAND.createBlockData());
-            }
-            return true;
-        });
-        return true;
-    }
-
     // ------------------------------------------------------------------ Eye: Eye Beam
 
     public static boolean eyeBeam(TrimContext c) {
