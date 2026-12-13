@@ -205,9 +205,11 @@ public final class AdminMenus {
             ItemStack icon = Menu.icon(tt.icon(), "<" + tt.hex() + ">" + tt.displayName(),
                     "<gray>" + tt.abilityName(),
                     tt == cur ? "<green>Current trim" : "<yellow>Click to give a full diamond set",
+                    plugin.cfg().raw().getBoolean("trims.admin-kit-loadout", true) ? "<gray>(enchanted, plus the PvP loadout)" : "<gray>(enchanted)",
                     plugin.cfg().trimEnabled(tt) ? "" : "<red>Disabled on this server");
             m.button(slot++, Menu.glow(icon, tt == cur), guarded(admin, () -> online(admin, targetId, p -> {
                 TrimKit.equip(p, tt);
+                if (plugin.cfg().raw().getBoolean("trims.admin-kit-loadout", true)) TrimKit.loadout(p);
                 plugin.trims().recompute(p);
                 log(admin, "gave " + p.getName() + " the " + tt.displayName() + " trim");
                 p.sendMessage(Text.msg("<gray>An admin gave you the <" + tt.hex() + ">" + tt.displayName() + "</" + tt.hex() + "> trim."));

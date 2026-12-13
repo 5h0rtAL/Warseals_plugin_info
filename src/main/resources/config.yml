@@ -251,6 +251,7 @@ keybinds:
 # ============================================================
 trims:
   pieces-needed: 4         # matching trimmed pieces needed (4 = full set)
+  admin-kit-loadout: true  # clicking a trim in /sealadmin also fills the inventory with the PvP loadout
   # "effects" lists are permanent potion effects: "<effect>:<level>" (level 1 = I)
 
   rib:

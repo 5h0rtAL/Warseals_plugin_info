@@ -57,7 +57,7 @@ Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armo
 | Snout | Strength I; faster axe attack cooldown | Quad Chops (60s): 4 axes orbit you for 30s; punch to throw one. They return like a loyalty trident and hit harder the further they fly |
 | Spire | Chorus fruit eaten faster; invisibility, Night Vision and Fire Resistance | Spire Dash (20s): dash 6 blocks up and 9 blocks forward, landing safely |
 
-Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blocks (`tnt-breaks-blocks` / `breaks-blocks`), and ability damage ignores the seal Valor scaling. **`/trim`** (or the **Your Trim** button in `/seal`) opens your trim page, and **`/sealadmin trim <player> <trim>`** dresses a player in a diamond set with that trim (`none` takes it off).
+Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blocks (`tnt-breaks-blocks` / `breaks-blocks`), and ability damage ignores the seal Valor scaling. **`/trim`** (or the **Your Trim** button in `/seal`) opens your trim page, and **`/sealadmin trim <player> <trim>`** dresses a player in a diamond set with that trim, enchanted with Protection IV, Unbreaking III and Mending (`none` takes it off).
 
 ## Keybinds
 
@@ -84,7 +84,7 @@ Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owner
   - re-give a lost seal item
   - cleanse their Battle Mark and status effects
   - give them items
-  - give them any trim (a full diamond set), remove it, or reset their trim cooldown
+  - give them any trim (a full enchanted diamond set), remove it, or reset their trim cooldown. Clicking a trim also fills their inventory (not the hotbar) with the PvP loadout: enchanted trident, two diamond swords, a diamond spear, two maces, a netherite pickaxe, a diamond axe, a bow, a crossbow, arrows, golden and enchanted golden apples, cobwebs, steak, water buckets and Strength, Swiftness and Fire Resistance potions. Turn this off with `trims.admin-kit-loadout: false`
   - reset their keybinds
 
   The menu also has a **Reload config** button and a "give items to yourself" page.
@@ -134,7 +134,7 @@ Every seal and trim also has one grinding or survival perk. A seal's perk works 
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
 | `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution` |
 | `/trim` / `trim info` / `codex` / `keys` | `warseals.use` | Your trim page / in chat / all trims / keybinds |
-| `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full diamond set with that trim |
+| `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full enchanted diamond set with that trim |
 | `/sealadmin reload` | `warseals.admin` | |
 | — | `warseals.bypass.cooldown` (default: nobody) | Ignore cooldowns |
 
