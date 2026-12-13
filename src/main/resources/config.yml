@@ -417,15 +417,15 @@ trims:
     enabled: true
     effects: ["strength:1"]
     axe-attack-speed-bonus: 0.5    # faster axe cooldown (vanilla axes are 0.8-1.0)
-    ability:                 # Quad Chops
-      cooldown: 60
-      duration: 30                 # the 4 axes float around you this long; punch to throw one
-      axes: 4
-      throw-speed: 1.4
-      max-distance: 25
+    ability:                 # Chop Lop: throw a golden axe that breaks shields
+      cooldown: 20
+      throw-speed: 1.8             # blocks per tick
+      gravity: 0.01                # how fast the throw drops (aim a little high for long throws)
+      max-distance: 45
       base-damage: 4
-      damage-per-block: 0.4        # more damage the further it flew
-      max-damage: 14
+      damage-per-block: 0.5        # more damage the further it flew
+      max-damage: 18               # 9 hearts
+      shield-disable-seconds: 5    # a shield it hits is knocked down and can't be raised this long
   spire:
     enabled: true
     effects: ["invisibility:1", "night_vision:1", "fire_resistance:1"]

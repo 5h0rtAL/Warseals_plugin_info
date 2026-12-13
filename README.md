@@ -54,7 +54,7 @@ Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armo
 | Sentry | Arrows deal +1 heart of armor-piercing damage and curve toward the nearest entity | Explosive Arrows (40s): every arrow you shoot in the next 5s explodes |
 | Coast | Walk on water; Water Breathing | Wave (35s): a huge wave that hits harder the further it travels |
 | Raiser | Jump Boost II, half knockback | Reverse Knockback (45s): for 20s your hits pull targets toward you instead of pushing them away |
-| Snout | Strength I; faster axe attack cooldown | Quad Chops (60s): 4 axes orbit you for 30s; punch to throw one. They return like a loyalty trident and hit harder the further they fly |
+| Snout | Strength I; faster axe attack cooldown | Chop Lop (20s): throw a golden axe that breaks the shield of anyone blocking it and hits harder the further it flies (4 damage plus 0.5 per block, up to 9 hearts). A golden axe floats at your side while it's ready |
 | Spire | Chorus fruit eaten faster; invisibility, Night Vision and Fire Resistance | Spire Dash (20s): dash 6 blocks up and 9 blocks forward, landing safely |
 
 Defaults worth knowing: Dune's TNT and Sentry's explosive arrows don't break blocks (`tnt-breaks-blocks` / `breaks-blocks`), and ability damage ignores the seal Valor scaling. **`/trim`** (or the **Your Trim** button in `/seal`) opens your trim page, and **`/sealadmin trim <player> <trim>`** dresses a player in a diamond set with that trim, enchanted with Protection IV, Unbreaking III and Mending (`none` takes it off).

@@ -56,9 +56,9 @@ public enum TrimType {
     RAISER("Raiser", "Reverse Knockback", 0xA0522D, Material.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
             "Permanent Jump Boost II. You take half knockback.",
             "For 20s your knockback is reversed: hits pull enemies toward you."),
-    SNOUT("Snout", "Quad Chops", 0x5A3A2A, Material.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
+    SNOUT("Snout", "Chop Lop", 0x5A3A2A, Material.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
             "Strength I. Faster axe attack cooldown.",
-            "4 axes float around you: punch to throw one. They return like loyalty tridents and hit harder the further they fly."),
+            "Throw a golden axe where you look. It breaks shields and hits harder the further it flies (up to 9 hearts)."),
     SPIRE("Spire", "Spire Dash", 0xA36FA3, Material.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
             "Eat chorus fruit faster. Permanent invisibility, Night Vision and Fire Resistance.",
             "Dash up 6 blocks and forward 9 blocks.");

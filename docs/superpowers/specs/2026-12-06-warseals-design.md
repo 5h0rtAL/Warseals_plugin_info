@@ -157,7 +157,7 @@ A second, independent power system built on vanilla armor trims. Its numbers fol
   - Tide's riptide works out of water through `startRiptideAttack`; sneak to throw a trident normally.
   - Raiser negates the horizontal knockback from the player's hits.
   - Wayfinder gives a lodestone compass that updates every second and can't be dropped or kept.
-  - Quad Chops are item displays; a thrown axe's damage is `min(cap, base + per-block × distance)`.
+  - Chop Lop throws one golden axe item display; its damage is `min(cap, base + per-block × distance)`, and a blocking target's shield is lowered and put on cooldown before the hit.
 - **Safety defaults:** Dune TNT and Sentry explosive arrows don't break blocks. Heavenscent and Spire Dash cancel the fall damage of their own landing. Trapped (Host) players can't pearl or chorus out.
 
 ### 6.9 Keybinds

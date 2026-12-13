@@ -9,7 +9,7 @@ import dev.warseals.item.Text;
 import dev.warseals.rules.Cooldowns;
 import dev.warseals.trim.ability.MobilityAbilities;
 import dev.warseals.trim.ability.OffenseAbilities;
-import dev.warseals.trim.ability.QuadChops;
+import dev.warseals.trim.ability.ChopLop;
 import dev.warseals.trim.ability.UtilityAbilities;
 import dev.warseals.trim.ability.WayfinderCompass;
 import dev.warseals.trim.ability.Wings;
@@ -83,7 +83,7 @@ public final class TrimService {
     private final List<AbstractArrow> homing = new ArrayList<>();
 
     private final Wings wings;
-    private final QuadChops chops;
+    private final ChopLop chops;
     private final WayfinderCompass compass;
     private BlockData waterFloor;
     private long tick;
@@ -91,7 +91,7 @@ public final class TrimService {
     public TrimService(Warseals plugin) {
         this.plugin = plugin;
         this.wings = new Wings(plugin);
-        this.chops = new QuadChops(plugin);
+        this.chops = new ChopLop(plugin);
         this.compass = new WayfinderCompass(plugin);
         abilities.put(TrimType.RIB, OffenseAbilities::ghastBomb);
         abilities.put(TrimType.VEX, wings::activate);
@@ -109,7 +109,7 @@ public final class TrimService {
         abilities.put(TrimType.SENTRY, c -> { armExplosive(c.player(), c.stat("duration")); return true; });
         abilities.put(TrimType.COAST, OffenseAbilities::wave);
         abilities.put(TrimType.RAISER, c -> { armReverse(c.player(), c.stat("duration")); return true; });
-        abilities.put(TrimType.SNOUT, chops::summon);
+        abilities.put(TrimType.SNOUT, chops::chopLop);
         abilities.put(TrimType.SPIRE, MobilityAbilities::spireDash);
         try {
             waterFloor = Material.BARRIER.createBlockData("[waterlogged=true]");
@@ -121,7 +121,7 @@ public final class TrimService {
     public void start() { Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1); }
 
     public Wings wings() { return wings; }
-    public QuadChops chops() { return chops; }
+    public ChopLop chops() { return chops; }
     public WayfinderCompass compass() { return compass; }
 
     // ------------------------------------------------------------------ which trim
@@ -582,7 +582,6 @@ public final class TrimService {
             case RAISER -> timer(reverseUntil.get(p.getUniqueId()), now, "<gold>⇆ Reversed ");
             case SILENCE -> timer(screechUntil.get(p.getUniqueId()), now, "<dark_aqua>◌ Unseen ");
             case VEX -> wings.hud(p, now);
-            case SNOUT -> chops.hud(p, now);
             case WAYFINDER -> compass.hud(p);
             case FLOW -> "<white>💨 " + jumpsLeft(p);
             default -> null;

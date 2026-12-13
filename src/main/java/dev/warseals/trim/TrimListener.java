@@ -128,7 +128,6 @@ public final class TrimListener implements Listener {
         if (e.getAction() != Action.LEFT_CLICK_AIR && e.getAction() != Action.LEFT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
         if (is(p, TrimType.VEX)) trims().wings().punch(p);
-        if (is(p, TrimType.SNOUT)) trims().chops().punch(p);
     }
 
     // ------------------------------------------------------------------ damage-related passives
