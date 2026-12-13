@@ -84,7 +84,7 @@ Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owner
   - re-give a lost seal item
   - cleanse their Battle Mark and status effects
   - give them items
-  - give them any trim (a full enchanted diamond set), remove it, or reset their trim cooldown. Clicking a trim also fills their inventory (not the hotbar) with the PvP loadout: enchanted trident, two diamond swords, a diamond spear, two maces, a netherite pickaxe, a diamond axe, a bow, a crossbow, arrows, golden and enchanted golden apples, cobwebs, steak, water buckets and Strength, Swiftness and Fire Resistance potions. Turn this off with `trims.admin-kit-loadout: false`
+  - give them any trim (a full enchanted diamond set), remove it, or reset their trim cooldown. Clicking a trim also fills their inventory (not the hotbar) with the PvP loadout: enchanted trident, two diamond swords, a diamond spear, two maces, a netherite pickaxe, a diamond axe, a bow, a crossbow, arrows, golden and enchanted golden apples, cobwebs, steak, water buckets and Strength I, Swiftness I and Fire Resistance potions. Turn this off with `trims.admin-kit-loadout: false`
   - reset their keybinds
 
   The menu also has a **Reload config** button and a "give items to yourself" page.

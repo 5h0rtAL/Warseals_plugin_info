@@ -43,13 +43,13 @@ public final class TrimKit {
     public static void loadout(Player p) {
         ItemStack[] rows = {
                 // top row
-                potion(PotionType.STRONG_STRENGTH), stack(Material.GOLDEN_APPLE, 64),
+                potion(PotionType.STRENGTH), stack(Material.GOLDEN_APPLE, 64),
                 enchant(new ItemStack(Material.TRIDENT), "riptide", 3, "unbreaking", 3, "mending", 1), null,
                 enchant(new ItemStack(Material.DIAMOND_SWORD), "sharpness", 5, "unbreaking", 3, "fire_aspect", 2, "knockback", 1, "mending", 1, "looting", 3), null,
                 enchant(new ItemStack(Material.DIAMOND_SPEAR), "lunge", 3, "unbreaking", 3, "sharpness", 5, "mending", 1),
                 stack(Material.GOLDEN_APPLE, 64), new ItemStack(Material.WATER_BUCKET),
                 // middle row
-                potion(PotionType.STRONG_SWIFTNESS), stack(Material.COBWEB, 64), stack(Material.ENCHANTED_GOLDEN_APPLE, 8),
+                potion(PotionType.SWIFTNESS), stack(Material.COBWEB, 64), stack(Material.ENCHANTED_GOLDEN_APPLE, 8),
                 enchant(new ItemStack(Material.MACE), "density", 5, "wind_burst", 2, "unbreaking", 3, "mending", 1),
                 enchant(new ItemStack(Material.NETHERITE_PICKAXE), "efficiency", 5, "silk_touch", 1, "unbreaking", 3, "mending", 1),
                 enchant(new ItemStack(Material.MACE), "breach", 4, "unbreaking", 3, "mending", 1),
