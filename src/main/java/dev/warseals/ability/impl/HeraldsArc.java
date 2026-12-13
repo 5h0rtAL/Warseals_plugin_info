@@ -20,6 +20,7 @@ public final class HeraldsArc implements Ability {
         if (first == null) { c.fail("No foe in sight."); return false; }
         p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 0.8f, 1.6f);
         p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, p.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.1);
+        c.fx().helix(p.getLocation(), 0.7, 2.2, 0x7FD8FF, 8); // charging up during the wind-up
         c.later(8, () -> {
             if (!p.isOnline()) return;
             int jumps = (int) c.stat("chains");
@@ -31,7 +32,8 @@ public final class HeraldsArc implements Ability {
             for (int i = 0; i <= jumps && cur != null; i++) {
                 if (cur.isDead() || !cur.isValid()) break;
                 Location to = cur.getLocation().add(0, 1, 0);
-                c.fx().line(from, to, Particle.ELECTRIC_SPARK, 0.25);
+                c.fx().bolt(from, to, 0xBFF0FF);
+                cur.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, to, 25, 0.35, 0.5, 0.35, 0.25);
                 cur.getWorld().strikeLightningEffect(cur.getLocation());
                 c.combat().damage(p, cur, dmg);
                 hit.add(cur.getUniqueId());

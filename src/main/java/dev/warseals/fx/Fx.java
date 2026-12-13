@@ -55,6 +55,113 @@ public final class Fx {
         }.runTaskTimer(plugin, 0, 3);
     }
 
+    // ------------------------------------------------------------------ shared ability effects
+
+    /** A colour fade from one RGB to another, for particles that glow then cool. */
+    public static Particle.DustTransition fade(int from, int to, float size) {
+        return new Particle.DustTransition(Color.fromRGB(from), Color.fromRGB(to), size);
+    }
+
+    /** Runs body(t) every tick for ticks ticks. */
+    public void animate(int ticks, java.util.function.IntConsumer body) {
+        new BukkitRunnable() {
+            int t = 0;
+            @Override public void run() {
+                if (t >= ticks) { cancel(); return; }
+                body.accept(t++);
+            }
+        }.runTaskTimer(plugin, 0, 1);
+    }
+
+    /** A ring that races outward along the ground, kicking up the ground's blocks at its edge. */
+    public void shockwave(Location center, double radius, int rgb, int ticks) {
+        World w = center.getWorld();
+        BlockData ground = center.clone().subtract(0, 0.5, 0).getBlock().getBlockData();
+        boolean solid = ground.getMaterial().isSolid();
+        Particle.DustTransition dust = fade(rgb, 0x2A2A2A, 1.6f);
+        int steps = Math.max(2, ticks);
+        animate(steps, t -> {
+            double r = radius * (t + 1) / steps;
+            int points = (int) Math.max(12, r * 8);
+            for (int i = 0; i < points; i++) {
+                double a = 2 * Math.PI * i / points;
+                double x = center.getX() + Math.cos(a) * r, z = center.getZ() + Math.sin(a) * r;
+                w.spawnParticle(Particle.DUST_COLOR_TRANSITION, x, center.getY() + 0.15, z, 1, 0, 0.05, 0, 0, dust);
+                if (solid && i % 3 == 0) w.spawnParticle(Particle.BLOCK, x, center.getY() + 0.1, z, 1, 0.1, 0.05, 0.1, 0, ground);
+            }
+        });
+    }
+
+    /** Two strands spiralling up around a spot. */
+    public void helix(Location base, double radius, double height, int rgb, int ticks) {
+        World w = base.getWorld();
+        Particle.DustTransition dust = fade(rgb, 0xFFFFFF, 1.0f);
+        animate(ticks, t -> {
+            double y = height * t / ticks;
+            for (int s = 0; s < 2; s++) {
+                double a = t * 0.7 + s * Math.PI;
+                w.spawnParticle(Particle.DUST_COLOR_TRANSITION, base.getX() + Math.cos(a) * radius, base.getY() + y,
+                        base.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0, dust);
+            }
+        });
+    }
+
+    /** The flourish every ability gets when it fires: a ring at the feet and a quick helix in its colour. */
+    public void cast(Location feet, int rgb) {
+        ring(feet.clone().add(0, 0.05, 0), 0.9, dust(rgb, 1.2f));
+        helix(feet, 0.65, 2.0, rgb, 8);
+    }
+
+    /** A jagged lightning bolt: a bright core with sparks, kinked at random like the real thing. */
+    public void bolt(Location from, Location to, int rgb) {
+        World w = from.getWorld();
+        Vector dir = to.toVector().subtract(from.toVector());
+        double len = dir.length();
+        if (len < 0.01) return;
+        int segments = (int) Math.max(3, len / 1.2);
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        Particle.DustOptions core = dust(rgb, 1.3f);
+        Vector prev = from.toVector();
+        for (int i = 1; i <= segments; i++) {
+            Vector next = from.toVector().add(dir.clone().multiply((double) i / segments));
+            if (i < segments) next.add(new Vector(r.nextDouble(-0.45, 0.45), r.nextDouble(-0.45, 0.45), r.nextDouble(-0.45, 0.45)));
+            Vector step = next.clone().subtract(prev);
+            double sl = step.length();
+            int dots = (int) Math.max(2, sl / 0.18);
+            for (int d = 0; d < dots; d++) {
+                Vector pt = prev.clone().add(step.clone().multiply((double) d / dots));
+                w.spawnParticle(Particle.DUST, pt.getX(), pt.getY(), pt.getZ(), 1, 0, 0, 0, 0, core);
+                if (d % 3 == 0) w.spawnParticle(Particle.ELECTRIC_SPARK, pt.getX(), pt.getY(), pt.getZ(), 1, 0.05, 0.05, 0.05, 0.02);
+            }
+            prev = next;
+        }
+        w.spawnParticle(Particle.FLASH, to, 1, 0, 0, 0, 0, Color.WHITE);
+    }
+
+    /** A stream that flies from one point to another along a curve (e.g. stolen blood). */
+    public void stream(Location from, Location to, Particle.DustOptions dust, double lift, int ticks) {
+        World w = from.getWorld();
+        Vector a = from.toVector(), b = to.toVector();
+        animate(ticks, t -> {
+            for (int k = 0; k < 3; k++) {
+                double f = Math.min(1, (t + k / 3.0) / ticks);
+                Vector pt = a.clone().multiply(1 - f).add(b.clone().multiply(f)).add(new Vector(0, Math.sin(f * Math.PI) * lift, 0));
+                w.spawnParticle(Particle.DUST, pt.getX(), pt.getY(), pt.getZ(), 2, 0.05, 0.05, 0.05, 0, dust);
+            }
+        });
+    }
+
+    /** A burst of particles on a sphere's surface. */
+    public void sphere(Location center, double radius, Particle.DustOptions dust, int points) {
+        World w = center.getWorld();
+        double golden = Math.PI * (3 - Math.sqrt(5));
+        for (int i = 0; i < points; i++) {
+            double y = 1 - (i / (double) (points - 1)) * 2, rr = Math.sqrt(1 - y * y), th = golden * i;
+            w.spawnParticle(Particle.DUST, center.getX() + Math.cos(th) * rr * radius, center.getY() + y * radius,
+                    center.getZ() + Math.sin(th) * rr * radius, 1, 0, 0, 0, 0, dust);
+        }
+    }
+
     public void line(Location from, Location to, Particle particle, double step) {
         Vector dir = to.toVector().subtract(from.toVector());
         double len = dir.length();

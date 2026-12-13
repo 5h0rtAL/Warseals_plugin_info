@@ -50,13 +50,13 @@ public final class Passives {
             Tier tier = plugin.store().tier(p);
             applied.add(p.getUniqueId());
             removeMods(p); // re-added below if still Giantsblood
+            bloodHealth(p, type == SealType.BLOODTITHE ? plugin.cfg().passive(type, "extra-health", tier) : 0);
             switch (type) {
                 case PYREBRAND -> give(p, PotionEffectType.FIRE_RESISTANCE, 0, SHORT);
                 case TEMPEST -> give(p, PotionEffectType.SPEED, 0, SHORT);
                 case GIANTSBLOOD -> {
-                    double max = p.getAttribute(Attribute.MAX_HEALTH).getValue();
-                    boolean enraged = tier == Tier.CHAMPION && p.getHealth() < max / 2;
-                    give(p, PotionEffectType.STRENGTH, enraged ? 1 : 0, SHORT);
+                    // Champion: permanent Strength II
+                    give(p, PotionEffectType.STRENGTH, tier == Tier.CHAMPION ? 1 : 0, SHORT);
                     AttributeInstance kb = p.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
                     if (kb != null) kb.addTransientModifier(new AttributeModifier(Keys.MOD_GIANT_KB,
                             plugin.cfg().passive(type, "knockback-resistance", tier), AttributeModifier.Operation.ADD_NUMBER));
@@ -80,6 +80,7 @@ public final class Passives {
 
     /** Removes only effects that look like ours (ambient, short). */
     public void remove(Player p) {
+        bloodHealth(p, 0);
         if (!applied.remove(p.getUniqueId())) return;
         for (PotionEffectType t : new PotionEffectType[]{PotionEffectType.FIRE_RESISTANCE, PotionEffectType.SPEED,
                 PotionEffectType.STRENGTH, PotionEffectType.NIGHT_VISION}) {
@@ -88,6 +89,20 @@ public final class Passives {
         }
         removeMods(p);
     }
+
+    /** Bloodtithe: extra max health, changed only when the amount differs (re-adding it would cut health). */
+    private static void bloodHealth(Player p, double amount) {
+        AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
+        if (max == null) return;
+        AttributeModifier cur = max.getModifier(Keys.MOD_BLOOD_HEALTH);
+        if (cur == null ? amount <= 0 : Math.abs(cur.getAmount() - amount) < 1e-6) return;
+        if (cur != null) max.removeModifier(Keys.MOD_BLOOD_HEALTH);
+        if (amount > 0) max.addTransientModifier(new AttributeModifier(Keys.MOD_BLOOD_HEALTH, amount, AttributeModifier.Operation.ADD_NUMBER));
+        if (p.getHealth() > max.getValue()) p.setHealth(max.getValue());
+    }
+
+    /** Whether this player's seal of this type is working right now (offhand, not tarnished, enabled). */
+    public boolean sealActive(Player p, SealType type) { return active(p) && plugin.store().type(p) == type; }
 
     private static void removeMods(Player p) {
         StatusService.removeMod(p, Attribute.KNOCKBACK_RESISTANCE, Keys.MOD_GIANT_KB);

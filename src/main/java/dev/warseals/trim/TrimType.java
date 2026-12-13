@@ -21,7 +21,7 @@ public enum TrimType {
             "Permanent Speed II. Every melee hit with a trident strikes lightning.",
             "Dash forward behind a lightning spear, damaging everyone in your way."),
     FLOW("Flow", "Heavenscent", 0x7FD6E8, Material.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
-            "Triple jump: tap jump in mid-air to launch up and forward, twice. Wind charges have a 25% chance to come back.",
+            "No fall damage. Triple jump: tap jump in mid-air to launch up and forward, twice. Wind charges have a 25% chance to come back.",
             "Fly high up and forward 25 to 45 blocks (random)."),
     DUNE("Dune", "Sand Slip", 0xD9C27E, Material.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
             "Permanent Haste II. Crossbows load TNT that explodes on impact.",
@@ -30,10 +30,10 @@ public enum TrimType {
             "Permanent Resistance I and Haste I.",
             "The ground cracks under every enemy near you, then stone spikes burst up, damaging them and launching them into the air. Step off a crack in time to dodge."),
     HOST("Host", "Trap", 0x8C6A4F, Material.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
-            "None.",
+            "Regeneration I. Melee hits on players steal 2 hunger for you.",
             "Trap everyone around you: they can't move for 10s."),
     WAYFINDER("Wayfinder", "Compass", 0xB5874A, Material.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
-            "None.",
+            "Permanent Speed I and Night Vision.",
             "Pick a player's head from a menu, then a compass tracks their location."),
     TIDE("Tide", "Whirlpool", 0x2F6FB5, Material.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
             "Every trident is a riptide trident, even out of water. Permanent Dolphin's Grace.",
@@ -54,7 +54,7 @@ public enum TrimType {
             "Walk on water (sneak to sink). Permanent Water Breathing.",
             "Unleash a massive wave that deals more damage the further it goes."),
     RAISER("Raiser", "Reverse Knockback", 0xA0522D, Material.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
-            "None.",
+            "Permanent Jump Boost II. You take half knockback.",
             "For 20s your knockback is reversed: hits pull enemies toward you."),
     SNOUT("Snout", "Quad Chops", 0x5A3A2A, Material.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
             "Strength I. Faster axe attack cooldown.",
@@ -80,8 +80,10 @@ public enum TrimType {
     public String displayName() { return displayName; }
     public String abilityName() { return abilityName; }
     public String hex() { return String.format("#%06X", color); }
+    public int rgb() { return color; }
     public Material icon() { return icon; }
     public String passiveText() { return passive; }
+    public String perkText() { return dev.warseals.perk.PerkText.of(id()); }
     public String abilityText() { return ability; }
 
     public TrimPattern pattern() {

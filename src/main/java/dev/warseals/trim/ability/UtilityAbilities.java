@@ -56,6 +56,7 @@ public final class UtilityAbilities {
         for (LivingEntity e : foes) spots.add(c.h().groundUnder(e));
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.8f, 0.5f);
         p.getWorld().spawnParticle(Particle.BLOCK, p.getLocation(), 40, 1.2, 0.1, 1.2, Material.STONE.createBlockData());
+        c.fx().shockwave(p.getLocation(), radius, 0x9A9A9A, 8);
         c.repeat(2, t -> {
             if (t >= warn) return false;
             for (Location at : spots) {
@@ -134,6 +135,7 @@ public final class UtilityAbilities {
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_CHAIN_PLACE, 2f, 0.5f);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 1f, 0.8f);
         c.fx().ring(p.getLocation().add(0, 0.1, 0), radius, Fx.dust(0x6B4A2F, 1.6f));
+        c.fx().shockwave(p.getLocation(), radius, 0x8C6A4F, 6);
         return true;
     }
 
@@ -156,6 +158,7 @@ public final class UtilityAbilities {
                     c.combat().launch(e, away.normalize().multiply(c.stat("end-knockback")).setY(0.7));
                 }
                 center.getWorld().spawnParticle(Particle.SPLASH, center, 200, radius / 2, 1, radius / 2, 0.5);
+                c.fx().shockwave(center, radius, 0x3FA9F5, 6);
                 center.getWorld().playSound(center, Sound.ENTITY_GENERIC_SPLASH, 2.5f, 0.6f);
                 return false;
             }
@@ -197,6 +200,8 @@ public final class UtilityAbilities {
         p.getWorld().playSound(p.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1.5f, 0.6f);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_IRON_GOLEM_REPAIR, 1f, 0.8f);
         for (int i = 0; i < 3; i++) c.fx().ring(p.getLocation().add(0, 0.3 + i * 0.6, 0), radius * (0.5 + i * 0.25), Fx.dust(0x3B4A6B, 1.5f));
+        c.fx().shockwave(p.getLocation(), radius, 0x6B8AC8, 6);
+        c.fx().sphere(p.getLocation().add(0, 1, 0), 1.3, Fx.dust(0xA0B8E8, 1.1f), 50);
         return true;
     }
 

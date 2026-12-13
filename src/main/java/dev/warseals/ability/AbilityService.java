@@ -22,6 +22,8 @@ public final class AbilityService {
     private final Cooldowns cooldowns = new Cooldowns();
     private final Map<SealType, Ability[]> registry = new EnumMap<>(SealType.class);
     private final Map<UUID, Long> noticeUntil = new HashMap<>();
+    private final Map<String, Long> cooldownTotal = new HashMap<>();   // "uuid:slot" -> full cooldown, for the HUD bar
+    private final java.util.Set<String> cooling = new java.util.HashSet<>(); // keys on cooldown at the last HUD tick
 
     public AbilityService(Warseals plugin) {
         this.plugin = plugin;
@@ -61,6 +63,8 @@ public final class AbilityService {
         double secs = plugin.cfg().cooldownSeconds(type, slot, tier)
                 * plugin.cfg().valorRules().cooldownMultiplier(plugin.store().valor(p));
         cooldowns.start(p.getUniqueId(), slot.configKey(), (long) (secs * 1000), now);
+        cooldownTotal.put(p.getUniqueId() + ":" + slot.configKey(), (long) (secs * 1000));
+        if (plugin.cfg().visual("cast-flourish")) plugin.fx().cast(p.getLocation(), type.color().value());
     }
 
     public long remainingMillis(Player p, AbilitySlot slot) {
@@ -79,6 +83,7 @@ public final class AbilityService {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             long now = System.currentTimeMillis();
             for (Player p : Bukkit.getOnlinePlayers()) {
+                readyPings(p);
                 if (noticeUntil.getOrDefault(p.getUniqueId(), 0L) > now) continue;
                 boolean seal = plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p);
                 String trim = plugin.trims().hud(p);
@@ -118,10 +123,44 @@ public final class AbilityService {
 
     private String state(Player p, AbilitySlot slot) {
         long left = remainingMillis(p, slot);
-        return left > 0 ? "<gray>" + seconds(left) + "s" : "<green>READY";
+        if (left <= 0) return "<green>READY";
+        long total = cooldownTotal.getOrDefault(p.getUniqueId() + ":" + slot.configKey(), left);
+        return bar(left, total) + " <gray>" + seconds(left) + "s";
+    }
+
+    /** A 10-segment cooldown bar: filled part is the time already waited. */
+    public static String bar(long left, long total) {
+        int filled = total <= 0 ? 10 : (int) Math.round(10.0 * (total - left) / total);
+        filled = Math.max(0, Math.min(10, filled));
+        return "<white>" + "|".repeat(filled) + "<dark_gray>" + "|".repeat(10 - filled);
+    }
+
+    /** A soft chime and sparkle, for the player only, when one of their abilities comes off cooldown. */
+    private void readyPings(Player p) {
+        if (!plugin.cfg().visual("ready-ping")) return;
+        String id = p.getUniqueId().toString();
+        if (plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p) && !plugin.store().tarnished(p)) {
+            SealType type = plugin.store().type(p);
+            for (AbilitySlot slot : AbilitySlot.values()) ping(p, id + ":" + slot.configKey(), remainingMillis(p, slot), type.color().value());
+        }
+        dev.warseals.trim.TrimType t = plugin.cfg().trimsOn() ? plugin.trims().trim(p) : null;
+        if (t != null) ping(p, id + ":trim", plugin.trims().remainingMillis(p), t.rgb());
+    }
+
+    private void ping(Player p, String key, long left, int rgb) {
+        if (left > 0) { cooling.add(key); return; }
+        if (!cooling.remove(key)) return;
+        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.7f);
+        org.bukkit.Location at = p.getLocation().add(0, 1, 0);
+        p.spawnParticle(org.bukkit.Particle.DUST, at, 12, 0.45, 0.5, 0.45, 0, dev.warseals.fx.Fx.dust(rgb, 1.0f));
+        p.spawnParticle(org.bukkit.Particle.END_ROD, at, 4, 0.3, 0.4, 0.3, 0.01);
     }
 
     private static long seconds(long millis) { return (millis + 999) / 1000; }
 
-    public void forget(UUID id) { noticeUntil.remove(id); }
+    public void forget(UUID id) {
+        noticeUntil.remove(id);
+        cooling.removeIf(k -> k.startsWith(id.toString()));
+        cooldownTotal.keySet().removeIf(k -> k.startsWith(id.toString()));
+    }
 }

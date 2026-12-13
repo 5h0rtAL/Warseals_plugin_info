@@ -41,6 +41,7 @@ public final class TrimCommand implements TabExecutor {
         long left = plugin.trims().remainingMillis(p);
         p.sendMessage(Text.msg("<" + t.hex() + "><bold>" + t.displayName() + " trim</bold>"));
         p.sendMessage(Text.mm("  <yellow>Passive: <gray>" + t.passiveText()));
+        p.sendMessage(Text.mm("  <green>Perk: <gray>" + t.perkText()));
         p.sendMessage(Text.mm("  <yellow>[" + plugin.keybinds().label(p, KeyAction.TRIM) + "] " + t.abilityName() + ": <gray>" + t.abilityText()
                 + " <dark_gray>— " + (left > 0 ? "<red>" + (left + 999) / 1000 + "s" : "<green>ready")));
     }

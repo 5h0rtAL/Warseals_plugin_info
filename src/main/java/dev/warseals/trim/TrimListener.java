@@ -136,7 +136,9 @@ public final class TrimListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onFall(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player p)) return;
-        if (e.getCause() == EntityDamageEvent.DamageCause.FALL && is(p, TrimType.VEX) && flag(TrimType.VEX, "no-fall-damage")) {
+        if (e.getCause() != EntityDamageEvent.DamageCause.FALL) return;
+        if ((is(p, TrimType.VEX) && flag(TrimType.VEX, "no-fall-damage"))
+                || (is(p, TrimType.FLOW) && flag(TrimType.FLOW, "no-fall-damage"))) {
             e.setCancelled(true);
         }
     }
@@ -152,6 +154,18 @@ public final class TrimListener implements Listener {
             e.setDamage(e.getDamage() + stat(TrimType.BOLT, "lightning-damage"));
             int fire = (int) Math.round(stat(TrimType.BOLT, "lightning-fire-seconds") * 20);
             if (fire > 0) victim.setFireTicks(Math.max(victim.getFireTicks(), fire));
+        }
+        // Host: melee hits on players leech hunger
+        if (e.getDamager() instanceof Player p && is(p, TrimType.HOST) && victim instanceof Player v
+                && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK && plugin.combat().canHarm(p, v)) {
+            int steal = Math.min(v.getFoodLevel(), (int) stat(TrimType.HOST, "hunger-leech"));
+            if (steal > 0) {
+                v.setFoodLevel(v.getFoodLevel() - steal);
+                p.setFoodLevel(Math.min(20, p.getFoodLevel() + steal));
+                p.setSaturation(Math.min(p.getFoodLevel(), p.getSaturation() + steal * 0.5f));
+                v.getWorld().spawnParticle(org.bukkit.Particle.DUST, v.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0,
+                        new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(0x8C6A4F), 1.1f));
+            }
         }
         // Sentry: arrows add armor-piercing damage
         if (e.getDamager() instanceof AbstractArrow arrow && !(arrow instanceof Trident)

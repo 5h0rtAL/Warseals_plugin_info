@@ -118,6 +118,13 @@ public final class CombatService {
         damageExact(caster, target, scale(caster, amount), type);
     }
 
+    /** Ability damage with Valor scaling but its own cap instead of the global one (e.g. Sundering Blow from a height). */
+    public void damageCapped(Player caster, LivingEntity target, double amount, double cap, DamageType type) {
+        if (amount <= 0) return;
+        double mult = config.get().valorRules().damageMultiplier(store.valor(caster));
+        damageExact(caster, target, Math.min(amount * mult, cap), type);
+    }
+
     /** Ability damage of exactly this amount: no Valor scaling, no cap (trims use this). Armor still applies unless the type bypasses it. */
     public void damageExact(Player caster, LivingEntity target, double dmg, DamageType type) {
         if (dmg <= 0 || target.isDead()) return;

@@ -44,6 +44,8 @@ public final class HoarfrostPikes implements Ability {
             l.getWorld().spawnParticle(Particle.BLOCK, l, 6, 0.3, 0.05, 0.3, Material.ICE.createBlockData());
         }
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_POWDER_SNOW_STEP, 1.5f, 0.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.6f);
+        p.getWorld().spawnParticle(Particle.SNOWFLAKE, p.getLocation().add(0, 1, 0), 30, 0.4, 0.5, 0.4, 0.05);
         Set<UUID> hit = new HashSet<>();
         java.util.Map<UUID, Long> contact = new java.util.HashMap<>(); // last contact-hit time per foe
         for (int i = 0; i < points.size(); i++) {

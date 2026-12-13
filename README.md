@@ -6,10 +6,10 @@ Server-side only. Players need only the resource pack, which the server can push
 
 | Seal | Passive | [F] Primary | [Shift+F] Secondary (Knight+) |
 |---|---|---|---|
-| Pyrebrand | Fire Resistance, ignite on hit | Pyre Charge: dash with a fire trail | Siegefire: a stone that follows its target, then an area strike shields can't block and burning ground |
+| Pyrebrand | Fire Resistance, ignite on hit | Pyre Charge: dash with a fire trail in any direction (look direction, or the way you're holding WASD) | Siegefire: a stone that follows its target, then an area strike shields can't block and burning ground |
 | Tempest | Speed I, sparks on hit | Herald's Arc: chain lightning | Tourney Ring: lightning cage |
-| Bloodtithe | Lifesteal | Barbed Edge: next hits inflict Bloodletting | Tithe of Blood: AoE life drain |
-| Giantsblood | Strength I, knockback resistance | Sundering Blow: leap and slam | Mailbreaker: next hit inflicts Rent Mail |
+| Bloodtithe | Lifesteal, +1/+2/+3 hearts by rank | Barbed Edge: next hits inflict Bloodletting | Tithe of Blood: AoE life drain |
+| Giantsblood | Strength I (Champion: permanent Strength II), knockback resistance | Sundering Blow: leap and slam; deals exponentially more damage the further you fall (past 6 blocks, ×1.15 per block, capped) | Mailbreaker: next hit inflicts Rent Mail |
 | Nightshroud | Night Vision, no pearl damage. *Drawbacks: Exposed after Knave's Step, weakened in sunlight* | Knave's Step: blink behind a foe | Abyss Maw: black hole |
 | Winterbound | Slow on hit, Chill freeze every 4th hit, Frostbite on attackers, freeze immunity | Hoarfrost Pikes: line of ice pikes | Rime Shackles: freeze, then shatter |
 
@@ -42,18 +42,18 @@ Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armo
 | Vex | No fall damage; Hero of the Village VII | Wings (60s): your chestplate becomes an elytra (same protection) for 15s; punch the air to boost like a rocket, at the cost of hunger, then health |
 | Wild | Absorption you gain is 1 level higher; Speed II | Vine (20s): a vine that damages the player it hits and pulls you to them, or to the block it hits |
 | Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): dash forward behind a lightning spear that deals 6 hearts to what it hits |
-| Flow | Triple jump: tap jump in mid-air to launch up and forward, twice before landing; 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
+| Flow | No fall damage. Triple jump: tap jump in mid-air to launch up and forward, twice before landing; 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
 | Dune | Crossbows fire TNT; Haste II | Sand Slip (35s): dash 35 blocks forward, damaging enemies you pass |
 | Shaper | Resistance I; Haste I | Earth Spikes (35s): the ground cracks under every enemy within 8 blocks, then 0.5s later stone spikes burst up, dealing 3.5 hearts and launching them into the air. Step off a crack in time to dodge |
-| Host | — | Trap (60s): everyone within 8 blocks can't move or jump for 10s |
-| Wayfinder | — | Compass (30s): pick a player's head in a menu and track them for 60s |
+| Host | Regeneration I; melee hits on players steal 2 hunger | Trap (60s): everyone within 8 blocks can't move or jump for 10s |
+| Wayfinder | Speed I, Night Vision | Compass (30s): pick a player's head in a menu and track them for 60s |
 | Tide | Throwing a trident riptides you, anywhere (sneak to throw normally); Dolphin's Grace | Whirlpool (45s): sucks in and damages nearby enemies, then flings them away |
 | Ward | +2 hearts; Absorption I after eating | Guard (30s): knock every nearby enemy away and gain Haste II |
 | Silence | Immune to negative effects; hidden from the tab list and from join, quit, kill and death messages | Sonic Screech (60s): 10s of true invisibility (armor and items hidden), Strength II, Speed II and Fire Resistance, plus a roar that damages everyone around |
 | Eye | Ender pearls heal 2 hearts instead of teleporting (3s cooldown); invisibility without particles | Eye Beam (25s): teleport behind the target in your crosshair and hit it with a beam for 5 hearts |
 | Sentry | Arrows deal +1 heart of armor-piercing damage and curve toward the nearest entity | Explosive Arrows (40s): every arrow you shoot in the next 5s explodes |
 | Coast | Walk on water; Water Breathing | Wave (35s): a huge wave that hits harder the further it travels |
-| Raiser | — | Reverse Knockback (45s): for 20s your hits pull targets toward you instead of pushing them away |
+| Raiser | Jump Boost II, half knockback | Reverse Knockback (45s): for 20s your hits pull targets toward you instead of pushing them away |
 | Snout | Strength I; faster axe attack cooldown | Quad Chops (60s): 4 axes orbit you for 30s; punch to throw one. They return like a loyalty trident and hit harder the further they fly |
 | Spire | Chorus fruit eaten faster; invisibility, Night Vision and Fire Resistance | Spire Dash (20s): dash 6 blocks up and 9 blocks forward, landing safely |
 
@@ -89,6 +89,38 @@ Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owner
 
   The menu also has a **Reload config** button and a "give items to yourself" page.
 
+
+## Gameplay perks
+
+Every seal and trim also has one grinding or survival perk. A seal's perk works while it's in your offhand (and not Tarnished). A trim's perk works while you wear the full set. Turn any of them off under `perks:` in `config.yml`.
+
+| Seal / trim | Perk |
+| --- | --- |
+| Pyrebrand | Raw iron, gold and copper you mine drop as ingots; animals drop cooked meat |
+| Tempest | +50% experience |
+| Bloodtithe | Every mob you kill heals you 1 heart |
+| Giantsblood | 25% chance for double ore drops |
+| Nightshroud | Hostile mobs ignore you while you sneak, until you hit them |
+| Winterbound | Frost Walk: water freezes under your feet (sneak to swim) |
+| Rib | Nether quartz and gold ore drop double half the time; ancient debris 15% |
+| Vex | Mobs you kill have a 10% chance to drop an emerald |
+| Wild | Fully grown crops replant themselves; 30% chance of double crops |
+| Bolt | Copper ore drops double; creepers drop extra gunpowder |
+| Flow | You get hungry half as fast |
+| Dune | Sand, red sand, gravel and clay drop double |
+| Shaper | Pickaxes and shovels wear out half as fast |
+| Host | Mobs you kill have a 25% chance to drop their loot twice |
+| Wayfinder | Luck II: better chest loot and fishing |
+| Tide | Fish bite twice as fast |
+| Ward | Armor wears out half as fast |
+| Silence | You never set off sculk sensors or shriekers |
+| Eye | Endermen never get angry at you, and drop an extra pearl |
+| Sentry | Half your shots don't use up an arrow |
+| Coast | No mining slowdown underwater |
+| Raiser | Animals you breed have a 25% chance of twins |
+| Snout | Chop a tree's bottom log with an axe to fell the whole tree (sneak to chop one log) |
+| Spire | Shulkers drop an extra shell |
+
 ## Commands & permissions
 
 | Command | Permission | |
@@ -110,7 +142,7 @@ Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owner
 
 - **Accolade Scroll** (crafted) raises Squire to Knight and unlocks the secondary ability.
 - **Champion's Writ** raises Knight to Champion. You craft it around a **Conqueror's Ember**, which drops only when you kill a player who had 5+ Valor.
-- A **Valor Token** comes from `/seal withdraw` and is tradeable. Right-click it for +1 Valor. It can't revive a Tarnished seal.
+- A **Valor Token** comes from `/seal withdraw`, or is crafted from 4 diamonds around a gold block. It's tradeable. Right-click it for +1 Valor. It can't revive a Tarnished seal.
 - A **Writ of Absolution** (crafted) restores a Tarnished seal to 1 Valor.
 - A **Pilgrim's Writ** (crafted) rerolls your seal type and keeps your rank.
 
@@ -119,6 +151,8 @@ Every recipe is editable under `recipes:` in `config.yml`, and the `/seal` → R
 ## Balance & fairness rules (all configurable)
 
 - Every damage, cooldown, radius and duration lives in `config.yml`. A value can be one number, or a `[Squire, Knight, Champion]` list.
+- The HUD shows a 10-segment cooldown bar for each ability. A chime and a flash mark the moment one is ready again, and casting plays a flourish in the ability's colour. Turn these off under `visuals:` in `config.yml` (`cast-flourish`, `ready-ping`).
+- Pyre Charge's any-direction dash is `seals.pyrebrand.primary.omnidirectional`. Sundering Blow's height scaling is `height-free`, `height-growth` and `max-damage` under `seals.giantsblood.primary`. Flow's fall immunity is `no-fall-damage` under its trim.
 - Ability damage is capped at 12 HP per hit before armor. Armor-piercing damage is capped at 6 HP, and lethal armor-piercing damage still lets a totem pop.
 - **Battle Mark** (15 s after a PvP hit): logging out while marked kills you, and your last attacker gets the credit.
 - Killing the same player again within 30 minutes gives no Valor and no Ember. Kills between two players on the same IP give nothing.

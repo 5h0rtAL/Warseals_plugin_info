@@ -41,6 +41,38 @@ public class Menu implements InventoryHolder {
         for (int i = 0; i < inventory.getSize(); i++) if (inventory.getItem(i) == null) inventory.setItem(i, filler);
     }
 
+    /** Coloured glass around the edge, dark glass inside: fills only empty slots. */
+    public void frame(Material border, Material inner) {
+        int size = inventory.getSize(), rows = size / 9;
+        ItemStack edge = icon(border, " "), fill = icon(inner, " ");
+        for (int i = 0; i < size; i++) {
+            if (inventory.getItem(i) != null) continue;
+            int row = i / 9, col = i % 9;
+            boolean onEdge = row == 0 || row == rows - 1 || col == 0 || col == 8;
+            inventory.setItem(i, onEdge ? edge : fill);
+        }
+    }
+
+    /** The stained glass pane closest to a colour. */
+    public static Material pane(int rgb) {
+        int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+        Material[] panes = {Material.WHITE_STAINED_GLASS_PANE, Material.ORANGE_STAINED_GLASS_PANE, Material.MAGENTA_STAINED_GLASS_PANE,
+                Material.LIGHT_BLUE_STAINED_GLASS_PANE, Material.YELLOW_STAINED_GLASS_PANE, Material.LIME_STAINED_GLASS_PANE,
+                Material.PINK_STAINED_GLASS_PANE, Material.CYAN_STAINED_GLASS_PANE, Material.PURPLE_STAINED_GLASS_PANE,
+                Material.BLUE_STAINED_GLASS_PANE, Material.BROWN_STAINED_GLASS_PANE, Material.GREEN_STAINED_GLASS_PANE,
+                Material.RED_STAINED_GLASS_PANE};
+        int[] colors = {0xF0F0F0, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x169C9C, 0x8932B8,
+                0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26};
+        Material best = panes[0];
+        long bestD = Long.MAX_VALUE;
+        for (int i = 0; i < panes.length; i++) {
+            int cr = colors[i] >> 16 & 255, cg = colors[i] >> 8 & 255, cb = colors[i] & 255;
+            long d = (long) (r - cr) * (r - cr) + (long) (g - cg) * (g - cg) + (long) (b - cb) * (b - cb);
+            if (d < bestD) { bestD = d; best = panes[i]; }
+        }
+        return best;
+    }
+
     public void clear() { inventory.clear(); buttons.clear(); }
 
     public void open(Player p) { p.openInventory(inventory); }

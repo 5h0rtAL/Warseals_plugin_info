@@ -176,6 +176,8 @@ public final class TrimService {
         removeEffects(p);
         StatusService.removeMod(p, Attribute.MAX_HEALTH, Keys.MOD_WARD_HEALTH);
         StatusService.removeMod(p, Attribute.ATTACK_SPEED, Keys.MOD_SNOUT_AXE);
+        StatusService.removeMod(p, Attribute.KNOCKBACK_RESISTANCE, Keys.MOD_RAISER_KB);
+        StatusService.removeMod(p, Attribute.SUBMERGED_MINING_SPEED, Keys.MOD_COAST_MINING);
         AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null && p.getHealth() > max.getValue()) p.setHealth(max.getValue());
         if (t == TrimType.SILENCE) for (Player o : Bukkit.getOnlinePlayers()) if (!o.equals(p)) o.listPlayer(p);
@@ -209,7 +211,10 @@ public final class TrimService {
             plugin.getLogger().warning("Trim ability " + t.abilityName() + " failed for " + p.getName() + ": " + e);
             fired = false;
         }
-        if (fired) startCooldown(p);
+        if (fired) {
+            startCooldown(p);
+            if (plugin.cfg().visual("cast-flourish")) plugin.fx().cast(p.getLocation(), t.rgb());
+        }
         return true;
     }
 
@@ -373,10 +378,19 @@ public final class TrimService {
             }
         }
         if (t == TrimType.SNOUT) updateAxeSpeed(p);
+        if (t == TrimType.RAISER) ensureMod(p, Attribute.KNOCKBACK_RESISTANCE, Keys.MOD_RAISER_KB, plugin.cfg().trimStat(t, "knockback-resistance"));
+        if (t == TrimType.COAST && plugin.cfg().perk("coast")) ensureMod(p, Attribute.SUBMERGED_MINING_SPEED, Keys.MOD_COAST_MINING, 0.8);
         if (t == TrimType.SILENCE && plugin.cfg().trimFlag(t, "immune-to-negative-effects", true)) {
             for (PotionEffect e : p.getActivePotionEffects()) {
                 if (e.getType().getCategory() == PotionEffectTypeCategory.HARMFUL) p.removePotionEffect(e.getType());
             }
+        }
+    }
+
+    private static void ensureMod(Player p, Attribute attr, org.bukkit.NamespacedKey key, double amount) {
+        AttributeInstance inst = p.getAttribute(attr);
+        if (inst != null && inst.getModifier(key) == null && amount > 0) {
+            inst.addTransientModifier(new AttributeModifier(key, amount, AttributeModifier.Operation.ADD_NUMBER));
         }
     }
 
@@ -560,7 +574,8 @@ public final class TrimService {
         if (t == null) return null;
         long left = remainingMillis(p);
         StringBuilder sb = new StringBuilder("<").append(t.hex()).append(">◆ ").append(t.abilityName()).append(" ")
-                .append(left > 0 ? "<gray>" + (left + 999) / 1000 + "s" : "<green>READY").append("</").append(t.hex()).append(">");
+                .append(left > 0 ? dev.warseals.ability.AbilityService.bar(left, (long) (plugin.cfg().trimStat(t, "ability.cooldown") * 1000))
+                        + " <gray>" + (left + 999) / 1000 + "s" : "<green>READY").append("</").append(t.hex()).append(">");
         long now = System.currentTimeMillis();
         String extra = switch (t) {
             case SENTRY -> timer(explosiveUntil.get(p.getUniqueId()), now, "<red>✸ Explosive ");

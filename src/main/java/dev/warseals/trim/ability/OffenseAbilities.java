@@ -58,6 +58,7 @@ public final class OffenseAbilities {
         at.getWorld().spawnParticle(Particle.FLAME, at, 80, radius / 2, 0.6, radius / 2, 0.1);
         at.getWorld().spawnParticle(Particle.LAVA, at, 20, radius / 2, 0.3, radius / 2, 0);
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.8f);
+        plugin.fx().shockwave(at, radius * 1.2, TrimType.RIB.rgb(), 6);
         if (shooter == null) return;
         List<LivingEntity> hit = plugin.combat().enemiesNear(shooter, at, radius);
         for (LivingEntity e : hit) plugin.combat().trueDamageExact(shooter, e, damage);

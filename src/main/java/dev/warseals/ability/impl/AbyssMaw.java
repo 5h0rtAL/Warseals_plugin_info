@@ -51,6 +51,8 @@ public final class AbyssMaw implements Ability {
                 return true;
             }
             center.getWorld().spawnParticle(Particle.SONIC_BOOM, center, 1);
+            c.fx().sphere(center, c.stat("implode-radius"), dev.warseals.fx.Fx.dust(0x8A3CFF, 1.6f), 70);
+            c.fx().shockwave(center.clone().subtract(0, 0.9, 0), pullR, 0x5A1FAA, 6);
             center.getWorld().spawnParticle(Particle.EXPLOSION, center, 5, 1, 1, 1, 0);
             center.getWorld().playSound(center, Sound.ENTITY_WARDEN_SONIC_BOOM, 2f, 0.8f);
             for (LivingEntity e : c.combat().enemiesNear(p, center, c.stat("implode-radius"))) {

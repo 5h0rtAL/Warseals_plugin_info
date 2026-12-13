@@ -26,13 +26,15 @@ public final class TitheOfBlood implements Ability {
             List<LivingEntity> victims = c.combat().enemiesNear(p, at, radius);
             for (LivingEntity e : victims) {
                 c.combat().trueDamage(p, e, c.stat("drain"));
-                c.fx().line(e.getLocation().add(0, 1, 0), p.getLocation().add(0, 1, 0), Particle.CRIMSON_SPORE, 0.3);
+                c.fx().stream(e.getLocation().add(0, 1, 0), p.getLocation().add(0, 1.1, 0), Fx.dust(0xB0102A, 1.3f), 1.2, 10);
                 e.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, e.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0.1);
             }
             at.getWorld().playSound(at, Sound.ENTITY_PLAYER_HURT, 1.5f, 0.5f);
             at.getWorld().spawnParticle(Particle.CRIMSON_SPORE, at.clone().add(0, 1, 0), 80, radius / 2, 1, radius / 2, 0);
+            c.fx().shockwave(at, radius, 0xB0102A, 6);
             double heal = victims.size() * c.stat("heal-per-enemy");
             if (heal <= 0) return;
+            c.later(10, () -> p.getWorld().spawnParticle(Particle.HEART, p.getLocation().add(0, 2.1, 0), Math.min(6, victims.size() * 2), 0.4, 0.2, 0.4, 0));
             double max = p.getAttribute(Attribute.MAX_HEALTH).getValue();
             double newHealth = p.getHealth() + heal;
             if (newHealth > max && c.champion()) {

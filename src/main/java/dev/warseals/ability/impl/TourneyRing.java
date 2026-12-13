@@ -30,6 +30,7 @@ public final class TourneyRing implements Ability {
         for (LivingEntity e : c.combat().enemiesNear(p, center, radius)) trapped.put(e.getUniqueId(), -100);
         center.getWorld().playSound(center, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 2f, 1.2f);
         center.getWorld().strikeLightningEffect(center);
+        c.fx().shockwave(center, radius, 0x7FD8FF, 6);
         Particle.DustOptions dust = Fx.dust(0xBFF4FF, 1.4f);
         c.repeat(2, t -> {
             double r = radius + (shrinkTo - radius) * Math.min(1, (double) t / duration);

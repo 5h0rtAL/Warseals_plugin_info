@@ -77,6 +77,8 @@ public final class Siegefire implements Ability {
         at.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, at, 1);
         at.getWorld().spawnParticle(Particle.FLAME, at, 120, radius / 2, 0.5, radius / 2, 0.15);
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2.5f, 0.7f);
+        at.getWorld().spawnParticle(Particle.LAVA, at, 30, radius / 2, 0.3, radius / 2, 0);
+        c.fx().shockwave(at, radius * 1.3, 0xFF5A1F, 7);
         c.hurtfulDebris(at, radius, 16, c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         int ignite = c.ticks("ignite-seconds");
         java.util.List<LivingEntity> hit = c.combat().enemiesNear(p, at, radius);

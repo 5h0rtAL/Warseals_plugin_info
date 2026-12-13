@@ -30,6 +30,14 @@ public final class SealsConfig {
 
     // ---- per-seal stats ----
     public boolean enabled(SealType type) { return cfg.getBoolean("seals." + type.id() + ".enabled", true); }
+    /** A yes/no setting under seals.<seal>.<path>. */
+    public boolean sealFlag(SealType type, String path, boolean def) { return cfg.getBoolean("seals." + type.id() + "." + path, def); }
+    /** Whether the gameplay perk of this seal or trim (by id) is on: perks.<id>. */
+    public boolean perk(String id) { return cfg.getBoolean("perks." + id, true); }
+    /** A number for a gameplay perk: perks.numbers.<key>. */
+    public double perkNum(String key, double def) { return cfg.getDouble("perks.numbers." + key, def); }
+    /** A yes/no setting under visuals.<key>. */
+    public boolean visual(String key) { return cfg.getBoolean("visuals." + key, true); }
 
     public double stat(SealType type, AbilitySlot slot, String key, Tier tier) {
         return stat(type, slot.configKey(), key, tier);

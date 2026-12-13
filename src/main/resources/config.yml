@@ -50,6 +50,7 @@ seals:
     primary:                          # Pyre Charge
       cooldown: [14, 12, 10]
       dash-strength: 1.8              # roughly 8 blocks
+      omnidirectional: true           # dash the way you hold WASD (forward/none = where you look, up and down included)
       dash-damage: [4, 5, 6]          # anyone you dash through is struck and set alight
       trail-seconds: 4
       trail-dps: [2.0, 2.5, 3.0]
@@ -92,6 +93,7 @@ seals:
     enabled: true
     passive:
       lifesteal: [0.10, 0.12, 0.15]
+      extra-health: [2, 4, 6]         # max health added while the seal is in your offhand (2 = 1 heart)
     primary:                          # Barbed Edge -> Bloodletting
       cooldown: [20, 17, 14]
       charges: 3
@@ -114,7 +116,10 @@ seals:
     primary:                          # Sundering Blow
       cooldown: [16, 14, 12]
       leap-strength: 1.15
-      damage: [6, 7, 8]
+      damage: [6, 7, 8]               # from a normal leap
+      height-free: 6                  # blocks of drop before the bonus starts (a normal leap is about 5-6)
+      height-growth: 1.15             # damage x1.15 for every block of drop past that (exponential)
+      max-damage: [16, 20, 24]        # cap for high drops (replaces the global damage-cap for this hit)
       radius: 5
       launch: 0.9
       debris-damage: 1.5
@@ -174,6 +179,53 @@ seals:
       windup: 0.5
       duration: [1.5, 2.0, 2.5]
       shatter-damage: 6.0             # armor-piercing, capped
+
+# ============================================================
+#  Visuals
+# ============================================================
+# Gameplay perks: one grinding/survival bonus per seal (works while the seal is in your offhand)
+# and per trim (works while you wear the full set). Set any to false to turn it off.
+perks:
+  # seals
+  pyrebrand: true      # Smelter: raw iron/gold/copper you mine drop as ingots; animals drop cooked meat
+  tempest: true        # Quick Study: +50% experience from every orb
+  bloodtithe: true     # Blood Harvest: killing a mob heals you 1 heart
+  giantsblood: true    # Prospector: 25% chance for double drops from any ore
+  nightshroud: true    # Unseen: hostile mobs ignore you while you sneak (until you hit them)
+  winterbound: true    # Frost Walk: water freezes under your feet (sneak to swim)
+  # trims
+  rib: true            # Nether ores drop double 50% of the time; ancient debris 15%
+  vex: true            # 10% chance for any mob you kill to drop an emerald
+  wild: true           # Fully grown crops you break replant themselves; 30% chance of double crops
+  bolt: true           # Copper ore drops double; creepers you kill drop extra gunpowder
+  flow: true           # You get hungry half as fast
+  dune: true           # Sand, red sand, gravel and clay drop double
+  shaper: true         # Pickaxes and shovels lose durability half as often
+  host: true           # 25% chance for mobs you kill to drop their loot twice
+  wayfinder: true      # Luck II (better chest loot and fishing) - set in trims.wayfinder.effects
+  tide: true           # Fish bite twice as fast
+  ward: true           # Armor loses durability half as often
+  silence: true        # You never set off sculk sensors or shriekers
+  eye: true            # Endermen never get angry at you; they drop an extra ender pearl
+  sentry: true         # 50% chance a shot doesn't use up its arrow
+  coast: true          # No mining slowdown underwater
+  raiser: true         # 25% chance animals you breed have twins
+  snout: true          # Chop the bottom log of a tree with an axe to fell the whole tree (sneak to chop one)
+  spire: true          # Shulkers drop an extra shell
+  numbers:
+    double-ore-chance: 0.25
+    xp-bonus: 0.5
+    kill-heal: 2
+    crop-bonus-chance: 0.3
+    mob-loot-chance: 0.25
+    emerald-chance: 0.1
+    twin-chance: 0.25
+    arrow-save-chance: 0.5
+    tree-max-logs: 96
+
+visuals:
+  cast-flourish: true      # a ring and helix in the ability's colour whenever an ability fires
+  ready-ping: true         # a soft chime and sparkle (only you see/hear it) when an ability comes off cooldown
 
 # ============================================================
 #  Keybinds: the default key for each ability. Players can pick their own
@@ -241,6 +293,7 @@ trims:
       damage: 12
   flow:
     enabled: true
+    no-fall-damage: true
     extra-jumps: 2                 # triple jump = 2 extra jumps in the air (tap jump while airborne)
     jump-velocity: 0.8             # upward launch of each air jump
     jump-forward: 0.6              # push toward where you look on each air jump
@@ -272,12 +325,15 @@ trims:
       launch: 1.1                  # how hard the spikes throw targets upward
   host:
     enabled: true
+    effects: ["regeneration:1"]
+    hunger-leech: 2                # food points each melee hit on a player steals for you
     ability:                 # Trap
       cooldown: 60
       radius: 8
       seconds: 10
   wayfinder:
     enabled: true
+    effects: ["speed:1", "night_vision:1", "luck:2"]
     ability:                 # Compass
       cooldown: 30                 # starts when you pick a player
       track-seconds: 60
@@ -351,6 +407,8 @@ trims:
       knockback: 1.0
   raiser:
     enabled: true
+    effects: ["jump_boost:2"]
+    knockback-resistance: 0.5      # 0.5 = half knockback
     ability:                 # Reverse Knockback
       cooldown: 45
       duration: 20
@@ -396,3 +454,7 @@ recipes:
     enabled: true
     shape: ["GDG", "DTD", "GDG"]
     ingredients: { G: GOLD_BLOCK, D: DIAMOND_BLOCK, T: TOTEM_OF_UNDYING }
+  valor_token:                       # right-click the token for +1 Valor
+    enabled: true
+    shape: [" D ", "DGD", " D "]
+    ingredients: { D: DIAMOND, G: GOLD_BLOCK }

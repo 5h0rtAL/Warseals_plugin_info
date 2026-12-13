@@ -83,6 +83,7 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new CombatListener(this), this);
         pm.registerEvents(new GuiListener(), this);
         pm.registerEvents(new TrimListener(this), this);
+        pm.registerEvents(new dev.warseals.perk.GrindPerks(this), this);
         pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));

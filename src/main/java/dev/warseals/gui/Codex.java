@@ -21,14 +21,14 @@ public final class Codex {
                     "Herald's Arc: a bolt that leaps from foe to foe.",
                     "Tourney Ring: a lightning ring; bolts strike its edge, walking out hurts.");
             case BLOODTITHE -> new Entry(
-                    "Lifesteal on every melee strike.",
+                    "Lifesteal on every melee strike. Extra hearts that grow with rank.",
                     "Champion: Tithe of Blood overheals into absorption hearts.",
                     "Barbed Edge: your next 3 strikes inflict Bloodletting.",
                     "Tithe of Blood: rip life from every foe around you.");
             case GIANTSBLOOD -> new Entry(
                     "Strength I. Resists knockback.",
-                    "Champion: Strength II while below half health.",
-                    "Sundering Blow: leap and crash down; foes and debris fly skyward.",
+                    "Champion: permanent Strength II.",
+                    "Sundering Blow: leap and crash down; foes and debris fly skyward. Hits exponentially harder the further you fall.",
                     "Mailbreaker: your next strike inflicts Rent Mail, breaking armor.");
             case NIGHTSHROUD -> new Entry(
                     "Night Vision. Pearls can't hurt you, except in sunlight.",

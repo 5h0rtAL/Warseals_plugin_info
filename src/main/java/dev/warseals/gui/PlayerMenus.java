@@ -52,7 +52,8 @@ public final class PlayerMenus {
         };
         abilities.run();
         m.set(20, Menu.icon(Icons.passive(type), "<yellow>Passive", "<gray>" + codex.passive(), "",
-                (tier == Tier.CHAMPION ? "<gold>" : "<dark_gray>") + codex.champion()));
+                (tier == Tier.CHAMPION ? "<gold>" : "<dark_gray>") + codex.champion(),
+                "", "<green>Perk: <gray>" + dev.warseals.perk.PerkText.of(type.id())));
 
         // Rank path
         m.set(22, Menu.icon(Material.EXPERIENCE_BOTTLE, "<gold>Rank Path",
@@ -87,7 +88,7 @@ public final class PlayerMenus {
         m.button(42, Menu.icon(Material.TRIPWIRE_HOOK, "<yellow>Keybinds", "<gray>Choose the key for each ability."),
                 e -> openKeybinds(p, () -> openMain(p)));
         m.button(40, Menu.icon(Material.BARRIER, "<red>Close"), e -> p.closeInventory());
-        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.frame(Menu.pane(type.color().value()), Material.BLACK_STAINED_GLASS_PANE);
         m.open(p);
         m.live(plugin, p, abilities);
     }
@@ -120,13 +121,14 @@ public final class PlayerMenus {
             Codex.Entry c = Codex.of(t);
             m.set(slots[i], Icons.seal(t, Tier.CHAMPION, Icons.colored(t, "<bold>" + t.displayName()),
                     "<yellow>Passive: <gray>" + c.passive(),
+                    "<green>Perk: <gray>" + dev.warseals.perk.PerkText.of(t.id()),
                     "<yellow>[" + plugin.keybinds().label(p, KeyAction.SEAL_PRIMARY) + "] <gray>" + c.primary(),
                     "<yellow>[" + plugin.keybinds().label(p, KeyAction.SEAL_SECONDARY) + "] <gray>" + c.secondary(),
                     "<gold>" + c.champion(),
                     plugin.cfg().enabled(t) ? "" : "<red>Disabled on this server"));
         }
         m.button(22, Menu.icon(Material.ARROW, "<gray>Back"), e -> openMain(p));
-        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        m.frame(Material.LIGHT_GRAY_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE);
         m.open(p);
     }
 
@@ -146,7 +148,10 @@ public final class PlayerMenus {
                     "<green>Active", "", need, "<gray>trim pattern to keep it."), true));
             Runnable ability = () -> m.set(11, trimAbilityIcon(p, t));
             ability.run();
-            m.set(15, Menu.icon(Material.GLOWSTONE_DUST, "<yellow>Passives", wrap(t.passiveText())));
+            List<String> passiveLore = new java.util.ArrayList<>(List.of(wrap(t.passiveText())));
+            passiveLore.add("");
+            for (String line : wrap("Perk: " + t.perkText())) passiveLore.add(line.replace("<gray>Perk:", "<green>Perk:<gray>"));
+            m.set(15, Menu.icon(Material.GLOWSTONE_DUST, "<yellow>Passives", passiveLore.toArray(String[]::new)));
             m.live(plugin, p, ability);
         }
         m.button(29, Menu.icon(Material.BOOK, "<gold>Trim Codex", "<gray>Every trim and what it does."), e -> openTrimCodex(p));
@@ -156,7 +161,7 @@ public final class PlayerMenus {
                 "<gray>Trims are found in structures and", "<gray>applied at a smithing table."));
         if (seals) m.button(36, Menu.icon(Material.ARROW, "<gray>Back to your seal"), e -> openMain(p));
         m.button(40, Menu.icon(Material.BARRIER, "<red>Close"), e -> p.closeInventory());
-        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.frame(t == null ? Material.CYAN_STAINED_GLASS_PANE : Menu.pane(t.rgb()), Material.BLACK_STAINED_GLASS_PANE);
         m.open(p);
     }
 
@@ -180,6 +185,7 @@ public final class PlayerMenus {
             List<String> lore = new java.util.ArrayList<>();
             lore.add("<yellow>Passives");
             lore.addAll(List.of(wrap(t.passiveText())));
+            for (String line : wrap("Perk: " + t.perkText())) lore.add(line.replace("<gray>Perk:", "<green>Perk:<gray>"));
             lore.add("");
             lore.add("<yellow>[" + key + "] " + t.abilityName() + " <dark_gray>(" + fmt(plugin.cfg().trimStat(t, "ability.cooldown")) + "s)");
             lore.addAll(List.of(wrap(t.abilityText())));
@@ -189,7 +195,7 @@ public final class PlayerMenus {
                     lore.toArray(new String[0])), own));
         }
         m.button(31, Menu.icon(Material.ARROW, "<gray>Back"), e -> openTrim(p));
-        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        m.frame(Material.LIGHT_GRAY_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE);
         m.open(p);
     }
 
@@ -256,7 +262,7 @@ public final class PlayerMenus {
             });
         }
         m.button(22, Menu.icon(Material.ARROW, "<gray>Back"), e -> back.run());
-        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        m.frame(Material.YELLOW_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE);
         m.open(p);
     }
 
@@ -282,8 +288,8 @@ public final class PlayerMenus {
 
     public void openRecipes(Player p) {
         Menu m = new Menu(3, "<dark_gray>Warseals Recipes");
-        String[] ids = {"accolade_scroll", "champions_writ", "pilgrims_writ", "writ_of_absolution"};
-        int[] slots = {10, 12, 14, 16};
+        String[] ids = {"accolade_scroll", "champions_writ", "pilgrims_writ", "writ_of_absolution", "valor_token"};
+        int[] slots = {10, 11, 13, 15, 16};
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
             int slot = slots[i];
@@ -291,7 +297,7 @@ public final class PlayerMenus {
                     e -> openRecipe(p, id)));
         }
         m.button(22, Menu.icon(Material.ARROW, "<gray>Back"), e -> openMain(p));
-        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        m.frame(Material.LIGHT_GRAY_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE);
         m.open(p);
     }
 

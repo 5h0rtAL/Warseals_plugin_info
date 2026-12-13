@@ -13,6 +13,9 @@ public final class BarbedEdge implements Ability {
         Player p = c.player();
         c.hits().armBarbed(p.getUniqueId(), (int) c.stat("charges"), c.stat("window"));
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_RETURN, 0.8f, 0.6f);
+        c.fx().helix(p.getLocation(), 0.6, 2.0, 0x8A0012, 10);
+        p.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, p.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0.1);
         Particle.DustOptions blood = Fx.dust(0x8A0012, 1.1f);
         c.repeat(4, t -> {
             if (!c.hits().barbedArmed(p.getUniqueId())) return false;

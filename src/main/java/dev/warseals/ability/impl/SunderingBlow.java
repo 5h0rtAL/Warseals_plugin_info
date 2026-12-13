@@ -2,48 +2,85 @@ package dev.warseals.ability.impl;
 
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
+import dev.warseals.fx.Fx;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-/** Giantsblood primary: leap and crash down, flinging foes skyward. */
+/**
+ * Giantsblood primary: leap and crash down, flinging foes skyward. The further the fall from the
+ * highest point of the leap, the harder it lands: damage grows exponentially past a free height.
+ */
 public final class SunderingBlow implements Ability {
     @Override public boolean activate(AbilityContext c) {
         Player p = c.player();
         Vector dir = p.getLocation().getDirection().setY(0);
         if (dir.lengthSquared() > 1e-4) dir.normalize().multiply(0.4);
         p.setVelocity(dir.setY(c.stat("leap-strength")));
-        c.hits().noFall(p.getUniqueId(), 5);
+        c.hits().noFall(p.getUniqueId(), 6);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 1f, 1.2f);
+        p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 20, 0.4, 0.05, 0.4, 0.08);
+        c.fx().shockwave(p.getLocation(), 1.8, 0xC8A060, 4);
+        double[] peak = {p.getLocation().getY()};
+        Particle.DustTransition dust = Fx.fade(0xE8C890, 0x6B5530, 1.5f);
         c.repeat(1, t -> {
             if (p.isDead()) return false;
-            if (t > 5 && (p.isOnGround() || t > 80)) {
-                slam(c, p.getLocation());
+            peak[0] = Math.max(peak[0], p.getLocation().getY());
+            if (t > 5 && (p.isOnGround() || t > 100)) {
+                slam(c, p.getLocation(), peak[0] - p.getLocation().getY());
                 return false;
             }
-            if (t > 8) p.setVelocity(p.getVelocity().add(new Vector(0, -0.12, 0))); // drive down hard
+            if (t > 8) {
+                // drive down hard, but only once falling and never past a safe speed (a player's server-side
+                // velocity doesn't decay, so adding to it every tick would run away)
+                Vector v = p.getVelocity();
+                if (v.getY() < 0.1 && v.getY() > -1.2) p.setVelocity(v.setY(Math.max(-1.2, v.getY() - 0.12)));
+                // a falling-star trail that thickens the longer the drop
+                int n = (int) Math.min(10, 2 + (peak[0] - p.getLocation().getY()));
+                p.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, p.getLocation().add(0, 0.8, 0), n, 0.25, 0.5, 0.25, 0, dust);
+                p.getWorld().spawnParticle(Particle.CRIT, p.getLocation().add(0, 0.5, 0), 2, 0.2, 0.3, 0.2, 0.05);
+            }
             return true;
         });
         return true;
     }
 
-    private void slam(AbilityContext c, Location at) {
+    /** The multiplier for a fall of this many blocks: 1 up to the free height, then growth^(extra blocks). */
+    static double heightMultiplier(double drop, double free, double growth) {
+        return Math.pow(growth, Math.max(0, drop - free));
+    }
+
+    private void slam(AbilityContext c, Location at, double drop) {
         Player p = c.player();
         double radius = c.stat("radius");
-        at.getWorld().playSound(at, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, 0.7f);
-        at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1.3f);
-        at.getWorld().spawnParticle(Particle.EXPLOSION, at, 6, radius / 3, 0.2, radius / 3, 0);
-        at.getWorld().spawnParticle(Particle.BLOCK, at, 80, radius / 2, 0.2, radius / 2,
+        double mult = heightMultiplier(drop, c.stat("height-free"), c.stat("height-growth"));
+        double damage = c.stat("damage") * mult;
+        double cap = c.stat("max-damage");
+        float heavy = (float) Math.max(0.45, 0.8 - (mult - 1) * 0.1);
+        at.getWorld().playSound(at, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, heavy);
+        at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1f + (float) Math.min(1, (mult - 1) * 0.3), 1.1f);
+        if (mult > 1.5) at.getWorld().playSound(at, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 1.6f);
+        at.getWorld().spawnParticle(Particle.EXPLOSION, at, (int) Math.min(14, 5 * mult), radius / 3, 0.2, radius / 3, 0);
+        at.getWorld().spawnParticle(Particle.BLOCK, at, (int) Math.min(220, 80 * mult), radius / 2, 0.2, radius / 2,
                 at.clone().subtract(0, 1, 0).getBlock().getBlockData());
-        c.hurtfulDebris(at, radius, 18, c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
+        at.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, at, (int) Math.min(30, 6 * mult), radius / 3, 0.1, radius / 3, 0.02);
+        double wave = radius * Math.min(2, 0.9 + (mult - 1) * 0.35);
+        c.fx().shockwave(at, wave, 0xC8A060, 7);
+        if (mult > 1.5) c.fx().shockwave(at, wave * 0.6, 0xFFFFFF, 4);
+        c.hurtfulDebris(at, radius, (int) Math.min(36, 18 * mult), c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         for (LivingEntity e : c.combat().enemiesNear(p, at, radius)) {
-            c.combat().damage(p, e, c.stat("damage"));
+            c.combat().damageCapped(p, e, damage, Math.max(cap, c.stat("damage")), DamageType.PLAYER_ATTACK);
             Vector away = e.getLocation().toVector().subtract(at.toVector()).setY(0);
             if (away.lengthSquared() > 1e-4) away.normalize().multiply(0.4);
             c.combat().launch(e, away.setY(c.stat("launch")));
+        }
+        if (mult > 1.05) {
+            c.plugin().abilities().notice(p, dev.warseals.item.Text.mm("<#C8A060>Sundering Blow from " + Math.round(drop)
+                    + " blocks: <white>x" + String.format(java.util.Locale.ROOT, "%.1f", mult) + " damage"));
         }
     }
 }

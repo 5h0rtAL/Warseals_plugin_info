@@ -59,7 +59,7 @@ public final class AdminMenus {
                     openPlayers(admin, pg);
                 }));
         m.button(53, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
-        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.frame(Material.RED_STAINED_GLASS_PANE, Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
     }
 
@@ -187,7 +187,7 @@ public final class AdminMenus {
                     log(admin, "reset " + p.getName() + "'s keybinds");
                 }, refresh)));
         m.button(53, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
-        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.frame(Material.RED_STAINED_GLASS_PANE, Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
     }
 
@@ -226,7 +226,7 @@ public final class AdminMenus {
             log(admin, "reset " + p.getName() + "'s trim cooldown");
         }, refresh)));
         m.button(44, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
-        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.frame(Material.RED_STAINED_GLASS_PANE, Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
     }
 
@@ -269,7 +269,7 @@ public final class AdminMenus {
         boolean self = targetId.equals(admin.getUniqueId());
         m.button(22, Menu.icon(Material.ARROW, "<gray>Back"),
                 guarded(admin, () -> { if (self) openPlayers(admin, 0); else openPanel(admin, targetId); }));
-        m.fill(Material.BLACK_STAINED_GLASS_PANE);
+        m.frame(Material.RED_STAINED_GLASS_PANE, Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
     }
 }
