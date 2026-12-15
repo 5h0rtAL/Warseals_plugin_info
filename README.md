@@ -9,7 +9,7 @@ Server-side only. Players need only the resource pack, which the server can push
 | Pyrebrand | Fire Resistance, ignite on hit | Pyre Charge: dash with a fire trail in any direction (look direction, or the way you're holding WASD) | Siegefire: a stone that follows its target, then an area strike shields can't block and burning ground |
 | Tempest | Speed I, sparks on hit | Herald's Arc: chain lightning | Tourney Ring: lightning cage |
 | Bloodtithe | Lifesteal, +1/+2/+3 hearts by rank | Barbed Edge: next hits inflict Bloodletting | Tithe of Blood: AoE life drain |
-| Giantsblood | Strength I (Champion: permanent Strength II), knockback resistance | Sundering Blow: leap and slam; deals exponentially more damage the further you fall (past 6 blocks, ×1.15 per block, capped) | Mailbreaker: next hit inflicts Rent Mail |
+| Giantsblood | Strength I (Champion: permanent Strength II), knockback resistance | Sundering Blow: leap and slam; deals exponentially more damage the further you fall. Every block you fall counts, even a fall you were already in when you cast it: past 6 blocks, ×1.06 per block (16 blocks ×1.8, 26 blocks ×3.2), up to 30/36/40 damage by rank | Mailbreaker: next hit inflicts Rent Mail |
 | Nightshroud | Night Vision, no pearl damage. *Drawbacks: Exposed after Knave's Step, weakened in sunlight* | Knave's Step: blink behind a foe | Abyss Maw: black hole |
 | Winterbound | Slow on hit, Chill freeze every 4th hit, Frostbite on attackers, freeze immunity | Hoarfrost Pikes: line of ice pikes | Rime Shackles: freeze, then shatter |
 

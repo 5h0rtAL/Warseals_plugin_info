@@ -144,6 +144,18 @@ public final class Warseals extends JavaPlugin {
             getLogger().info("Updated " + r[0] + " in config.yml for the new ability (the old ability's numbers no longer apply).");
             changed = true;
         }
+        // numbers whose default changed: replaced only if the file still holds the old default
+        Object[][] retuned = {
+                {"seals.giantsblood.primary.height-growth", "1.15"},
+                {"seals.giantsblood.primary.max-damage", "[16, 20, 24]"},
+        };
+        for (Object[] r : retuned) {
+            String path = (String) r[0];
+            if (!c.contains(path, true) || defaults == null || !String.valueOf(c.get(path)).equals(r[1])) continue;
+            c.set(path, defaults.get(path));
+            getLogger().info("Updated " + path + " in config.yml to the new default " + defaults.get(path) + ".");
+            changed = true;
+        }
         if (changed) saveConfig();
     }
 

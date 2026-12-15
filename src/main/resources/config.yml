@@ -117,9 +117,10 @@ seals:
       cooldown: [16, 14, 12]
       leap-strength: 1.15
       damage: [6, 7, 8]               # from a normal leap
-      height-free: 6                  # blocks of drop before the bonus starts (a normal leap is about 5-6)
-      height-growth: 1.15             # damage x1.15 for every block of drop past that (exponential)
-      max-damage: [16, 20, 24]        # cap for high drops (replaces the global damage-cap for this hit)
+      height-free: 6                  # blocks fallen before the bonus starts (a normal leap is about 5-6)
+      height-growth: 1.06             # damage x1.06 for every block fallen past that (exponential):
+                                      # 16 blocks = x1.8, 26 = x3.2, 36 = x5.7
+      max-damage: [30, 36, 40]        # cap for huge drops, reached at about 33 blocks fallen
       radius: 5
       launch: 0.9
       debris-damage: 1.5
