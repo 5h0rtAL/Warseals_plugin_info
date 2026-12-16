@@ -103,9 +103,10 @@ public final class SealListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent e) {
         Player p = e.getPlayer();
-        if (plugin.combat().isMarked(p) && !p.isDead() && p.getHealth() > 0) {
+        plugin.abilities().forgetCombat(p.getUniqueId());
+        if (plugin.cfg().combatLogKills() && plugin.combat().isMarked(p) && !p.isDead() && p.getHealth() > 0) {
             if (!plugin.trims().hidesMessages(p, "hide-death-messages")) {
-                Bukkit.broadcast(Text.msg("<gold>" + p.getName() + "</gold> <gray>fled a battle and was cut down."));
+                Bukkit.broadcast(Text.msg("<gold>" + p.getName() + "</gold> <gray>logged out in combat and was cut down."));
             }
             p.setHealth(0); // runs the death logic, last attacker gets the credit
         }

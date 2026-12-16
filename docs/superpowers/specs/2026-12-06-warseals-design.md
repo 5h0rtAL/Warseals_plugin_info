@@ -146,19 +146,30 @@ A second, independent power system built on vanilla armor trims. Its numbers fol
 - **Who has a trim:** someone wearing all 4 armor pieces with the same trim pattern (`pieces-needed: 4`), any material. Recomputed on every armor change, join and respawn. Passives are refreshed every 10 ticks as short ambient effects, so taking a piece off ends them within a second.
 - **Seals vs trims:** top-level `mode: both | seals | trims`. With `seals` off, no seal is given, seal passives and abilities are inert, and `/seal` points to `/trim`.
 - **Activation:** Shift+Q by default, cancelling the drop (needs an item in the main hand: an empty-hand drop sends no packet). Players can rebind it (§6.9). One cooldown per player for the trim ability.
-- **Damage:** trim abilities use exact damage (no Valor scaling or seal damage caps), and still go through the usual PvP and protection checks. "Armor-piercing" means true damage.
+- **Damage:** trim abilities use exact damage (no Valor scaling or seal damage caps), and still go through the usual PvP and protection checks. With `combat.abilities-pierce-armor: true` (default) every seal and trim ability hit is armor-piercing true damage; a lethal hit is delivered as a damage event so the kill is credited and a totem can pop.
 - **Per trim:** see the README table. Implementation notes:
-  - Vex Wings swap the chestplate's components (glider plus elytra model) and keep its armor; they are stripped on expiry, death, quit and join.
+  - Rework (Dec 2026, from the owner's list):
+    - Vex: Vex Swarm (fang line plus timed vexes that only hurt the owner's focus target, with per-vex hit delays). The perk gives emeralds and emerald blocks per kill and an elytra punch-boost that, by default, only works while combat-tagged.
+    - Wild: Tiger Bite (pounce, bite, bleed, slow). The perk turns the old vine into a 45-block grapple fired by punching with a vine in hand (10s cooldown).
+    - Bolt: Conduct's spear is drawn from particles with jolting arcs; the dash is longer and faster and deals 16. Perk: +0.5 attack speed while holding a trident (sword timing), Impaling adds Sharpness damage to every target, and the owner ignores lightning and lightning fire.
+    - Shaper: Earth Spikes deals 4 on a 15s cooldown. The perk is the Exchange, a deposit menu that values plain items (`perks.exchange.values`) and sells items from `perks.exchange.shop` for the same value; leftover value is kept as credit.
+    - Silence: Warden Mode (2 minutes of Strength II, Speed II, Fire Resistance). Seal abilities are blocked and the seal keys and trim key become Sonic Screech, Seismic Slam and Shriek, each with its own cooldown.
+    - Eye: Void Gaze (a channelled beam that breaks if the target leaves your sight, then pulls them in front of you). The pearl heal cooldown equals the pearl throw cooldown. The perk gives pearls and gold per kill.
+    - Sentry: Sniper Shot (a 1.5s scope with a red laser, then a hitscan shot with a headshot multiplier). The perk gives arrowless bows at Power V damage, with a per-shot bow cooldown; the phantom arrow can't be dropped, stored or kept.
+    - Raiser: Uprising (lift, hold, slam) plus +25% melee damage against airborne targets.
+    - Ward: Haste II passive; Guard has a larger radius, stronger knockback and gives Haste IV.
+    - Wayfinder: The Hunt. Items are tagged with their maker (craft or smithing) and owner (pickup or inventory), and depositing such an item tracks that player with a private particle trail. Both players get messages at the start and at 100 blocks.
+    - Host: Regeneration II with no hunger steal. The perk gives cobwebs per kill and Fortune III on any pickaxe (applied only for the block break, then restored).
+    - Combat timer: the HUD shows the remaining combat tag and chat gives enter/leave messages. Logging out in combat kills the player and is announced.
   - Flow triple jump reads the jump key from the player's input packets (`PlayerInputEvent`): each fresh press in mid-air launches up (0.8) and toward the look direction (0.6), twice, refilled on landing. No flight toggling, so it never clashes with flying.
-  - Shaper (changed after playtesting): Earth Spikes replaces Flashbang. The ground cracks under every enemy within 8 blocks for 0.5s, then a pointed-dripstone spike (block displays) bursts up from each crack: 7 damage and an upward launch to whoever is on it. Passive: Resistance I and Haste I.
+  - Shaper (changed after playtesting): Earth Spikes replaces Flashbang. The ground cracks under every enemy within 8 blocks for 0.5s, then a pointed-dripstone spike (block displays) bursts up from each crack: 4 damage (was 7) and an upward launch to whoever is on it. Passive: Resistance I and Haste I.
   - Balance after playtesting: Trap cooldown 90s → 60s, Eye Beam 6 → 10 damage, Conduct 8 → 12 damage.
   - Coast water-walking sends fake waterlogged barriers under the player, so nothing real is placed.
-  - Silence hides the player with `unlistPlayer`; screech invisibility also sends empty equipment to the other players.
+  - Silence hides the player with `unlistPlayer`.
   - Tide's riptide works out of water through `startRiptideAttack`; sneak to throw a trident normally.
-  - Raiser negates the horizontal knockback from the player's hits.
-  - Wayfinder gives a lodestone compass that updates every second and can't be dropped or kept.
+  - Raiser halves the knockback it takes.
   - Chop Lop throws one golden axe item display; its damage is `min(cap, base + per-block × distance)`, and a blocking target's shield is lowered and put on cooldown before the hit.
-- **Safety defaults:** Dune TNT and Sentry explosive arrows don't break blocks. Heavenscent and Spire Dash cancel the fall damage of their own landing. Trapped (Host) players can't pearl or chorus out.
+- **Safety defaults:** Dune TNT doesn't break blocks. Heavenscent and Spire Dash cancel the fall damage of their own landing. Trapped (Host) players can't pearl or chorus out.
 
 ### 6.9 Keybinds
 Each player picks the key for each ability (seal primary, seal secondary, trim) in `/seal` → Keybinds. Keys the server can see: F, Shift+F, Shift+Q (needs an item in hand), Double Shift (two sneak taps within 350 ms) and Shift+Jump (from input packets, works with an empty hand).

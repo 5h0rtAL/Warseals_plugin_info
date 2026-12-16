@@ -11,15 +11,18 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.Ageable;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.type.Leaves;
-import org.bukkit.entity.AbstractArrow;
-import org.bukkit.entity.Creeper;
-import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.LightningStrike;
+import org.bukkit.entity.Trident;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import dev.warseals.item.Keys;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -35,7 +38,6 @@ import org.bukkit.event.block.BlockReceiveGameEvent;
 import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExhaustionEvent;
-import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
@@ -62,7 +64,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class GrindPerks implements Listener {
     private static final Map<Material, Material> SMELT = new EnumMap<>(Material.class);
     private static final Map<Material, Material> COOK = new EnumMap<>(Material.class);
-    private static final Map<Material, Material> SEED = new EnumMap<>(Material.class);
     static {
         SMELT.put(Material.RAW_IRON, Material.IRON_INGOT);
         SMELT.put(Material.RAW_GOLD, Material.GOLD_INGOT);
@@ -74,11 +75,6 @@ public final class GrindPerks implements Listener {
         COOK.put(Material.RABBIT, Material.COOKED_RABBIT);
         COOK.put(Material.COD, Material.COOKED_COD);
         COOK.put(Material.SALMON, Material.COOKED_SALMON);
-        SEED.put(Material.WHEAT, Material.WHEAT_SEEDS);
-        SEED.put(Material.CARROTS, Material.CARROT);
-        SEED.put(Material.POTATOES, Material.POTATO);
-        SEED.put(Material.BEETROOTS, Material.BEETROOT_SEEDS);
-        SEED.put(Material.NETHER_WART, Material.NETHER_WART);
     }
 
     private final Warseals plugin;
@@ -102,30 +98,6 @@ public final class GrindPerks implements Listener {
         Material block = e.getBlockState().getType();
         List<Item> items = e.getItems();
         if (items.isEmpty()) return;
-
-        // Wild: replant a fully grown crop, paying with one seed from the drops
-        if (SEED.containsKey(block) && e.getBlockState().getBlockData() instanceof Ageable age
-                && age.getAge() >= age.getMaximumAge() && trim(p, TrimType.WILD)) {
-            Material seed = SEED.get(block);
-            for (Item it : items) {
-                ItemStack s = it.getItemStack();
-                if (s.getType() != seed) continue;
-                if (s.getAmount() > 1) { s.setAmount(s.getAmount() - 1); it.setItemStack(s); }
-                else it.remove();
-                Block b = e.getBlock();
-                plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    if (b.getType().isAir()) {
-                        BlockData fresh = block.createBlockData();
-                        b.setBlockData(fresh);
-                        b.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, b.getLocation().add(0.5, 0.4, 0.5), 5, 0.3, 0.2, 0.3, 0);
-                    }
-                });
-                break;
-            }
-            items.removeIf(i -> !i.isValid());
-            if (roll(num("crop-bonus-chance", 0.3))) duplicate(e, items);
-            return;
-        }
 
         boolean silk = false;
         // an ore that drops itself was mined with Silk Touch: no doubling (sand and gravel always drop themselves)
@@ -153,7 +125,6 @@ public final class GrindPerks implements Listener {
         if (isOre(block) && seal(p, SealType.GIANTSBLOOD)) chance = Math.max(chance, num("double-ore-chance", 0.25));
         if ((block == Material.NETHER_QUARTZ_ORE || block == Material.NETHER_GOLD_ORE) && trim(p, TrimType.RIB)) chance = Math.max(chance, 0.5);
         if (block == Material.ANCIENT_DEBRIS && trim(p, TrimType.RIB)) chance = Math.max(chance, 0.15);
-        if (Tag.COPPER_ORES.isTagged(block) && trim(p, TrimType.BOLT)) chance = 1;
         if ((block == Material.SAND || block == Material.RED_SAND || block == Material.GRAVEL || block == Material.CLAY
                 || block == Material.SUSPICIOUS_SAND || block == Material.SUSPICIOUS_GRAVEL) && trim(p, TrimType.DUNE)) chance = 1;
         if (chance > 0 && roll(chance)) {
@@ -227,15 +198,14 @@ public final class GrindPerks implements Listener {
         return leaves ? out : List.of();
     }
 
-    // Shaper (tools) and Ward (armor): durability lasts twice as long
+    // Ward: armor durability lasts twice as long
     @EventHandler(ignoreCancelled = true)
     public void onWear(PlayerItemDamageEvent e) {
         Player p = e.getPlayer();
         Material m = e.getItem().getType();
-        boolean tool = Tag.ITEMS_PICKAXES.isTagged(m) || Tag.ITEMS_SHOVELS.isTagged(m);
         boolean armor = m.getEquipmentSlot() == EquipmentSlot.HEAD || m.getEquipmentSlot() == EquipmentSlot.CHEST
                 || m.getEquipmentSlot() == EquipmentSlot.LEGS || m.getEquipmentSlot() == EquipmentSlot.FEET;
-        if ((tool && trim(p, TrimType.SHAPER)) || (armor && trim(p, TrimType.WARD))) {
+        if (armor && trim(p, TrimType.WARD)) {
             int keep = 0;
             for (int i = 0; i < e.getDamage(); i++) if (roll(0.5)) keep++;
             e.setDamage(e.getDamage() - keep);
@@ -248,12 +218,14 @@ public final class GrindPerks implements Listener {
     // ------------------------------------------------------------------ mobs and loot
 
     @EventHandler(priority = EventPriority.HIGH)
-    public void onMobDeath(EntityDeathEvent e) {
+    public void onKill(EntityDeathEvent e) {
         LivingEntity dead = e.getEntity();
         Player p = dead.getKiller();
-        if (p == null || dead instanceof Player) return;
+        if (p == null || p.equals(dead) || dev.warseals.trim.ability.VexSwarm.isSummon(dead)) return;
+        boolean player = dead instanceof Player;
+        killRewards(p, player);
+        if (player) return;
         List<ItemStack> drops = e.getDrops();
-        Location at = dead.getLocation();
 
         if (seal(p, SealType.PYREBRAND)) {
             for (int i = 0; i < drops.size(); i++) {
@@ -269,16 +241,124 @@ public final class GrindPerks implements Listener {
                         new Particle.DustOptions(org.bukkit.Color.fromRGB(0xB0102A), 1.2f));
             }
         }
-        if (trim(p, TrimType.HOST) && roll(num("mob-loot-chance", 0.25)) && !drops.isEmpty()) {
-            List<ItemStack> copies = new ArrayList<>();
-            for (ItemStack s : drops) copies.add(s.clone());
-            drops.addAll(copies);
-            at.getWorld().spawnParticle(Particle.WAX_OFF, at.clone().add(0, 0.6, 0), 8, 0.3, 0.3, 0.3, 0);
-        }
-        if (trim(p, TrimType.VEX) && roll(num("emerald-chance", 0.1))) drops.add(new ItemStack(Material.EMERALD));
-        if (trim(p, TrimType.BOLT) && dead instanceof Creeper) drops.add(new ItemStack(Material.GUNPOWDER, 1 + ThreadLocalRandom.current().nextInt(2)));
-        if (trim(p, TrimType.EYE) && dead instanceof Enderman) drops.add(new ItemStack(Material.ENDER_PEARL));
         if (trim(p, TrimType.SPIRE) && dead instanceof Shulker) drops.add(new ItemStack(Material.SHULKER_SHELL));
+    }
+
+    /** Vex emeralds, Eye pearls and gold, Host cobwebs: handed straight to the killer for any kill (more for players). */
+    private void killRewards(Player p, boolean player) {
+        List<ItemStack> give = new ArrayList<>();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        if (trim(p, TrimType.VEX)) {
+            int em = player ? (int) num("vex-player-emeralds", 6) : r.nextInt((int) num("vex-mob-emeralds-min", 1), (int) num("vex-mob-emeralds-max", 3) + 1);
+            int blocks = player ? (int) num("vex-player-emerald-blocks", 2) : roll(num("vex-mob-emerald-block-chance", 0.1)) ? 1 : 0;
+            if (em > 0) give.add(new ItemStack(Material.EMERALD, em));
+            if (blocks > 0) give.add(new ItemStack(Material.EMERALD_BLOCK, blocks));
+        }
+        if (trim(p, TrimType.EYE)) {
+            int pearls = (int) (player ? num("eye-player-pearls", 4) : num("eye-mob-pearls", 1));
+            int gold = player ? (int) num("eye-player-gold", 8) : r.nextInt((int) num("eye-mob-gold-min", 1), (int) num("eye-mob-gold-max", 3) + 1);
+            if (pearls > 0) give.add(new ItemStack(Material.ENDER_PEARL, pearls));
+            if (gold > 0) give.add(new ItemStack(Material.GOLD_INGOT, gold));
+        }
+        if (plugin.trims().has(p, TrimType.HOST)) {
+            int webs = (int) plugin.cfg().trimStat(TrimType.HOST, player ? "kill-cobwebs-player" : "kill-cobwebs");
+            if (webs > 0) give.add(new ItemStack(Material.COBWEB, webs));
+        }
+        if (give.isEmpty()) return;
+        for (ItemStack it : give) dev.warseals.data.ValorService.giveOrDrop(p, it);
+        p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.6f, 1.3f);
+        p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 5, 0.3, 0.3, 0.3, 0);
+    }
+
+    // ------------------------------------------------------------------ Host: Fortune III on every pickaxe
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPickaxe(BlockBreakEvent e) {
+        Player p = e.getPlayer();
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (!Tag.ITEMS_PICKAXES.isTagged(hand.getType()) || !trim(p, TrimType.HOST)) return;
+        Enchantment fortune = Enchantment.FORTUNE;
+        int had = hand.getEnchantmentLevel(fortune);
+        if (had >= 3 || hand.containsEnchantment(Enchantment.SILK_TOUCH)) return;
+        // edit the item in hand in place, so the drops about to be rolled use it
+        hand.addUnsafeEnchantment(fortune, 3);
+        hand.editPersistentDataContainer(pdc -> pdc.set(Keys.HOST_FORTUNE, PersistentDataType.INTEGER, had));
+        plugin.getServer().getScheduler().runTask(plugin, () -> restoreFortune(p));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPickaxeDrops(BlockDropItemEvent e) { restoreFortune(e.getPlayer()); }
+
+    /** Puts back a pickaxe's own Fortune level after the borrowed Fortune III was used. */
+    public static void restoreFortune(Player p) {
+        ItemStack[] items = p.getInventory().getContents();
+        for (int i = 0; i < items.length; i++) {
+            ItemStack it = items[i];
+            if (it == null || it.isEmpty() || !it.getPersistentDataContainer().has(Keys.HOST_FORTUNE, PersistentDataType.INTEGER)) continue;
+            int had = it.getPersistentDataContainer().getOrDefault(Keys.HOST_FORTUNE, PersistentDataType.INTEGER, 0);
+            it.removeEnchantment(Enchantment.FORTUNE);
+            if (had > 0) it.addUnsafeEnchantment(Enchantment.FORTUNE, had);
+            it.editPersistentDataContainer(pdc -> pdc.remove(Keys.HOST_FORTUNE));
+            p.getInventory().setItem(i, it);
+        }
+    }
+
+    // ------------------------------------------------------------------ Bolt: tridents fight like swords, lightning can't touch you
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onImpale(EntityDamageByEntityEvent e) {
+        if (plugin.combat().isInternalEvent() || !(e.getEntity() instanceof LivingEntity victim)) return;
+        if (Tag.ENTITY_TYPES_SENSITIVE_TO_IMPALING.isTagged(victim.getType())) return;   // vanilla already handles them
+        ItemStack trident = null;
+        Player p = null;
+        if (e.getDamager() instanceof Player pl && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                && pl.getInventory().getItemInMainHand().getType() == Material.TRIDENT) {
+            p = pl;
+            trident = pl.getInventory().getItemInMainHand();
+        } else if (e.getDamager() instanceof Trident t && t.getShooter() instanceof Player pl) {
+            p = pl;
+            trident = t.getItemStack();
+        }
+        if (p == null || !trim(p, TrimType.BOLT)) return;
+        int lvl = trident.getEnchantmentLevel(Enchantment.IMPALING);
+        if (lvl > 0) e.setDamage(e.getDamage() + 0.5 * lvl + 0.5);   // the same bonus Sharpness gives
+    }
+
+    /** Where and when lightning last struck, so the fire it leaves can't burn a Bolt player either. */
+    private final List<Location> strikes = new ArrayList<>();
+    private final List<Long> strikeTimes = new ArrayList<>();
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onStrike(org.bukkit.event.weather.LightningStrikeEvent e) {
+        long now = System.currentTimeMillis();
+        for (int i = strikeTimes.size() - 1; i >= 0; i--) if (now - strikeTimes.get(i) > 5000) { strikes.remove(i); strikeTimes.remove(i); }
+        strikes.add(e.getLightning().getLocation());
+        strikeTimes.add(now);
+    }
+
+    private boolean nearStrike(Location at) {
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < strikes.size(); i++) {
+            Location l = strikes.get(i);
+            if (now - strikeTimes.get(i) <= 5000 && l.getWorld().equals(at.getWorld()) && l.distanceSquared(at) <= 16) return true;
+        }
+        return false;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLightning(EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Player p) || !trim(p, TrimType.BOLT)) return;
+        EntityDamageEvent.DamageCause c = e.getCause();
+        if (c == EntityDamageEvent.DamageCause.LIGHTNING) { e.setCancelled(true); return; }
+        if ((c == EntityDamageEvent.DamageCause.FIRE || c == EntityDamageEvent.DamageCause.FIRE_TICK) && nearStrike(p.getLocation())) {
+            e.setCancelled(true);
+            p.setFireTicks(0);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLightningFire(EntityCombustByEntityEvent e) {
+        if (e.getEntity() instanceof Player p && e.getCombuster() instanceof LightningStrike && trim(p, TrimType.BOLT)) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -294,8 +374,6 @@ public final class GrindPerks implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onTarget(EntityTargetLivingEntityEvent e) {
         if (!(e.getTarget() instanceof Player p)) return;
-        // Eye: endermen never get angry at you
-        if (e.getEntity() instanceof Enderman && trim(p, TrimType.EYE)) { e.setCancelled(true); return; }
         // Nightshroud: hostiles don't notice you while you sneak, unless you hit them first
         Entity mob = e.getEntity();
         if (p.isSneaking() && mob instanceof Monster && !(mob instanceof Warden) && !(mob instanceof Wither)
@@ -330,15 +408,6 @@ public final class GrindPerks implements Listener {
         if (e.getState() != PlayerFishEvent.State.FISHING || !trim(e.getPlayer(), TrimType.TIDE)) return;
         var hook = e.getHook();
         hook.setWaitTime(Math.max(1, hook.getMinWaitTime() / 2), Math.max(2, hook.getMaxWaitTime() / 2));
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onShoot(EntityShootBowEvent e) {
-        if (!(e.getEntity() instanceof Player p) || !trim(p, TrimType.SENTRY) || !e.shouldConsumeItem()) return;
-        if (!roll(num("arrow-save-chance", 0.5))) return;
-        e.setConsumeItem(false);
-        if (e.getProjectile() instanceof AbstractArrow a) a.setPickupStatus(AbstractArrow.PickupStatus.CREATIVE_ONLY);
-        plugin.getServer().getScheduler().runTask(plugin, p::updateInventory);
     }
 
     @EventHandler(ignoreCancelled = true)

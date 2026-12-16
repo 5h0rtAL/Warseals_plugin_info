@@ -101,6 +101,15 @@ public final class Keybinds {
         for (Map.Entry<KeyAction, Bind> en : all(p).entrySet()) {
             if (en.getValue() != b) continue;
             KeyAction a = en.getKey();
+            // Silence's Warden Mode takes over all three keys
+            if (plugin.cfg().trimsOn() && plugin.trims().warden().active(p)) {
+                plugin.trims().warden().use(p, switch (a) {
+                    case SEAL_PRIMARY -> dev.warseals.trim.ability.WardenMode.Move.SLAM;
+                    case SEAL_SECONDARY -> dev.warseals.trim.ability.WardenMode.Move.SHRIEK;
+                    default -> dev.warseals.trim.ability.WardenMode.Move.SCREECH;
+                });
+                return true;
+            }
             if (a.seal()) {
                 if (!plugin.cfg().sealsOn() || !plugin.store().sealInOffhand(p)) return false;
                 plugin.abilities().activate(p, a.slot());

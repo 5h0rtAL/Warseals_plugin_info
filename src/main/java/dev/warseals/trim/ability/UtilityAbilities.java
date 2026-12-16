@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Shaper, Host, Tide, Ward and Silence abilities. */
+/** Shaper, Host, Tide, Ward and Raiser abilities. */
 public final class UtilityAbilities {
     private UtilityAbilities() { }
 
@@ -193,7 +193,7 @@ public final class UtilityAbilities {
         for (LivingEntity e : c.combat().enemiesNear(p, p.getLocation(), radius)) {
             Vector away = e.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
             if (away.lengthSquared() < 1e-4) away = MobilityAbilities.flatLook(p);
-            c.combat().launch(e, away.normalize().multiply(kb).setY(0.6));
+            c.combat().launch(e, away.normalize().multiply(kb).setY(c.stat("knockback-lift")));
         }
         int level = (int) c.stat("haste-level");
         if (level > 0) p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, c.ticks("haste-seconds"), level - 1));
@@ -205,31 +205,73 @@ public final class UtilityAbilities {
         return true;
     }
 
-    // ------------------------------------------------------------------ Silence: Sonic Screech
+    // ------------------------------------------------------------------ Raiser: Uprising
 
-    public static boolean sonicScreech(TrimContext c) {
+    /**
+     * Raiser: Uprising. Every enemy around you is ripped into the air, held there helpless for a moment,
+     * then slammed back into the ground for armor-piercing damage.
+     */
+    public static boolean uprising(TrimContext c) {
         Player p = c.player();
-        int ticks = c.ticks("duration");
-        p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, ticks, 0, false, false, true));
-        int str = (int) c.stat("strength-level"), spd = (int) c.stat("speed-level");
-        if (str > 0) p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, ticks, str - 1, false, false, true));
-        if (spd > 0) p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, ticks, spd - 1, false, false, true));
-        p.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, ticks, 0, false, false, true));
-        c.trims().screech(p, c.stat("duration"));
-        double radius = c.stat("roar-radius");
-        Location at = p.getLocation().add(0, 1, 0);
-        p.getWorld().playSound(at, Sound.ENTITY_WARDEN_SONIC_BOOM, 2f, 1f);
-        p.getWorld().playSound(at, Sound.ENTITY_WARDEN_ROAR, 1.5f, 1f);
-        for (double r = 1; r <= radius; r += 1.5) {
-            for (int i = 0; i < 12; i++) {
-                double a = Math.PI * 2 * i / 12;
-                at.getWorld().spawnParticle(Particle.SONIC_BOOM, at.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), 1);
+        double radius = c.stat("radius");
+        List<LivingEntity> foes = c.combat().enemiesNear(p, p.getLocation(), radius);
+        if (foes.isEmpty()) {
+            c.h().explainMiss("Uprising", p.getLocation(), radius);
+            return false;
+        }
+        int rise = 10, hold = Math.max(1, c.ticks("hold-seconds")), slamFor = 30;
+        double height = c.stat("height"), damage = c.stat("slam-damage");
+        java.util.Map<UUID, Double> holdY = new java.util.HashMap<>();
+        for (LivingEntity e : foes) {
+            Location feet = e.getLocation();
+            double room = height;
+            org.bukkit.util.RayTraceResult roof = e.getWorld().rayTraceBlocks(feet.clone().add(0, e.getHeight(), 0), new Vector(0, 1, 0), height,
+                    org.bukkit.FluidCollisionMode.NEVER, true);
+            if (roof != null) room = Math.max(0.5, roof.getHitPosition().getY() - feet.getY() - e.getHeight() - 0.3);
+            holdY.put(e.getUniqueId(), feet.getY() + room);
+            if (e instanceof Player tp) c.plugin().abilities().notice(tp, dev.warseals.item.Text.mm("<#A0522D>" + p.getName() + " tore you into the sky!"));
+        }
+        Location center = p.getLocation();
+        p.getWorld().playSound(center, Sound.ENTITY_RAVAGER_ROAR, 1.2f, 0.7f);
+        p.getWorld().playSound(center, Sound.ENTITY_BREEZE_WIND_BURST, 1.5f, 0.6f);
+        c.fx().shockwave(center, radius, 0xA0522D, 8);
+        Particle.DustOptions sienna = Fx.dust(0xA0522D, 1.4f), pale = Fx.dust(0xE8C9A0, 1.0f);
+        Set<UUID> landed = new HashSet<>();
+        c.repeat(1, t -> {
+            boolean any = false;
+            for (LivingEntity e : foes) {
+                if (!e.isValid() || e.isDead() || landed.contains(e.getUniqueId())) continue;
+                any = true;
+                Location l = e.getLocation();
+                double y = l.getY(), want = holdY.get(e.getUniqueId());
+                e.setFallDistance(0);
+                if (t < rise) {
+                    e.setVelocity(new Vector(0, Math.max(0.1, Math.min(1.3, (want - y) * 0.4)), 0));
+                    e.getWorld().spawnParticle(Particle.CLOUD, l, 3, 0.3, 0.1, 0.3, 0.02);
+                    e.getWorld().spawnParticle(Particle.DUST, l.clone().add(0, 0.5, 0), 4, 0.35, 0.5, 0.35, 0, sienna);
+                } else if (t < rise + hold) {
+                    e.setVelocity(new Vector(0, Math.max(-0.2, Math.min(0.2, (want - y) * 0.3)), 0));
+                    if (t % 2 == 0) c.fx().ring(l.clone().add(0, -0.2, 0), 0.9, pale);
+                    if (t % 6 == 0) e.getWorld().spawnParticle(Particle.DUST, l.clone().add(0, 1, 0), 6, 0.3, 0.6, 0.3, 0, sienna);
+                } else {
+                    if (t == rise + hold) e.getWorld().playSound(l, Sound.ENTITY_BREEZE_SHOOT, 1.2f, 0.5f);
+                    e.setVelocity(new Vector(0, -3.0, 0));
+                    e.getWorld().spawnParticle(Particle.CLOUD, l.clone().add(0, 1.5, 0), 2, 0.2, 0.3, 0.2, 0);
+                    boolean ground = e.isOnGround() || l.clone().subtract(0, 0.2, 0).getBlock().getType().isSolid();
+                    if (ground || t >= rise + hold + slamFor) {
+                        landed.add(e.getUniqueId());
+                        e.setFallDistance(0);
+                        c.combat().damageExact(p, e, damage, DamageType.PLAYER_ATTACK);
+                        e.getWorld().playSound(l, Sound.ENTITY_GENERIC_EXPLODE, 1f, 0.8f);
+                        e.getWorld().playSound(l, Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.2f, 0.6f);
+                        e.getWorld().spawnParticle(Particle.EXPLOSION, l, 1);
+                        e.getWorld().spawnParticle(Particle.BLOCK, l, 50, 0.8, 0.2, 0.8, l.clone().subtract(0, 0.5, 0).getBlock().getBlockData());
+                        c.fx().shockwave(l, 2.5, 0xA0522D, 5);
+                    }
+                }
             }
-        }
-        for (LivingEntity e : c.combat().enemiesNear(p, p.getLocation(), radius)) {
-            // magic: ignores armor like a sonic boom, but is not scaled down by difficulty
-            c.combat().damageExact(p, e, c.stat("roar-damage"), DamageType.MAGIC);
-        }
+            return any;
+        });
         return true;
     }
 }

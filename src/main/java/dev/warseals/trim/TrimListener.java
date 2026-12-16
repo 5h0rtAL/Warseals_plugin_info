@@ -90,7 +90,9 @@ public final class TrimListener implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         Player p = e.getPlayer();
         if (trims().hidesMessages(p, "hide-join-messages")) e.quitMessage(null);
+        dev.warseals.perk.GrindPerks.restoreFortune(p);
         trims().forget(p);
+        grappleReady.remove(p.getUniqueId());
     }
 
     @EventHandler
@@ -109,6 +111,10 @@ public final class TrimListener implements Listener {
         trims().chops().dismiss(p);
         trims().javelins().dismiss(p);
         trims().compass().stop(p);
+        trims().warden().end(p, false);
+        trims().swarm().dismiss(p);
+        dev.warseals.perk.GrindPerks.restoreFortune(p);
+        e.getDrops().removeIf(it -> it.getPersistentDataContainer().has(dev.warseals.item.Keys.HOST_FORTUNE));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -122,7 +128,7 @@ public final class TrimListener implements Listener {
         if (WayfinderCompass.isCompass(e.getItemDrop().getItemStack())) e.setCancelled(true);
     }
 
-    /** Punches: Vex boosts, Snout throws an axe. */
+    /** Punches: Vex boosts on an elytra, Dune throws a javelin, Wild swings a vine. */
     @EventHandler
     public void onPunch(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND) return;
@@ -130,7 +136,31 @@ public final class TrimListener implements Listener {
         Player p = e.getPlayer();
         if (is(p, TrimType.VEX)) trims().wings().punch(p);
         if (is(p, TrimType.DUNE)) trims().javelins().punch(p);
+        if (is(p, TrimType.WILD) && plugin.cfg().perk("wild") && VINES.contains(p.getInventory().getItemInMainHand().getType())) {
+            e.setCancelled(true);
+            grapple(p);
+        }
     }
+
+    private static final Set<Material> VINES = Set.of(Material.VINE, Material.TWISTING_VINES, Material.WEEPING_VINES, Material.GLOW_BERRIES);
+    private final java.util.Map<UUID, Long> grappleReady = new java.util.HashMap<>();
+
+    /** Wild's perk: a vine grapple from the vines in your hand. */
+    private void grapple(Player p) {
+        long now = System.currentTimeMillis();
+        long left = grappleReady.getOrDefault(p.getUniqueId(), 0L) - now;
+        if (left > 0) {
+            if (left < 9500) plugin.abilities().notice(p, dev.warseals.item.Text.mm("<#4F7A28>Vine grapple ready in " + (left + 999) / 1000 + "s."));
+            return;
+        }
+        TrimContext c = new TrimContext(plugin, p, TrimType.WILD);
+        boolean fired = OffenseAbilities.grapple(c, stat(TrimType.WILD, "grapple-range"), stat(TrimType.WILD, "grapple-damage"),
+                stat(TrimType.WILD, "grapple-pull-speed"));
+        if (fired) grappleReady.put(p.getUniqueId(), now + (long) (stat(TrimType.WILD, "grapple-cooldown") * 1000));
+        else grappleReady.put(p.getUniqueId(), now + 500);
+    }
+
+    public long grappleLeft(Player p) { return Math.max(0, grappleReady.getOrDefault(p.getUniqueId(), 0L) - System.currentTimeMillis()); }
 
     // ------------------------------------------------------------------ damage-related passives
 
@@ -147,6 +177,17 @@ public final class TrimListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent e) {
         if (plugin.combat().isInternalEvent() || !(e.getEntity() instanceof LivingEntity victim)) return;
+        // Vex Swarm: summoned vexes and fangs hit for their owner, and never hurt them
+        if (dev.warseals.trim.ability.VexSwarm.isSummon(e.getDamager())) {
+            e.setCancelled(true);
+            trims().swarm().onHit(e.getDamager(), victim);
+            return;
+        }
+        if (dev.warseals.trim.ability.VexSwarm.isSummon(victim) && e.getDamager() instanceof Player owner
+                && owner.getUniqueId().equals(dev.warseals.trim.ability.VexSwarm.ownerOf(victim))) {
+            e.setCancelled(true);
+            return;
+        }
         // Bolt: trident melee strikes lightning
         if (e.getDamager() instanceof Player p && is(p, TrimType.BOLT) && flag(TrimType.BOLT, "trident-lightning")
                 && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
@@ -156,38 +197,34 @@ public final class TrimListener implements Listener {
             int fire = (int) Math.round(stat(TrimType.BOLT, "lightning-fire-seconds") * 20);
             if (fire > 0) victim.setFireTicks(Math.max(victim.getFireTicks(), fire));
         }
-        // Host: melee hits on players leech hunger
-        if (e.getDamager() instanceof Player p && is(p, TrimType.HOST) && victim instanceof Player v
-                && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK && plugin.combat().canHarm(p, v)) {
-            int steal = Math.min(v.getFoodLevel(), (int) stat(TrimType.HOST, "hunger-leech"));
-            if (steal > 0) {
-                v.setFoodLevel(v.getFoodLevel() - steal);
-                p.setFoodLevel(Math.min(20, p.getFoodLevel() + steal));
-                p.setSaturation(Math.min(p.getFoodLevel(), p.getSaturation() + steal * 0.5f));
-                v.getWorld().spawnParticle(org.bukkit.Particle.DUST, v.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3, 0,
-                        new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(0x8C6A4F), 1.1f));
-            }
+        // Raiser: melee hits on anything in the air hit harder
+        if (e.getDamager() instanceof Player p && is(p, TrimType.RAISER) && e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                && !victim.isOnGround() && !victim.isInWater()) {
+            e.setDamage(e.getDamage() * (1 + stat(TrimType.RAISER, "airborne-damage-bonus")));
         }
         // Sentry: arrows add armor-piercing damage
         if (e.getDamager() instanceof AbstractArrow arrow && !(arrow instanceof Trident)
                 && arrow.getShooter() instanceof Player p && is(p, TrimType.SENTRY)) {
             double extra = stat(TrimType.SENTRY, "arrow-true-damage");
-            if (extra > 0 && plugin.combat().canHarm(p, victim)) {
+            boolean lethal = e.getFinalDamage() >= victim.getHealth() + victim.getAbsorptionAmount();
+            if (extra > 0 && !lethal && plugin.combat().canHarm(p, victim)) {
+                int deaths = victim instanceof Player vp ? vp.getStatistic(org.bukkit.Statistic.DEATHS) : 0;
                 Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (p.isOnline() && victim.isValid()) plugin.combat().trueDamageExact(p, victim, extra);
+                    if (!p.isOnline() || !victim.isValid() || victim.isDead()) return;
+                    if (victim instanceof Player vp && vp.getStatistic(org.bukkit.Statistic.DEATHS) != deaths) return;   // died and respawned
+                    plugin.combat().trueDamageExact(p, victim, extra);
                 });
             }
         }
     }
 
-    /** Raiser: knockback from you pulls instead of pushes. */
+    /** Vex Swarm: summoned vexes never go after their owner or anyone the owner can't hurt. */
     @EventHandler(ignoreCancelled = true)
-    public void onKnockback(EntityKnockbackByEntityEvent e) {
-        Entity by = e.getHitBy();
-        Player p = by instanceof Player pl ? pl : by instanceof Projectile pr && pr.getShooter() instanceof Player pl2 ? pl2 : null;
-        if (p == null || !is(p, TrimType.RAISER) || !trims().reversed(p)) return;
-        Vector kb = e.getKnockback();
-        e.setKnockback(new Vector(-kb.getX(), kb.getY(), -kb.getZ()));
+    public void onSummonTarget(org.bukkit.event.entity.EntityTargetLivingEntityEvent e) {
+        UUID owner = dev.warseals.trim.ability.VexSwarm.ownerOf(e.getEntity());
+        if (owner == null || e.getTarget() == null) return;
+        Player o = Bukkit.getPlayer(owner);
+        if (o == null || !trims().swarm().allowed(o, e.getTarget())) e.setCancelled(true);
     }
 
     // ------------------------------------------------------------------ potion passives
@@ -249,6 +286,7 @@ public final class TrimListener implements Listener {
     public void onHeld(PlayerItemHeldEvent e) {
         Player p = e.getPlayer();
         if (is(p, TrimType.SNOUT)) Bukkit.getScheduler().runTask(plugin, () -> trims().updateAxeSpeed(p));
+        if (is(p, TrimType.BOLT)) Bukkit.getScheduler().runTask(plugin, () -> trims().updateTridentSpeed(p));
     }
 
     // ------------------------------------------------------------------ movement passives
@@ -280,7 +318,9 @@ public final class TrimListener implements Listener {
             }
             double max = p.getAttribute(Attribute.MAX_HEALTH).getValue();
             p.setHealth(Math.min(max, p.getHealth() + stat(TrimType.EYE, "pearl-heal")));
-            p.setCooldown(Material.ENDER_PEARL, (int) Math.round(stat(TrimType.EYE, "pearl-cooldown") * 20));
+            int cd = (int) Math.round(stat(TrimType.EYE, "pearl-cooldown") * 20);
+            p.setCooldown(Material.ENDER_PEARL, cd);
+            p.setCooldown(new ItemStack(Material.ENDER_PEARL), cd);
             p.getWorld().spawnParticle(Particle.HEART, p.getLocation().add(0, 2, 0), 5, 0.4, 0.3, 0.4, 0);
             p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ENDER_EYE_DEATH, 1f, 1.4f);
             return;
@@ -314,7 +354,6 @@ public final class TrimListener implements Listener {
         }
         if (e.getEntity() instanceof AbstractArrow arrow && !(arrow instanceof Trident) && is(p, TrimType.SENTRY)) {
             if (stat(TrimType.SENTRY, "homing-range") > 0) trims().trackHoming(arrow);
-            if (trims().explosive(p)) arrow.getPersistentDataContainer().set(Keys.EXPLOSIVE_ARROW, PersistentDataType.BYTE, (byte) 1);
         }
     }
 
@@ -349,12 +388,6 @@ public final class TrimListener implements Listener {
         Player shooter = pr.getShooter() instanceof Player sp ? sp : null;
         if (pr instanceof LargeFireball && pdc.has(Keys.GHAST_BOMB, PersistentDataType.BYTE)) {
             OffenseAbilities.ghastBombHit(plugin, pr, shooter);
-        } else if (pr instanceof AbstractArrow && pdc.has(Keys.EXPLOSIVE_ARROW, PersistentDataType.BYTE)) {
-            pdc.remove(Keys.EXPLOSIVE_ARROW);
-            float power = (float) stat(TrimType.SENTRY, "ability.explosion-power");
-            boolean breaks = plugin.cfg().trimFlag(TrimType.SENTRY, "ability.breaks-blocks", false);
-            pr.getWorld().createExplosion(pr.getLocation(), power, false, breaks, shooter);
-            pr.remove();
         }
     }
 }

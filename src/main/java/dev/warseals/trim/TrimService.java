@@ -11,7 +11,10 @@ import dev.warseals.trim.ability.MobilityAbilities;
 import dev.warseals.trim.ability.OffenseAbilities;
 import dev.warseals.trim.ability.ChopLop;
 import dev.warseals.trim.ability.ReedJavelins;
+import dev.warseals.trim.ability.SniperShot;
 import dev.warseals.trim.ability.UtilityAbilities;
+import dev.warseals.trim.ability.VexSwarm;
+import dev.warseals.trim.ability.WardenMode;
 import dev.warseals.trim.ability.WayfinderCompass;
 import dev.warseals.trim.ability.Wings;
 import org.bukkit.Bukkit;
@@ -60,8 +63,6 @@ public final class TrimService {
     private static final int SHORT = 60;      // effect ticks, refreshed every half second
     private static final int NIGHT = 400;     // night vision flickers below 10 s
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    private static final EquipmentSlot[] SHOWN = {EquipmentSlot.HAND, EquipmentSlot.OFF_HAND, EquipmentSlot.HEAD,
-            EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private final Warseals plugin;
     private final Cooldowns cooldowns = new Cooldowns();
@@ -70,9 +71,6 @@ public final class TrimService {
     private final Map<UUID, Set<PotionEffectType>> given = new HashMap<>();
 
     // timed states, in System.currentTimeMillis()
-    private final Map<UUID, Long> explosiveUntil = new HashMap<>();
-    private final Map<UUID, Long> reverseUntil = new HashMap<>();
-    private final Map<UUID, Long> screechUntil = new HashMap<>();
     private final Map<UUID, Long> trappedUntil = new HashMap<>();
 
     // Flow triple jump
@@ -87,6 +85,8 @@ public final class TrimService {
     private final ChopLop chops;
     private final ReedJavelins javelins;
     private final WayfinderCompass compass;
+    private final WardenMode warden;
+    private final VexSwarm swarm;
     private BlockData waterFloor;
     private long tick;
 
@@ -96,9 +96,11 @@ public final class TrimService {
         this.chops = new ChopLop(plugin);
         this.javelins = new ReedJavelins(plugin);
         this.compass = new WayfinderCompass(plugin);
+        this.warden = new WardenMode(plugin);
+        this.swarm = new VexSwarm(plugin);
         abilities.put(TrimType.RIB, OffenseAbilities::ghastBomb);
-        abilities.put(TrimType.VEX, wings::activate);
-        abilities.put(TrimType.WILD, OffenseAbilities::vine);
+        abilities.put(TrimType.VEX, swarm::cast);
+        abilities.put(TrimType.WILD, OffenseAbilities::tigerBite);
         abilities.put(TrimType.BOLT, OffenseAbilities::conduct);
         abilities.put(TrimType.FLOW, MobilityAbilities::heavenscent);
         abilities.put(TrimType.DUNE, javelins::draw);
@@ -107,11 +109,11 @@ public final class TrimService {
         abilities.put(TrimType.WAYFINDER, compass::open);
         abilities.put(TrimType.TIDE, UtilityAbilities::whirlpool);
         abilities.put(TrimType.WARD, UtilityAbilities::guard);
-        abilities.put(TrimType.SILENCE, UtilityAbilities::sonicScreech);
-        abilities.put(TrimType.EYE, OffenseAbilities::eyeBeam);
-        abilities.put(TrimType.SENTRY, c -> { armExplosive(c.player(), c.stat("duration")); return true; });
+        abilities.put(TrimType.SILENCE, warden::enter);
+        abilities.put(TrimType.EYE, OffenseAbilities::voidGaze);
+        abilities.put(TrimType.SENTRY, SniperShot::fire);
         abilities.put(TrimType.COAST, OffenseAbilities::wave);
-        abilities.put(TrimType.RAISER, c -> { armReverse(c.player(), c.stat("duration")); return true; });
+        abilities.put(TrimType.RAISER, UtilityAbilities::uprising);
         abilities.put(TrimType.SNOUT, chops::chopLop);
         abilities.put(TrimType.SPIRE, MobilityAbilities::spireDash);
         try {
@@ -127,6 +129,8 @@ public final class TrimService {
     public ChopLop chops() { return chops; }
     public ReedJavelins javelins() { return javelins; }
     public WayfinderCompass compass() { return compass; }
+    public WardenMode warden() { return warden; }
+    public VexSwarm swarm() { return swarm; }
 
     // ------------------------------------------------------------------ which trim
 
@@ -182,18 +186,19 @@ public final class TrimService {
         StatusService.removeMod(p, Attribute.ATTACK_SPEED, Keys.MOD_SNOUT_AXE);
         StatusService.removeMod(p, Attribute.KNOCKBACK_RESISTANCE, Keys.MOD_RAISER_KB);
         StatusService.removeMod(p, Attribute.SUBMERGED_MINING_SPEED, Keys.MOD_COAST_MINING);
+        StatusService.removeMod(p, Attribute.ATTACK_SPEED, Keys.MOD_BOLT_TRIDENT);
         AttributeInstance max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null && p.getHealth() > max.getValue()) p.setHealth(max.getValue());
         if (t == TrimType.SILENCE) for (Player o : Bukkit.getOnlinePlayers()) if (!o.equals(p)) o.listPlayer(p);
         releaseFlight(p);
         clearFakeWater(p);
-        endScreech(p);
+        warden.end(p, false);
+        swarm.dismiss(p);
+        dev.warseals.perk.SentryBow.removePhantoms(p);
         wings.end(p);
         chops.dismiss(p);
         javelins.dismiss(p);
         compass.stop(p);
-        explosiveUntil.remove(p.getUniqueId());
-        reverseUntil.remove(p.getUniqueId());
     }
 
 
@@ -203,6 +208,7 @@ public final class TrimService {
     public boolean activate(Player p) {
         TrimType t = trim(p);
         if (t == null) return false;
+        if (t == TrimType.SILENCE && warden.active(p)) { warden.use(p, WardenMode.Move.SCREECH); return true; }
         long now = System.currentTimeMillis();
         long left = cooldowns.remainingMillis(p.getUniqueId(), "trim", now);
         if (left > 0 && !p.hasPermission("warseals.bypass.cooldown")) {
@@ -238,40 +244,6 @@ public final class TrimService {
 
 
     // ------------------------------------------------------------------ timed states
-
-    public void armExplosive(Player p, double seconds) {
-        explosiveUntil.put(p.getUniqueId(), System.currentTimeMillis() + (long) (seconds * 1000));
-        p.getWorld().playSound(p.getLocation(), Sound.ITEM_CROSSBOW_LOADING_END, 1f, 0.6f);
-        p.getWorld().spawnParticle(Particle.SMOKE, p.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.02);
-    }
-
-    public boolean explosive(Player p) { return explosiveUntil.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis(); }
-
-    public void armReverse(Player p, double seconds) {
-        reverseUntil.put(p.getUniqueId(), System.currentTimeMillis() + (long) (seconds * 1000));
-        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_CHAIN_PLACE, 1.2f, 0.5f);
-        p.getWorld().spawnParticle(Particle.REVERSE_PORTAL, p.getLocation().add(0, 1, 0), 60, 0.4, 0.8, 0.4, 0.05);
-    }
-
-    public boolean reversed(Player p) { return reverseUntil.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis(); }
-
-    public void screech(Player p, double seconds) {
-        screechUntil.put(p.getUniqueId(), System.currentTimeMillis() + (long) (seconds * 1000));
-        hideEquipment(p);
-    }
-
-    private void endScreech(Player p) {
-        if (screechUntil.remove(p.getUniqueId()) == null) return;
-        Map<EquipmentSlot, ItemStack> real = new HashMap<>();
-        for (EquipmentSlot s : SHOWN) real.put(s, p.getInventory().getItem(s));
-        for (Player o : p.getWorld().getPlayers()) if (!o.equals(p)) o.sendEquipmentChange(p, real);
-    }
-
-    private void hideEquipment(Player p) {
-        Map<EquipmentSlot, ItemStack> air = new HashMap<>();
-        for (EquipmentSlot s : SHOWN) air.put(s, new ItemStack(Material.AIR));
-        for (Player o : p.getWorld().getPlayers()) if (!o.equals(p)) o.sendEquipmentChange(p, air);
-    }
 
     /** Host's Trap: the target can't move until it ends. */
     public void trap(Player source, LivingEntity target, int ticks) {
@@ -350,10 +322,6 @@ public final class TrimService {
             if (t == null) continue;
             if (t == TrimType.FLOW) tickFlow(p);
             if (t == TrimType.COAST) tickCoast(p);
-            if (t == TrimType.SILENCE && tick % 2 == 0) {
-                Long until = screechUntil.get(p.getUniqueId());
-                if (until != null) { if (until <= now) endScreech(p); else hideEquipment(p); }
-            }
             if (tick % 10 == 0) tickPassives(p, t);
         }
         tickTraps(now);
@@ -361,8 +329,7 @@ public final class TrimService {
         tickHoming();
         chops.tick(tick);
         javelins.tick(tick);
-        if (tick % 10 == 0) wings.tick();
-        if (tick % 20 == 0) compass.tick();
+        if (tick % 10 == 0) { warden.tick(); swarm.retarget(); compass.tick(); }
     }
 
     private void tickPassives(Player p, TrimType t) {
@@ -384,6 +351,7 @@ public final class TrimService {
             }
         }
         if (t == TrimType.SNOUT) updateAxeSpeed(p);
+        if (t == TrimType.BOLT) updateTridentSpeed(p);
         if (t == TrimType.RAISER) ensureMod(p, Attribute.KNOCKBACK_RESISTANCE, Keys.MOD_RAISER_KB, plugin.cfg().trimStat(t, "knockback-resistance"));
         if (t == TrimType.COAST && plugin.cfg().perk("coast")) ensureMod(p, Attribute.SUBMERGED_MINING_SPEED, Keys.MOD_COAST_MINING, 0.8);
         if (t == TrimType.SILENCE && plugin.cfg().trimFlag(t, "immune-to-negative-effects", true)) {
@@ -410,6 +378,20 @@ public final class TrimService {
                     plugin.cfg().trimStat(TrimType.SNOUT, "axe-attack-speed-bonus"), AttributeModifier.Operation.ADD_NUMBER));
         } else if (!axe) {
             speed.removeModifier(Keys.MOD_SNOUT_AXE);
+        }
+    }
+
+    /** Bolt's perk: tridents swing as fast as swords. */
+    public void updateTridentSpeed(Player p) {
+        boolean trident = has(p, TrimType.BOLT) && plugin.cfg().perk("bolt")
+                && p.getInventory().getItemInMainHand().getType() == Material.TRIDENT;
+        AttributeInstance speed = p.getAttribute(Attribute.ATTACK_SPEED);
+        if (speed == null) return;
+        if (trident && speed.getModifier(Keys.MOD_BOLT_TRIDENT) == null) {
+            // a trident swings at 1.1 per second, a sword at 1.6
+            speed.addTransientModifier(new AttributeModifier(Keys.MOD_BOLT_TRIDENT, 0.5, AttributeModifier.Operation.ADD_NUMBER));
+        } else if (!trident) {
+            speed.removeModifier(Keys.MOD_BOLT_TRIDENT);
         }
     }
 
@@ -584,10 +566,8 @@ public final class TrimService {
                         + " <gray>" + (left + 999) / 1000 + "s" : "<green>READY").append("</").append(t.hex()).append(">");
         long now = System.currentTimeMillis();
         String extra = switch (t) {
-            case SENTRY -> timer(explosiveUntil.get(p.getUniqueId()), now, "<red>✸ Explosive ");
-            case RAISER -> timer(reverseUntil.get(p.getUniqueId()), now, "<gold>⇆ Reversed ");
-            case SILENCE -> timer(screechUntil.get(p.getUniqueId()), now, "<dark_aqua>◌ Unseen ");
-            case VEX -> wings.hud(p, now);
+            case SILENCE -> warden.hud(p, now);
+            case VEX -> { int n = swarm.alive(p); yield n > 0 ? "<#9EB3C7>✦ " + n + " vex" + (n == 1 ? "" : "es") : null; }
             case DUNE -> javelins.hud(p, now);
             case WAYFINDER -> compass.hud(p);
             case FLOW -> "<white>💨 " + jumpsLeft(p);
@@ -595,11 +575,6 @@ public final class TrimService {
         };
         if (extra != null) sb.append(" <dark_gray>| ").append(extra);
         return sb.toString();
-    }
-
-    private static String timer(Long until, long now, String label) {
-        if (until == null || until <= now) return null;
-        return label + (until - now + 999) / 1000 + "s";
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -628,6 +603,7 @@ public final class TrimService {
     public void shutdown() {
         for (Player p : Bukkit.getOnlinePlayers()) forget(p);
         for (UUID id : new ArrayList<>(trappedUntil.keySet())) release(id);
+        swarm.shutdown();
         liveTnt.keySet().forEach(Entity::remove);
         liveTnt.clear();
         homing.clear();

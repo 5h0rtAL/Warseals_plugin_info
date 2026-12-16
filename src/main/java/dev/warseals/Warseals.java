@@ -85,10 +85,14 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new GuiListener(), this);
         pm.registerEvents(new TrimListener(this), this);
         pm.registerEvents(new dev.warseals.perk.GrindPerks(this), this);
+        pm.registerEvents(new dev.warseals.perk.SentryBow(this), this);
+        pm.registerEvents(new dev.warseals.trim.OwnerTags(this), this);
+        exchange = new dev.warseals.perk.Exchange(this);
         pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
         bind("trim", new TrimCommand(this));
+        bind("exchange", new TrimCommand(this));
 
         // Players already online after a /reload.
         for (Player p : Bukkit.getOnlinePlayers()) { store.ensureSeal(p); trims.recompute(p); }
@@ -128,6 +132,12 @@ public final class Warseals extends JavaPlugin {
         String[][] replaced = {
                 {"trims.snout.ability", "axes"},        // Quad Chops -> Chop Lop
                 {"trims.dune.ability", "distance"},     // Sand Slip -> Reed Javelins
+                {"trims.vex.ability", "boost-power"},   // Wings -> Vex Swarm
+                {"trims.wild.ability", "pull-speed"},   // Vine -> Tiger Bite
+                {"trims.silence.ability", "roar-radius"}, // Sonic Screech -> Warden Mode
+                {"trims.eye.ability", "damage"},        // Eye Beam -> Void Gaze
+                {"trims.sentry.ability", "explosion-power"}, // Explosive Arrows -> Sniper Shot
+                {"trims.raiser.ability", "duration"},   // Reverse Knockback -> Uprising
         };
         org.bukkit.configuration.file.FileConfiguration c = getConfig();
         org.bukkit.configuration.Configuration defaults = c.getDefaults();
@@ -148,6 +158,17 @@ public final class Warseals extends JavaPlugin {
         Object[][] retuned = {
                 {"seals.giantsblood.primary.height-growth", "1.15"},
                 {"seals.giantsblood.primary.max-damage", "[16, 20, 24]"},
+                {"trims.shaper.ability.damage", "7"},
+                {"trims.shaper.ability.cooldown", "35"},
+                {"trims.bolt.ability.distance", "14"},
+                {"trims.bolt.ability.damage", "12"},
+                {"trims.host.effects", "[regeneration:1]"},
+                {"trims.ward.ability.radius", "6"},
+                {"trims.ward.ability.knockback", "2.0"},
+                {"trims.ward.ability.haste-level", "2"},
+                {"trims.eye.pearl-cooldown", "3"},
+                {"trims.wayfinder.ability.cooldown", "30"},
+                {"trims.wayfinder.ability.track-seconds", "60"},
         };
         for (Object[] r : retuned) {
             String path = (String) r[0];
@@ -171,6 +192,8 @@ public final class Warseals extends JavaPlugin {
         }
     }
 
+    private dev.warseals.perk.Exchange exchange;
+    public dev.warseals.perk.Exchange exchange() { return exchange; }
     public SealsConfig cfg() { return cfg; }
     public PlayerStore store() { return store; }
     public CombatService combat() { return combat; }

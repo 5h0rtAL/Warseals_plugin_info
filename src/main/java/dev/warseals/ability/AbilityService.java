@@ -39,6 +39,10 @@ public final class AbilityService {
         if (!p.hasPermission("warseals.use") || !plugin.cfg().sealsOn()) return;
         SealType type = plugin.store().type(p);
         Tier tier = plugin.store().tier(p);
+        if (plugin.cfg().trimsOn() && plugin.trims().warden().active(p)) {
+            notice(p, Text.mm(dev.warseals.trim.ability.WardenMode.silencedMessage()));
+            return;
+        }
         if (plugin.store().tarnished(p)) { notice(p, Text.mm("<gray>Your seal is Tarnished. Earn back Valor with a Writ of Absolution.")); return; }
         if (!plugin.cfg().enabled(type)) { notice(p, Text.mm("<red>The " + type.displayName() + " is disabled on this server.")); return; }
         if (slot == AbilitySlot.SECONDARY && !tier.atLeast(Tier.KNIGHT)) {
@@ -84,16 +88,42 @@ public final class AbilityService {
             long now = System.currentTimeMillis();
             for (Player p : Bukkit.getOnlinePlayers()) {
                 readyPings(p);
+                combatNotice(p);
                 if (noticeUntil.getOrDefault(p.getUniqueId(), 0L) > now) continue;
                 boolean seal = plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p);
                 String trim = plugin.trims().hud(p);
-                if (!seal && trim == null) continue;
-                if (!seal) { p.sendActionBar(Text.mm(trim)); continue; }
+                long mark = plugin.combat().markRemainingMillis(p);
+                if (!seal) {
+                    String combat = mark > 0 && plugin.cfg().combatTimerShown() ? "<red>⚔ Combat " + seconds(mark) + "s" : null;
+                    if (trim == null && combat == null) continue;
+                    p.sendActionBar(Text.mm(trim == null ? combat : combat == null ? trim : trim + " <dark_gray>| " + combat));
+                    continue;
+                }
                 Component bar = hud(p);
                 p.sendActionBar(trim == null ? bar : bar.append(Text.mm(" <dark_gray>| " + trim)));
             }
         }, 20, 10);
     }
+
+    private final java.util.Set<java.util.UUID> inCombat = new java.util.HashSet<>();
+
+    /** Tells a player when they enter and leave combat (the combat timer). */
+    private void combatNotice(Player p) {
+        boolean now = plugin.combat().isMarked(p);
+        boolean was = inCombat.contains(p.getUniqueId());
+        if (now == was) return;
+        if (now) inCombat.add(p.getUniqueId()); else inCombat.remove(p.getUniqueId());
+        if (!plugin.cfg().combatMessages()) return;
+        if (now) {
+            p.sendMessage(Text.msg("<red>⚔ You are in combat. <gray>" + (plugin.cfg().combatLogKills()
+                    ? "Logging out before the timer runs out kills you." : "The timer resets every time you fight.")));
+            p.playSound(p.getLocation(), org.bukkit.Sound.ITEM_ARMOR_EQUIP_IRON, 0.6f, 0.8f);
+        } else {
+            p.sendMessage(Text.msg("<green>You are no longer in combat."));
+        }
+    }
+
+    public void forgetCombat(java.util.UUID id) { inCombat.remove(id); }
 
     private Component hud(Player p) {
         int valor = plugin.store().valor(p);
@@ -117,7 +147,7 @@ public final class AbilityService {
             else if (plugin.passives().sunlit(p)) sb.append(" <dark_gray>| <gold>☀ Sunlit");
         }
         long mark = plugin.combat().markRemainingMillis(p);
-        if (mark > 0) sb.append(" <dark_gray>| <gold>⚑ ").append(seconds(mark)).append("s");
+        if (mark > 0 && plugin.cfg().combatTimerShown()) sb.append(" <dark_gray>| <red>⚔ Combat ").append(seconds(mark)).append("s");
         return Text.mm(sb.toString());
     }
 

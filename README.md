@@ -39,21 +39,21 @@ Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armo
 | Trim | Passives | Ability (cooldown) |
 |---|---|---|
 | Rib | Fire Resistance; Strength I + Speed I in the Nether | Ghast Bomb (45s): a fireball meteor dealing 4 hearts of armor-piercing damage to everyone in its blast |
-| Vex | No fall damage; Hero of the Village VII | Wings (60s): your chestplate becomes an elytra (same protection) for 15s; punch the air to boost like a rocket, at the cost of hunger, then health |
-| Wild | Absorption you gain is 1 level higher; Speed II | Vine (20s): a vine that damages the player it hits and pulls you to them, or to the block it hits |
-| Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): dash forward behind a lightning spear that deals 6 hearts to what it hits |
+| Vex | No fall damage; Hero of the Village VII | Vex Swarm (45s): a line of evoker fangs rips toward your target (2 hearts each) and 3 vexes join you for 10s, hunting whoever you aim at |
+| Wild | Absorption you gain is 1 level higher; Speed II | Tiger Bite (20s): pounce at the player in your crosshair and bite for 3.5 hearts, making them bleed and slowing them |
+| Bolt | Speed II; trident melee hits strike lightning | Conduct (30s): a crackling lightning spear made of particles jolts forward and you dash 22 blocks behind it; it deals 8 hearts and calls lightning down on what it hits |
 | Flow | No fall damage. Triple jump: tap jump in mid-air to launch up and forward, twice before landing; 25% chance a thrown wind charge is refunded | Heavenscent (40s): fly up and forward 25–45 blocks, landing safely |
 | Dune | Crossbows fire TNT; Haste II | Reed Javelins (40s): draw 6 sugar cane javelins that fan out behind your shoulders for 30s; punch to throw one. A hit deals 2.5 hearts of armor-piercing damage and sends the target flying. Thrown javelins don't come back; a miss sticks in the ground |
-| Shaper | Resistance I; Haste I | Earth Spikes (35s): the ground cracks under every enemy within 8 blocks, then 0.5s later stone spikes burst up, dealing 3.5 hearts and launching them into the air. Step off a crack in time to dodge |
-| Host | Regeneration I; melee hits on players steal 2 hunger | Trap (60s): everyone within 8 blocks can't move or jump for 10s |
-| Wayfinder | Speed I, Night Vision | Compass (30s): pick a player's head in a menu and track them for 60s |
+| Shaper | Resistance I; Haste I | Earth Spikes (15s): the ground cracks under every enemy within 8 blocks, then 0.5s later stone spikes burst up, dealing 2 hearts and launching them into the air. Step off a crack in time to dodge |
+| Host | Regeneration II | Trap (60s): everyone within 8 blocks can't move or jump for 10s |
+| Wayfinder | Speed I, Night Vision | The Hunt (60s): put an item another player made or owned into the menu and a particle trail only you can see leads you to them for 120s. They're told they're being hunted, and within 100 blocks both of you get an ominous warning |
 | Tide | Throwing a trident riptides you, anywhere (sneak to throw normally); Dolphin's Grace | Whirlpool (45s): sucks in and damages nearby enemies, then flings them away |
-| Ward | +2 hearts; Absorption I after eating | Guard (30s): knock every nearby enemy away and gain Haste II |
-| Silence | Immune to negative effects; hidden from the tab list and from join, quit, kill and death messages | Sonic Screech (60s): 10s of true invisibility (armor and items hidden), Strength II, Speed II and Fire Resistance, plus a roar that damages everyone around |
-| Eye | Ender pearls heal 2 hearts instead of teleporting (3s cooldown); invisibility without particles | Eye Beam (25s): teleport behind the target in your crosshair and hit it with a beam for 5 hearts |
-| Sentry | Arrows deal +1 heart of armor-piercing damage and curve toward the nearest entity | Explosive Arrows (40s): every arrow you shoot in the next 5s explodes |
+| Ward | +2 hearts; Absorption I after eating; Haste II | Guard (30s): blast every enemy within 10 blocks far away and gain Haste IV |
+| Silence | Immune to negative effects; hidden from the tab list and from join, quit, kill and death messages | Warden Mode (240s): for 2 minutes you have Strength II, Speed II and Fire Resistance, and your seal keys and trim key become warden moves instead: Sonic Screech (trim key, 8s: a sonic boom at your target, 5 hearts), Seismic Slam (seal primary, 12s: a shockwave around you, 3 hearts and a launch) and Shriek (seal secondary, 20s: Darkness, Glowing and Slowness on everyone nearby). Seal abilities can't be used during the mode |
+| Eye | Invisibility without particles; ender pearls heal 2 hearts instead of teleporting, on the same cooldown as throwing a pearl | Void Gaze (25s): lock a beam on the player in your crosshair for 3s, burning 1 heart every half second while you keep them in sight, then rip them through the void to just in front of you (2 more hearts and Blindness) |
+| Sentry | Arrows deal +1 heart of armor-piercing damage and curve toward the nearest entity | Sniper Shot (30s): scope in for 1.5s (you slow down and a red laser shows your aim), then fire a hitscan shot up to 150 blocks: 6 hearts, ×1.5 on a headshot |
 | Coast | Walk on water; Water Breathing | Wave (35s): a huge wave that hits harder the further it travels |
-| Raiser | Jump Boost II, half knockback | Reverse Knockback (45s): for 20s your hits pull targets toward you instead of pushing them away |
+| Raiser | Jump Boost II, half knockback; +25% melee damage to targets that are in the air | Uprising (35s): rip every enemy within 7 blocks 8 blocks into the air, hold them there for 1.5s, then slam them into the ground for 4 hearts |
 | Snout | Strength I; faster axe attack cooldown | Chop Lop (20s): throw a golden axe that breaks the shield of anyone blocking it and hits harder the further it flies (4 damage plus 0.5 per block, up to 9 hearts). A golden axe floats at your side while it's ready |
 | Spire | Chorus fruit eaten faster; invisibility, Night Vision and Fire Resistance | Spire Dash (20s): dash 6 blocks up and 9 blocks forward, landing safely |
 
@@ -103,19 +103,19 @@ Every seal and trim also has one grinding or survival perk. A seal's perk works 
 | Nightshroud | Hostile mobs ignore you while you sneak, until you hit them |
 | Winterbound | Frost Walk: water freezes under your feet (sneak to swim) |
 | Rib | Nether quartz and gold ore drop double half the time; ancient debris 15% |
-| Vex | Mobs you kill have a 10% chance to drop an emerald |
-| Wild | Fully grown crops replant themselves; 30% chance of double crops |
-| Bolt | Copper ore drops double; creepers drop extra gunpowder |
+| Vex | Every kill gives you emeralds (a player: 6 emeralds and 2 emerald blocks; a mob: 1–3 emeralds and a 10% chance of a block). Elytra boost: while gliding in combat, punch to boost like a rocket |
+| Wild | Grapple: hold a vine (or twisting/weeping vines, glow berries) and punch to fire a 45-block grapple that pulls you to the block or player it hits (10s cooldown) |
+| Bolt | Tridents swing as fast as swords; Impaling works like Sharpness on every target; your own lightning (and its fire) never hurts you |
 | Flow | You get hungry half as fast |
 | Dune | Sand, red sand, gravel and clay drop double |
-| Shaper | Pickaxes and shovels wear out half as fast |
-| Host | Mobs you kill have a 25% chance to drop their loot twice |
+| Shaper | **Exchange** (`/exchange`, or the button on your trim page): put in any items and trade their value for an item of equal worth |
+| Host | Every pickaxe you mine with counts as Fortune III; every kill gives you cobwebs (3 for a player, 1 for a mob) |
 | Wayfinder | Luck II: better chest loot and fishing |
 | Tide | Fish bite twice as fast |
 | Ward | Armor wears out half as fast |
 | Silence | You never set off sculk sensors or shriekers |
-| Eye | Endermen never get angry at you, and drop an extra pearl |
-| Sentry | Half your shots don't use up an arrow |
+| Eye | Every kill gives you ender pearls and gold (a player: 4 pearls and 8 gold ingots; a mob: 1 pearl and 1–3 gold) |
+| Sentry | Bows and crossbows need no arrows and always hit like Power V, but each shot puts your bow on a short cooldown so you can't spam it |
 | Coast | No mining slowdown underwater |
 | Raiser | Animals you breed have a 25% chance of twins |
 | Snout | Chop a tree's bottom log with an axe to fell the whole tree (sneak to chop one log) |
@@ -134,6 +134,7 @@ Every seal and trim also has one grinding or survival perk. A seal's perk works 
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
 | `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution` |
 | `/trim` / `trim info` / `codex` / `keys` | `warseals.use` | Your trim page / in chat / all trims / keybinds |
+| `/exchange` (or `/trim exchange`) | `warseals.use` | Shaper's Exchange menu |
 | `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full enchanted diamond set with that trim |
 | `/sealadmin reload` | `warseals.admin` | |
 | — | `warseals.bypass.cooldown` (default: nobody) | Ignore cooldowns |
@@ -153,8 +154,8 @@ Every recipe is editable under `recipes:` in `config.yml`, and the `/seal` → R
 - Every damage, cooldown, radius and duration lives in `config.yml`. A value can be one number, or a `[Squire, Knight, Champion]` list.
 - The HUD shows a 10-segment cooldown bar for each ability. A chime and a flash mark the moment one is ready again, and casting plays a flourish in the ability's colour. Turn these off under `visuals:` in `config.yml` (`cast-flourish`, `ready-ping`).
 - Pyre Charge's any-direction dash is `seals.pyrebrand.primary.omnidirectional`. Sundering Blow's height scaling is `height-free`, `height-growth` and `max-damage` under `seals.giantsblood.primary`. Flow's fall immunity is `no-fall-damage` under its trim.
-- Ability damage is capped at 12 HP per hit before armor. Armor-piercing damage is capped at 6 HP, and lethal armor-piercing damage still lets a totem pop.
-- **Battle Mark** (15 s after a PvP hit): logging out while marked kills you, and your last attacker gets the credit.
+- **Every seal and trim ability ignores armor, Protection and shields** (`combat.abilities-pierce-armor`). Seal ability damage is capped at 12 HP per hit; lethal damage still lets a totem pop.
+- **Combat timer** (15 s after a PvP hit): the action bar shows `⚔ Combat Ns` and chat tells you when you enter and leave combat. **Combat logging**: logging out while in combat kills you, your last attacker gets the credit and the server is told. Toggles: `combat.combat-timer-hud`, `combat-messages`, `combat-log-kills`.
 - Killing the same player again within 30 minutes gives no Valor and no Ember. Kills between two players on the same IP give nothing.
 - Abilities can't harm anyone inside world-spawn protection (50 blocks), or anywhere a protection plugin (WorldGuard, claims and so on) blocks PvP. The check asks those plugins directly, so no hook is needed.
 - Seals are soulbound. They can't be dropped, stored, framed, bundled or crafted with. A lost seal is re-created automatically.

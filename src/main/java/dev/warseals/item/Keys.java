@@ -7,7 +7,8 @@ import org.bukkit.plugin.Plugin;
 public final class Keys {
     public static NamespacedKey SEAL_TYPE, SEAL_TIER, SEAL_OWNER, SPECIAL, DEBRIS,
             PLAYER_VALOR, PLAYER_TYPE, PLAYER_TIER, MOD_RENT_MAIL, MOD_SHACKLE_SPEED, MOD_SHACKLE_JUMP, MOD_GIANT_KB,
-            MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, MOD_BLOOD_HEALTH, MOD_RAISER_KB, MOD_COAST_MINING, WINGS, WAYFINDER, GHAST_BOMB, EXPLOSIVE_ARROW;
+            MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, MOD_BLOOD_HEALTH, MOD_RAISER_KB, MOD_COAST_MINING, WINGS, WAYFINDER, GHAST_BOMB, EXPLOSIVE_ARROW,
+            EXCHANGE_CREDIT, MAKER, OWNER, MOD_BOLT_TRIDENT, PHANTOM_ARROW, HOST_FORTUNE, VEX_MINION, VEX_FANG, SNIPER_SHOT;
 
     private Keys() { }
 
@@ -35,6 +36,15 @@ public final class Keys {
         WAYFINDER = new NamespacedKey(plugin, "wayfinder_compass");
         GHAST_BOMB = new NamespacedKey(plugin, "ghast_bomb");
         EXPLOSIVE_ARROW = new NamespacedKey(plugin, "explosive_arrow");
+        EXCHANGE_CREDIT = new NamespacedKey(plugin, "exchange_credit");
+        MAKER = new NamespacedKey(plugin, "maker");
+        OWNER = new NamespacedKey(plugin, "owner");
+        MOD_BOLT_TRIDENT = new NamespacedKey(plugin, "bolt_trident_speed");
+        PHANTOM_ARROW = new NamespacedKey(plugin, "phantom_arrow");
+        HOST_FORTUNE = new NamespacedKey(plugin, "host_fortune");
+        VEX_MINION = new NamespacedKey(plugin, "vex_minion");
+        VEX_FANG = new NamespacedKey(plugin, "vex_fang");
+        SNIPER_SHOT = new NamespacedKey(plugin, "sniper_shot");
     }
 
     public static NamespacedKey model(String path) { return new NamespacedKey("warseals", path); }

@@ -128,6 +128,7 @@ public final class CombatService {
     /** Ability damage of exactly this amount: no Valor scaling, no cap (trims use this). Armor still applies unless the type bypasses it. */
     public void damageExact(Player caster, LivingEntity target, double dmg, DamageType type) {
         if (dmg <= 0 || target.isDead()) return;
+        if (config.get().abilitiesPierceArmor()) { trueDamageExact(caster, target, dmg); return; }
         markIfPlayer(caster, target);
         DamageSource src = DamageSource.builder(type)
                 .withCausingEntity(caster).withDirectEntity(caster).build();

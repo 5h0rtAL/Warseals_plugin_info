@@ -21,11 +21,13 @@ public final class TrimCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) { sender.sendMessage("Players only."); return true; }
         if (!plugin.cfg().trimsOn()) { p.sendMessage(Text.msg("<gray>Trims are turned off on this server.")); return true; }
+        if (cmd.getName().equalsIgnoreCase("exchange")) { plugin.exchange().open(p); return true; }
         String sub = args.length == 0 ? "" : args[0].toLowerCase(java.util.Locale.ROOT);
         switch (sub) {
             case "info" -> info(p);
             case "codex" -> plugin.playerMenus().openTrimCodex(p);
             case "keys", "keybinds" -> plugin.playerMenus().openKeybinds(p, () -> openMenu(p));
+            case "exchange" -> plugin.exchange().open(p);
             default -> openMenu(p);
         }
         return true;
@@ -50,6 +52,7 @@ public final class TrimCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String label, String[] args) {
-        return args.length == 1 ? Completion.filter(args[0], List.of("info", "codex", "keys")) : List.of();
+        if (cmd.getName().equalsIgnoreCase("exchange")) return List.of();
+        return args.length == 1 ? Completion.filter(args[0], List.of("info", "codex", "keys", "exchange")) : List.of();
     }
 }

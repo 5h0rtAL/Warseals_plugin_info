@@ -74,6 +74,11 @@ public final class SealsConfig {
     // ---- combat ----
     public int battleMarkSeconds() { return cfg.getInt("combat.battle-mark-seconds", 15); }
     public double damageCap() { return cfg.getDouble("combat.damage-cap", 12.0); }
+    /** Every ability hit ignores armor, Protection and shields (on by default). */
+    public boolean abilitiesPierceArmor() { return cfg.getBoolean("combat.abilities-pierce-armor", true); }
+    public boolean combatTimerShown() { return cfg.getBoolean("combat.combat-timer-hud", true); }
+    public boolean combatMessages() { return cfg.getBoolean("combat.combat-messages", true); }
+    public boolean combatLogKills() { return cfg.getBoolean("combat.combat-log-kills", true); }
     public double trueDamageCap() { return cfg.getDouble("combat.true-damage-cap", 6.0); }
     public int spawnProtectionRadius() { return cfg.getInt("combat.spawn-protection-radius", 50); }
     public boolean hitMobs() { return cfg.getBoolean("combat.abilities-hit-mobs", true); }

@@ -28,9 +28,13 @@ valor:
   ember-min-victim-valor: 5          # Conqueror's Ember drops only when the victim had at least this much valor
 
 combat:
-  battle-mark-seconds: 15            # logging out while marked = death
+  battle-mark-seconds: 15            # combat timer: any PvP hit (or ability hit) puts both players in combat this long
+  combat-log-kills: true             # logging out while in combat kills you (your items drop, the attacker gets the kill)
+  combat-messages: true              # "You are in combat" / "no longer in combat" in chat
+  combat-timer-hud: true             # show the combat timer on the action bar
   damage-cap: 12.0                   # max HP per ability hit, before armor
   true-damage-cap: 6.0               # max armor-piercing HP per instance
+  abilities-pierce-armor: true       # every seal and trim ability hit ignores armor, Protection and shields
   spawn-protection-radius: 50        # abilities can't hurt anyone this close to world spawn (0 = off)
   abilities-hit-mobs: true
   bleed-cleared-by-milk-or-golden-apple: true
@@ -196,19 +200,19 @@ perks:
   winterbound: true    # Frost Walk: water freezes under your feet (sneak to swim)
   # trims
   rib: true            # Nether ores drop double 50% of the time; ancient debris 15%
-  vex: true            # 10% chance for any mob you kill to drop an emerald
-  wild: true           # Fully grown crops you break replant themselves; 30% chance of double crops
-  bolt: true           # Copper ore drops double; creepers you kill drop extra gunpowder
+  vex: true            # Emeralds (and emerald blocks) for every kill; punch while gliding on an elytra in combat to boost
+  wild: true           # Left-click with vines in your hand to grapple (trims.wild.grapple-*)
+  bolt: true           # Tridents swing as fast as swords, Impaling works like Sharpness on everything, lightning can't hurt you
   flow: true           # You get hungry half as fast
   dune: true           # Sand, red sand, gravel and clay drop double
-  shaper: true         # Pickaxes and shovels lose durability half as often
-  host: true           # 25% chance for mobs you kill to drop their loot twice
+  shaper: true         # The Exchange (/exchange): trade items for others of equal value (perks.exchange)
+  host: true           # Every pickaxe mines with Fortune III
   wayfinder: true      # Luck II (better chest loot and fishing) - set in trims.wayfinder.effects
   tide: true           # Fish bite twice as fast
   ward: true           # Armor loses durability half as often
   silence: true        # You never set off sculk sensors or shriekers
-  eye: true            # Endermen never get angry at you; they drop an extra ender pearl
-  sentry: true         # 50% chance a shot doesn't use up its arrow
+  eye: true            # Ender pearls and gold for every kill
+  sentry: true         # Bows and crossbows need no arrows; full draws hit like Power V; 1s cooldown between shots
   coast: true          # No mining slowdown underwater
   raiser: true         # 25% chance animals you breed have twins
   snout: true          # Chop the bottom log of a tree with an axe to fell the whole tree (sneak to chop one)
@@ -217,12 +221,75 @@ perks:
     double-ore-chance: 0.25
     xp-bonus: 0.5
     kill-heal: 2
-    crop-bonus-chance: 0.3
-    mob-loot-chance: 0.25
-    emerald-chance: 0.1
     twin-chance: 0.25
-    arrow-save-chance: 0.5
     tree-max-logs: 96
+    vex-mob-emeralds-min: 1
+    vex-mob-emeralds-max: 3
+    vex-mob-emerald-block-chance: 0.1
+    vex-player-emeralds: 6
+    vex-player-emerald-blocks: 2
+    vex-boost-combat-only: 1       # 1 = punch-boosting on an elytra only works while in combat, 0 = always
+    vex-boost-power: 1             # like a flight-duration-1 rocket
+    vex-boost-delay: 0.4           # seconds between boosts
+    vex-boost-saturation-cost: 2
+    vex-boost-health-cost: 1       # once saturation is gone
+    eye-mob-pearls: 1
+    eye-mob-gold-min: 1
+    eye-mob-gold-max: 3
+    eye-player-pearls: 4
+    eye-player-gold: 8
+    sentry-full-draw-damage: 5     # vanilla arrow damage with Power V
+    sentry-bow-cooldown: 1.0       # seconds after every shot before the bow can shoot again
+  # Shaper's Exchange: what one of each item is worth. Put items in, take out anything on the shop list worth the same.
+  # Whatever is left over is kept as credit. Items not listed here (and named or enchanted items) have no value.
+  exchange:
+    shop: [DIAMOND, IRON_INGOT, GOLD_INGOT, EMERALD, NETHERITE_SCRAP, NETHERITE_INGOT, ENDER_PEARL, GOLDEN_APPLE,
+           EXPERIENCE_BOTTLE, OBSIDIAN, BLAZE_ROD, GUNPOWDER, ARROW, COOKED_BEEF, GOLDEN_CARROT, LAPIS_LAZULI,
+           SHULKER_SHELL, TOTEM_OF_UNDYING]
+    values:
+      COAL: 2
+      COAL_BLOCK: 18
+      COPPER_INGOT: 2
+      RAW_COPPER: 2
+      COPPER_BLOCK: 18
+      IRON_INGOT: 8
+      RAW_IRON: 8
+      IRON_NUGGET: 1
+      IRON_BLOCK: 72
+      GOLD_INGOT: 12
+      RAW_GOLD: 12
+      GOLD_BLOCK: 108
+      REDSTONE: 2
+      REDSTONE_BLOCK: 18
+      LAPIS_LAZULI: 3
+      LAPIS_BLOCK: 27
+      QUARTZ: 2
+      AMETHYST_SHARD: 2
+      EMERALD: 16
+      EMERALD_BLOCK: 144
+      DIAMOND: 64
+      DIAMOND_BLOCK: 576
+      NETHERITE_SCRAP: 160
+      ANCIENT_DEBRIS: 160
+      NETHERITE_INGOT: 700
+      OBSIDIAN: 6
+      ENDER_PEARL: 8
+      BLAZE_ROD: 8
+      GHAST_TEAR: 16
+      SLIME_BALL: 3
+      GUNPOWDER: 3
+      STRING: 1
+      BONE: 1
+      ARROW: 1
+      COBWEB: 4
+      EXPERIENCE_BOTTLE: 8
+      GOLDEN_CARROT: 4
+      COOKED_BEEF: 2
+      GOLDEN_APPLE: 100
+      ENCHANTED_GOLDEN_APPLE: 1500
+      ECHO_SHARD: 40
+      SHULKER_SHELL: 60
+      TOTEM_OF_UNDYING: 400
 
 visuals:
   cast-flourish: true      # a ring and helix in the ability's colour whenever an ability fires
@@ -268,21 +335,32 @@ trims:
     enabled: true
     effects: ["hero_of_the_village:7"]
     no-fall-damage: true
-    ability:                 # Wings
-      cooldown: 60
-      duration: 15
-      boost-power: 1         # like a flight-duration-1 rocket
-      boost-saturation-cost: 2.0   # each punch takes this much saturation...
-      boost-health-cost: 1.0       # ...and once saturation is gone, this much health instead
+    ability:                 # Vex Swarm
+      cooldown: 45
+      range: 25                    # the enemy under your crosshair this far away is the swarm's first target
+      fangs: 10                    # evoker fangs in a line toward them
+      fang-damage: 4               # armor-piercing, once per target
+      vexes: 3
+      vex-seconds: 10
+      vex-damage: 1                # per vex hit, armor-piercing
+      vex-hit-delay: 1.0           # seconds before the same vex can hurt the same target again
+      hunt-radius: 16              # vexes go after enemies this close to you
   wild:
     enabled: true
     effects: ["speed:2"]
     absorption-bonus-levels: 1     # every Absorption you get is this many levels higher
-    ability:                 # Vine
+    grapple-cooldown: 10           # perk: left-click with vines in your hand to grapple
+    grapple-range: 45
+    grapple-damage: 4
+    grapple-pull-speed: 1.5        # blocks per tick
+    ability:                 # Tiger Bite
       cooldown: 20
-      range: 30
-      damage: 4
-      pull-speed: 1.3        # blocks per tick
+      range: 14                    # pounce at the enemy under your crosshair this far away
+      pounce-speed: 1.6            # blocks per tick
+      damage: 7                    # armor-piercing
+      bleed-seconds: 4
+      bleed-damage-per-second: 1
+      slow-seconds: 2
   bolt:
     enabled: true
     effects: ["speed:2"]
@@ -291,8 +369,9 @@ trims:
     lightning-fire-seconds: 4
     ability:                 # Conduct
       cooldown: 30
-      distance: 14
-      damage: 12
+      distance: 22
+      dash-seconds: 0.4            # how long the dash takes (shorter = faster)
+      damage: 16
   flow:
     enabled: true
     no-fall-damage: true
@@ -328,15 +407,16 @@ trims:
     enabled: true
     effects: ["resistance:1", "haste:1"]
     ability:                 # Earth Spikes
-      cooldown: 35
+      cooldown: 15
       radius: 8                    # enemies this close get a spike under them
       warning: 0.5                 # seconds the ground cracks before the spikes burst (time to dodge)
-      damage: 7
+      damage: 4                    # 2 hearts, armor-piercing
       launch: 1.1                  # how hard the spikes throw targets upward
   host:
     enabled: true
-    effects: ["regeneration:1"]
-    hunger-leech: 2                # food points each melee hit on a player steals for you
+    effects: ["regeneration:2"]
+    kill-cobwebs: 1                # cobwebs you get for killing a mob
+    kill-cobwebs-player: 3         # ...and for killing a player
     ability:                 # Trap
       cooldown: 60
       radius: 8
@@ -344,9 +424,10 @@ trims:
   wayfinder:
     enabled: true
     effects: ["speed:1", "night_vision:1", "luck:2"]
-    ability:                 # Compass
-      cooldown: 30                 # starts when you pick a player
-      track-seconds: 60
+    ability:                 # The Hunt: put in an item a player made or owned to follow their trail
+      cooldown: 60                 # starts when the hunt starts
+      track-seconds: 120
+      near-distance: 100           # the ominous warning shows on both screens this close
   tide:
     enabled: true
     effects: ["dolphins_grace:1"]
@@ -363,14 +444,16 @@ trims:
       end-knockback: 1.8
   ward:
     enabled: true
+    effects: ["haste:2"]
     extra-health: 4                # 2 hearts
     eat-absorption-level: 1
     eat-absorption-seconds: 60
     ability:                 # Guard
       cooldown: 30
-      radius: 6
-      knockback: 2.0
-      haste-level: 2
+      radius: 10
+      knockback: 3.2
+      knockback-lift: 0.8
+      haste-level: 4
       haste-seconds: 10
   silence:
     enabled: true
@@ -378,32 +461,50 @@ trims:
     hide-from-tablist: true
     hide-join-messages: true       # join and leave messages
     hide-death-messages: true      # deaths of, and kills by, this player
-    ability:                 # Sonic Screech
-      cooldown: 60
-      duration: 10                 # true invisibility (armor and items hidden too) + buffs
+    ability:                 # Warden Mode: your three ability keys become warden attacks
+      cooldown: 240                # starts when the mode starts (so 2 minutes after it ends)
+      duration: 120
       strength-level: 2
       speed-level: 2
-      roar-radius: 8
-      roar-damage: 8               # sonic boom: ignores armor
+      screech-cooldown: 8          # trim key: a sonic boom at whoever is under your crosshair
+      screech-range: 24
+      screech-damage: 10
+      screech-knockback: 1.6
+      slam-cooldown: 12            # seal key: pound the ground
+      slam-radius: 6
+      slam-damage: 6
+      slam-launch: 0.9
+      shriek-cooldown: 20          # seal secondary key: Darkness, Glowing and Slowness on everyone near
+      shriek-radius: 14
+      shriek-seconds: 8
+      shriek-damage: 2
   eye:
     enabled: true
     effects: ["invisibility:1"]
     pearl-heal: 4                  # ender pearls heal instead of teleporting
-    pearl-cooldown: 3
-    ability:                 # Eye Beam
+    pearl-cooldown: 1              # the same as a normal ender pearl throw
+    ability:                 # Void Gaze
       cooldown: 25
-      range: 30
-      damage: 10
+      range: 40
+      gaze-seconds: 3              # keep looking at them this long to rip them to you
+      tick-interval: 0.5
+      damage-per-tick: 2           # armor-piercing, while you keep looking
+      break-angle: 20              # look further away than this (degrees) and the gaze breaks
+      rip-damage: 4
+      blind-seconds: 2
   sentry:
     enabled: true
     arrow-true-damage: 2           # 1 heart of armor-piercing damage on every arrow hit
     homing-range: 12               # arrows curve toward the closest living thing within this range
     homing-turn: 0.2               # 0..1, how hard arrows turn each tick
-    ability:                 # Explosive Arrows
-      cooldown: 40
-      duration: 5
-      explosion-power: 2.0
-      breaks-blocks: false
+    ability:                 # Sniper Shot
+      cooldown: 30
+      charge-seconds: 1.5          # the laser sight shows where you aim this long before the shot
+      range: 150
+      damage: 12                   # armor-piercing
+      headshot-multiplier: 1.5
+      knockback: 1.0
+      recoil: 0.6
   coast:
     enabled: true
     effects: ["water_breathing:1"]
@@ -419,9 +520,13 @@ trims:
     enabled: true
     effects: ["jump_boost:2"]
     knockback-resistance: 0.5      # 0.5 = half knockback
-    ability:                 # Reverse Knockback
-      cooldown: 45
-      duration: 20
+    airborne-damage-bonus: 0.25    # your melee hits on anything in the air deal 25% more
+    ability:                 # Uprising
+      cooldown: 35
+      radius: 7
+      height: 8                    # how high enemies are torn into the air
+      hold-seconds: 1.5            # how long they hang there
+      slam-damage: 8               # armor-piercing, when they hit the ground
   snout:
     enabled: true
     effects: ["strength:1"]

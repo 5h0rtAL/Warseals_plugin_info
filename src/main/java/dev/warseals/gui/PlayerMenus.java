@@ -153,6 +153,10 @@ public final class PlayerMenus {
             for (String line : wrap("Perk: " + t.perkText())) passiveLore.add(line.replace("<gray>Perk:", "<green>Perk:<gray>"));
             m.set(15, Menu.icon(Material.GLOWSTONE_DUST, "<yellow>Passives", passiveLore.toArray(String[]::new)));
             m.live(plugin, p, ability);
+            if (t == TrimType.SHAPER && plugin.cfg().perk("shaper")) {
+                m.button(22, Menu.icon(Material.SMITHING_TABLE, "<#E6E6E6>The Exchange", "<gray>Trade items for others of equal value.",
+                        "<gray>Also: /exchange", "", "<yellow>Click to open"), e -> plugin.exchange().open(p));
+            }
         }
         m.button(29, Menu.icon(Material.BOOK, "<gold>Trim Codex", "<gray>Every trim and what it does."), e -> openTrimCodex(p));
         m.button(31, Menu.icon(Material.TRIPWIRE_HOOK, "<yellow>Keybinds", "<gray>Choose the key for each ability."),

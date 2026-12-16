@@ -15,6 +15,10 @@ commands:
     description: See your armor trim's powers and what every trim does. /trim info prints yours.
     usage: /trim [info]
     permission: warseals.use
+  exchange:
+    description: Shaper trim perk - trade items for others of equal value.
+    usage: /exchange
+    permission: warseals.use
   sealadmin:
     description: Open the Warseals admin menu, or manage seals from console.
     usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|reload]
