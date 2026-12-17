@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.ability.AbilityContext;
 import dev.warseals.ability.AbilityService;
@@ -60,8 +61,8 @@ public final class WardenMode {
         Location at = p.getLocation();
         p.getWorld().playSound(at, Sound.ENTITY_WARDEN_EMERGE, 1.6f, 1f);
         p.getWorld().playSound(at, Sound.ENTITY_WARDEN_ROAR, 1.6f, 0.9f);
-        p.getWorld().spawnParticle(Particle.SCULK_SOUL, at.clone().add(0, 1, 0), 60, 0.6, 1, 0.6, 0.05);
-        p.getWorld().spawnParticle(Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 80, 1.5, 0.1, 1.5, 0.02);
+        Particles.spawn(p.getWorld(), Particle.SCULK_SOUL, at.clone().add(0, 1, 0), 60, 0.6, 1, 0.6, 0.05);
+        Particles.spawn(p.getWorld(), Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 80, 1.5, 0.1, 1.5, 0.02);
         c.fx().shockwave(at, 5, 0x0F5257, 8);
         p.showTitle(net.kyori.adventure.title.Title.title(Text.mm("<#29DFEB><bold>WARDEN"),
                 Text.mm("<gray>[" + plugin.keybinds().label(p, KeyAction.TRIM) + "] Screech  [" + plugin.keybinds().label(p, KeyAction.SEAL_PRIMARY)
@@ -126,7 +127,7 @@ public final class WardenMode {
         p.getWorld().playSound(eye, Sound.ENTITY_WARDEN_SONIC_CHARGE, 1.5f, 1.4f);
         p.getWorld().playSound(eye, Sound.ENTITY_WARDEN_SONIC_BOOM, 2.5f, 1f);
         for (double s = 1.2; s <= len; s += 0.8) {
-            p.getWorld().spawnParticle(Particle.SONIC_BOOM, eye.clone().add(step.clone().multiply(s)), 1, 0, 0, 0, 0);
+            Particles.spawn(p.getWorld(), Particle.SONIC_BOOM, eye.clone().add(step.clone().multiply(s)), 1, 0, 0, 0, 0);
         }
         if (target == null) {
             plugin.abilities().notice(p, Text.mm("<gray>The screech hit nothing."));
@@ -143,8 +144,8 @@ public final class WardenMode {
         Location at = p.getLocation();
         p.getWorld().playSound(at, Sound.ENTITY_WARDEN_ATTACK_IMPACT, 2f, 0.6f);
         p.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.6f);
-        p.getWorld().spawnParticle(Particle.BLOCK, at, 120, radius / 2, 0.2, radius / 2, at.clone().subtract(0, 1, 0).getBlock().getBlockData());
-        p.getWorld().spawnParticle(Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 60, radius / 2, 0.1, radius / 2, 0.02);
+        Particles.spawn(p.getWorld(), Particle.BLOCK, at, 120, radius / 2, 0.2, radius / 2, at.clone().subtract(0, 1, 0).getBlock().getBlockData());
+        Particles.spawn(p.getWorld(), Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 60, radius / 2, 0.1, radius / 2, 0.02);
         plugin.fx().shockwave(at, radius, 0x0F5257, 8);
         plugin.fx().shockwave(at, radius * 0.6, 0x29DFEB, 6);
         for (LivingEntity e : plugin.combat().enemiesNear(p, at, radius)) {
@@ -168,8 +169,8 @@ public final class WardenMode {
             double r = radius * (i + 1) / 4;
             Bukkit.getScheduler().runTaskLater(plugin, () -> plugin.fx().ring(at.clone().add(0, 1, 0), r, Fx.dust(0x0F5257, 1.6f)), delay);
         }
-        p.getWorld().spawnParticle(Particle.SHRIEK, at.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0, 0);
-        p.getWorld().spawnParticle(Particle.SHRIEK, at.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0, 5);
+        Particles.spawn(p.getWorld(), Particle.SHRIEK, at.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0, 0);
+        Particles.spawn(p.getWorld(), Particle.SHRIEK, at.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0, 5);
         int n = 0;
         for (LivingEntity e : plugin.combat().enemiesNear(p, at, radius)) {
             e.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, ticks, 0));
@@ -192,8 +193,8 @@ public final class WardenMode {
             if (p == null) { until.remove(id); continue; }
             if (until.get(id) <= now) { end(p, true); continue; }
             buffs(p);
-            p.getWorld().spawnParticle(Particle.SCULK_SOUL, p.getLocation().add(0, 1.2, 0), 2, 0.3, 0.5, 0.3, 0.01);
-            p.getWorld().spawnParticle(Particle.DUST, p.getLocation().add(0, 1, 0), 4, 0.35, 0.6, 0.35, 0, Fx.dust(0x0F5257, 1.2f));
+            Particles.spawn(p.getWorld(), Particle.SCULK_SOUL, p.getLocation().add(0, 1.2, 0), 2, 0.3, 0.5, 0.3, 0.01);
+            Particles.spawn(p.getWorld(), Particle.DUST, p.getLocation().add(0, 1, 0), 4, 0.35, 0.6, 0.35, 0, Fx.dust(0x0F5257, 1.2f));
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.warseals.combat;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.fx.Fx;
 import dev.warseals.item.Keys;
 import org.bukkit.Bukkit;
@@ -153,7 +154,7 @@ public final class StatusService {
         if (tick % 4 == 0) {
             for (UUID id : shackles.keySet()) {
                 if (Bukkit.getEntity(id) instanceof LivingEntity le) {
-                    le.getWorld().spawnParticle(Particle.SNOWFLAKE, le.getLocation().add(0, 1, 0), 3, 0.3, 0.6, 0.3, 0);
+                    Particles.spawn(le.getWorld(), Particle.SNOWFLAKE, le.getLocation().add(0, 1, 0), 3, 0.3, 0.6, 0.3, 0);
                 }
             }
         }
@@ -178,8 +179,8 @@ public final class StatusService {
             for (Bleed b : new ArrayList<>(en.getValue())) {
                 Player src = Bukkit.getPlayer(b.source);
                 if (src != null) combat.trueDamage(src, target, b.dps);
-                target.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, target.getLocation().add(0, 1, 0), 3, 0.3, 0.4, 0.3, 0);
-                target.getWorld().spawnParticle(Particle.BLOCK, target.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3,
+                Particles.spawn(target.getWorld(), Particle.DAMAGE_INDICATOR, target.getLocation().add(0, 1, 0), 3, 0.3, 0.4, 0.3, 0);
+                Particles.spawn(target.getWorld(), Particle.BLOCK, target.getLocation().add(0, 1, 0), 8, 0.3, 0.4, 0.3,
                         org.bukkit.Material.REDSTONE_BLOCK.createBlockData());
                 if (--b.secondsLeft <= 0) en.getValue().remove(b);
             }
@@ -195,9 +196,9 @@ public final class StatusService {
             Field f = it.next();
             if (f.untilTick <= tick) { it.remove(); continue; }
             if (f.blockParticle != null) {
-                f.center.getWorld().spawnParticle(Particle.BLOCK, f.center, (int) (f.radius * 6), f.radius / 2, 0.1, f.radius / 2, f.blockParticle);
+                Particles.spawn(f.center.getWorld(), Particle.BLOCK, f.center, (int) (f.radius * 6), f.radius / 2, 0.1, f.radius / 2, f.blockParticle);
             }
-            f.center.getWorld().spawnParticle(f.particle, f.center, (int) Math.max(2, f.radius * 4), f.radius / 2, 0.15, f.radius / 2, 0.01);
+            Particles.spawn(f.center.getWorld(), f.particle, f.center, (int) Math.max(2, f.radius * 4), f.radius / 2, 0.15, f.radius / 2, 0.01);
             Player src = Bukkit.getPlayer(f.source);
             if (src == null) continue;
             for (LivingEntity e : combat.enemiesNear(src, f.center, f.radius)) {

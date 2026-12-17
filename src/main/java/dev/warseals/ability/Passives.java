@@ -1,5 +1,6 @@
 package dev.warseals.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.combat.StatusService;
 import dev.warseals.item.Keys;
@@ -120,7 +121,7 @@ public final class Passives {
                     plugin.cfg().stat(SealType.WINTERBOUND, AbilitySlot.SECONDARY, "shatter-damage", Tier.KNIGHT));
             plugin.status().unshackle(victim.getUniqueId());
             victim.getWorld().playSound(victim.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.5f, 0.7f);
-            victim.getWorld().spawnParticle(Particle.BLOCK, victim.getLocation().add(0, 1, 0), 40, 0.3, 0.6, 0.3,
+            Particles.spawn(victim.getWorld(), Particle.BLOCK, victim.getLocation().add(0, 1, 0), 40, 0.3, 0.6, 0.3,
                     org.bukkit.Material.PACKED_ICE.createBlockData());
             later(() -> plugin.combat().trueDamage(attacker, victim, shatter));
         }
@@ -138,7 +139,7 @@ public final class Passives {
             case TEMPEST -> {
                 if (ThreadLocalRandom.current().nextDouble() < p(type, "spark-chance", tier)) {
                     double spark = p(type, "spark-damage", tier);
-                    victim.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, victim.getLocation().add(0, 1, 0), 20, 0.3, 0.5, 0.3, 0.2);
+                    Particles.spawn(victim.getWorld(), Particle.ELECTRIC_SPARK, victim.getLocation().add(0, 1, 0), 20, 0.3, 0.5, 0.3, 0.2);
                     victim.getWorld().playSound(victim.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.6f, 2f);
                     later(() -> plugin.combat().trueDamage(attacker, victim, spark));
                 }
@@ -149,7 +150,7 @@ public final class Passives {
                             (int) s(type, AbilitySlot.PRIMARY, "bleed-seconds", tier),
                             s(type, AbilitySlot.PRIMARY, "bleed-dps", tier),
                             (int) s(type, AbilitySlot.PRIMARY, "max-stacks", tier));
-                    victim.getWorld().spawnParticle(Particle.BLOCK, victim.getLocation().add(0, 1, 0), 25, 0.3, 0.5, 0.3,
+                    Particles.spawn(victim.getWorld(), Particle.BLOCK, victim.getLocation().add(0, 1, 0), 25, 0.3, 0.5, 0.3,
                             org.bukkit.Material.REDSTONE_BLOCK.createBlockData());
                 }
             }
@@ -164,14 +165,14 @@ public final class Passives {
                         }
                     }
                     victim.getWorld().playSound(victim.getLocation(), Sound.BLOCK_ANVIL_DESTROY, 1.2f, 0.8f);
-                    victim.getWorld().spawnParticle(Particle.CRIT, victim.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.3);
+                    Particles.spawn(victim.getWorld(), Particle.CRIT, victim.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.3);
                 }
             }
             case NIGHTSHROUD -> {
                 dmg += plugin.hits().useKnave(id);
                 if (tier == Tier.CHAMPION && plugin.hits().useCrit(id)) {
                     dmg *= p(type, "champion-crit-multiplier", tier);
-                    victim.getWorld().spawnParticle(Particle.CRIT, victim.getLocation().add(0, 1, 0), 25, 0.4, 0.5, 0.4, 0.3);
+                    Particles.spawn(victim.getWorld(), Particle.CRIT, victim.getLocation().add(0, 1, 0), 25, 0.4, 0.5, 0.4, 0.3);
                 }
             }
             case WINTERBOUND -> {
@@ -206,13 +207,13 @@ public final class Passives {
         c[1] = now;
         int needed = Math.max(1, (int) p(w, "chill-hits", tier));
         if (c[0] < needed) {
-            victim.getWorld().spawnParticle(Particle.SNOWFLAKE, victim.getLocation().add(0, 1, 0), (int) c[0] * 4, 0.3, 0.5, 0.3, 0.01);
+            Particles.spawn(victim.getWorld(), Particle.SNOWFLAKE, victim.getLocation().add(0, 1, 0), (int) c[0] * 4, 0.3, 0.5, 0.3, 0.01);
             return;
         }
         c[0] = 0;
         plugin.status().shackle(attacker, victim, (int) (p(w, "chill-freeze-seconds", tier) * 20), p(w, "chill-shatter-damage", tier));
         victim.getWorld().playSound(victim.getLocation(), Sound.BLOCK_GLASS_PLACE, 1.2f, 0.6f);
-        victim.getWorld().spawnParticle(Particle.SNOWFLAKE, victim.getLocation().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
+        Particles.spawn(victim.getWorld(), Particle.SNOWFLAKE, victim.getLocation().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
     }
 
     /** Winterbound Frostbite: whoever melees a Winterbound bearer is slowed and fatigued. */
@@ -222,7 +223,7 @@ public final class Passives {
         if (ticks <= 0) return;
         attacker.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, 0));
         attacker.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, ticks, 0));
-        attacker.getWorld().spawnParticle(Particle.SNOWFLAKE, attacker.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.01);
+        Particles.spawn(attacker.getWorld(), Particle.SNOWFLAKE, attacker.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.01);
     }
 
     /** Nightshroud's weakness: standing in direct daylight. */

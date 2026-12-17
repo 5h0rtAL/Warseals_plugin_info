@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.fx.Fx;
 import dev.warseals.trim.TrimContext;
@@ -55,12 +56,12 @@ public final class UtilityAbilities {
         List<Location> spots = new ArrayList<>();
         for (LivingEntity e : foes) spots.add(c.h().groundUnder(e));
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.8f, 0.5f);
-        p.getWorld().spawnParticle(Particle.BLOCK, p.getLocation(), 40, 1.2, 0.1, 1.2, Material.STONE.createBlockData());
+        Particles.spawn(p.getWorld(), Particle.BLOCK, p.getLocation(), 40, 1.2, 0.1, 1.2, Material.STONE.createBlockData());
         c.fx().shockwave(p.getLocation(), radius, 0x9A9A9A, 8);
         c.repeat(2, t -> {
             if (t >= warn) return false;
             for (Location at : spots) {
-                at.getWorld().spawnParticle(Particle.BLOCK, at.clone().add(0, 0.1, 0), 8, 0.4, 0.05, 0.4, Material.STONE.createBlockData());
+                Particles.spawn(at.getWorld(), Particle.BLOCK, at.clone().add(0, 0.1, 0), 8, 0.4, 0.05, 0.4, Material.STONE.createBlockData());
                 if (t % 6 == 0) at.getWorld().playSound(at, Sound.BLOCK_STONE_HIT, 1f, 0.6f);
             }
             return true;
@@ -85,7 +86,7 @@ public final class UtilityAbilities {
     private static void burst(Warseals plugin, Location at) {
         at.getWorld().playSound(at, Sound.ENTITY_EVOKER_FANGS_ATTACK, 1.2f, 0.6f);
         at.getWorld().playSound(at, Sound.BLOCK_POINTED_DRIPSTONE_LAND, 1.5f, 0.7f);
-        at.getWorld().spawnParticle(Particle.BLOCK, at.clone().add(0, 0.3, 0), 50, 0.5, 0.3, 0.5, Material.STONE.createBlockData());
+        Particles.spawn(at.getWorld(), Particle.BLOCK, at.clone().add(0, 0.3, 0), 50, 0.5, 0.3, 0.5, Material.STONE.createBlockData());
         List<BlockDisplay> parts = new ArrayList<>();
         for (int i = 0; i < SPIKE.length; i++) {
             PointedDripstone data = (PointedDripstone) Material.POINTED_DRIPSTONE.createBlockData();
@@ -130,7 +131,7 @@ public final class UtilityAbilities {
         int ticks = c.ticks("seconds");
         for (LivingEntity e : foes) {
             c.trims().trap(p, e, ticks);
-            e.getWorld().spawnParticle(Particle.BLOCK, e.getLocation().add(0, 1, 0), 30, 0.4, 0.8, 0.4, Material.MUD.createBlockData());
+            Particles.spawn(e.getWorld(), Particle.BLOCK, e.getLocation().add(0, 1, 0), 30, 0.4, 0.8, 0.4, Material.MUD.createBlockData());
         }
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_CHAIN_PLACE, 2f, 0.5f);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 1f, 0.8f);
@@ -157,7 +158,7 @@ public final class UtilityAbilities {
                     c.combat().damageExact(p, e, c.stat("end-damage"), DamageType.PLAYER_ATTACK);
                     c.combat().launch(e, away.normalize().multiply(c.stat("end-knockback")).setY(0.7));
                 }
-                center.getWorld().spawnParticle(Particle.SPLASH, center, 200, radius / 2, 1, radius / 2, 0.5);
+                Particles.spawn(center.getWorld(), Particle.SPLASH, center, 200, radius / 2, 1, radius / 2, 0.5);
                 c.fx().shockwave(center, radius, 0x3FA9F5, 6);
                 center.getWorld().playSound(center, Sound.ENTITY_GENERIC_SPLASH, 2.5f, 0.6f);
                 return false;
@@ -167,9 +168,9 @@ public final class UtilityAbilities {
                     double r = radius * (i / 30.0);
                     double a = t * 0.35 + i * 0.6;
                     Location l = center.clone().add(Math.cos(a) * r, 0.2 + (1 - i / 30.0) * 1.5, Math.sin(a) * r);
-                    center.getWorld().spawnParticle(i % 3 == 0 ? Particle.BUBBLE_POP : Particle.SPLASH, l, 1, 0, 0, 0, 0);
+                    Particles.spawn(center.getWorld(), i % 3 == 0 ? Particle.BUBBLE_POP : Particle.SPLASH, l, 1, 0, 0, 0, 0);
                 }
-                center.getWorld().spawnParticle(Particle.DOLPHIN, center, 10, radius / 3, 0.5, radius / 3, 0);
+                Particles.spawn(center.getWorld(), Particle.DOLPHIN, center, 10, radius / 3, 0.5, radius / 3, 0);
             }
             for (LivingEntity e : c.combat().enemiesNear(p, center, radius)) {
                 Vector flat = center.toVector().subtract(e.getLocation().toVector()).setY(0);
@@ -247,16 +248,16 @@ public final class UtilityAbilities {
                 e.setFallDistance(0);
                 if (t < rise) {
                     e.setVelocity(new Vector(0, Math.max(0.1, Math.min(1.3, (want - y) * 0.4)), 0));
-                    e.getWorld().spawnParticle(Particle.CLOUD, l, 3, 0.3, 0.1, 0.3, 0.02);
-                    e.getWorld().spawnParticle(Particle.DUST, l.clone().add(0, 0.5, 0), 4, 0.35, 0.5, 0.35, 0, sienna);
+                    Particles.spawn(e.getWorld(), Particle.CLOUD, l, 3, 0.3, 0.1, 0.3, 0.02);
+                    Particles.spawn(e.getWorld(), Particle.DUST, l.clone().add(0, 0.5, 0), 4, 0.35, 0.5, 0.35, 0, sienna);
                 } else if (t < rise + hold) {
                     e.setVelocity(new Vector(0, Math.max(-0.2, Math.min(0.2, (want - y) * 0.3)), 0));
                     if (t % 2 == 0) c.fx().ring(l.clone().add(0, -0.2, 0), 0.9, pale);
-                    if (t % 6 == 0) e.getWorld().spawnParticle(Particle.DUST, l.clone().add(0, 1, 0), 6, 0.3, 0.6, 0.3, 0, sienna);
+                    if (t % 6 == 0) Particles.spawn(e.getWorld(), Particle.DUST, l.clone().add(0, 1, 0), 6, 0.3, 0.6, 0.3, 0, sienna);
                 } else {
                     if (t == rise + hold) e.getWorld().playSound(l, Sound.ENTITY_BREEZE_SHOOT, 1.2f, 0.5f);
                     e.setVelocity(new Vector(0, -3.0, 0));
-                    e.getWorld().spawnParticle(Particle.CLOUD, l.clone().add(0, 1.5, 0), 2, 0.2, 0.3, 0.2, 0);
+                    Particles.spawn(e.getWorld(), Particle.CLOUD, l.clone().add(0, 1.5, 0), 2, 0.2, 0.3, 0.2, 0);
                     boolean ground = e.isOnGround() || l.clone().subtract(0, 0.2, 0).getBlock().getType().isSolid();
                     if (ground || t >= rise + hold + slamFor) {
                         landed.add(e.getUniqueId());
@@ -264,8 +265,8 @@ public final class UtilityAbilities {
                         c.combat().damageExact(p, e, damage, DamageType.PLAYER_ATTACK);
                         e.getWorld().playSound(l, Sound.ENTITY_GENERIC_EXPLODE, 1f, 0.8f);
                         e.getWorld().playSound(l, Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.2f, 0.6f);
-                        e.getWorld().spawnParticle(Particle.EXPLOSION, l, 1);
-                        e.getWorld().spawnParticle(Particle.BLOCK, l, 50, 0.8, 0.2, 0.8, l.clone().subtract(0, 0.5, 0).getBlock().getBlockData());
+                        Particles.spawn(e.getWorld(), Particle.EXPLOSION, l, 1);
+                        Particles.spawn(e.getWorld(), Particle.BLOCK, l, 50, 0.8, 0.2, 0.8, l.clone().subtract(0, 0.5, 0).getBlock().getBlockData());
                         c.fx().shockwave(l, 2.5, 0xA0522D, 5);
                     }
                 }

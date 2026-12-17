@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.trim.TrimContext;
 import dev.warseals.trim.TrimType;
@@ -118,7 +119,7 @@ public final class ChopLop {
             float yaw = (float) Math.atan2(-t.vel.getX(), t.vel.getZ());
             t.display.setTransformation(new Transformation(new Vector3f(),
                     new Quaternionf().rotateY(yaw).rotateX((float) (t.age * 0.9)), new Vector3f(1.1f, 1.1f, 1.1f), new Quaternionf()));
-            t.pos.getWorld().spawnParticle(Particle.DUST, t.pos, 2, 0.05, 0.05, 0.05, 0, GOLD);
+            Particles.spawn(t.pos.getWorld(), Particle.DUST, t.pos, 2, 0.05, 0.05, 0.05, 0, GOLD);
             if (t.age % 3 == 0) t.pos.getWorld().playSound(t.pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.4f, 1.8f);
         }
     }
@@ -128,7 +129,7 @@ public final class ChopLop {
             v.clearActiveItem();
             v.setCooldown(Material.SHIELD, shieldTicks);
             v.getWorld().playSound(v.getLocation(), Sound.ITEM_SHIELD_BREAK, 1.2f, 0.9f);
-            v.getWorld().spawnParticle(Particle.ITEM, v.getLocation().add(0, 1.2, 0), 20, 0.3, 0.3, 0.3, 0.1, new ItemStack(Material.SHIELD));
+            Particles.spawn(v.getWorld(), Particle.ITEM, v.getLocation().add(0, 1.2, 0), 20, 0.3, 0.3, 0.3, 0.1, new ItemStack(Material.SHIELD));
         }
         // a tick later, so the dropped guard can't still catch the blow
         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -138,7 +139,7 @@ public final class ChopLop {
         Location at = hit.getLocation().add(0, 1, 0);
         at.getWorld().playSound(at, Sound.ITEM_AXE_STRIP, 1.5f, 0.6f);
         at.getWorld().playSound(at, Sound.BLOCK_ANVIL_LAND, 0.5f, 1.6f);
-        at.getWorld().spawnParticle(Particle.CRIT, at, 18, 0.3, 0.4, 0.3, 0.3);
+        Particles.spawn(at.getWorld(), Particle.CRIT, at, 18, 0.3, 0.4, 0.3, 0.3);
         shatter(at);
         if (travelled >= 15) {
             plugin.abilities().notice(p, dev.warseals.item.Text.mm("<#FFD23F>Chop Lop from " + Math.round(travelled)
@@ -147,8 +148,8 @@ public final class ChopLop {
     }
 
     private static void shatter(Location at) {
-        at.getWorld().spawnParticle(Particle.ITEM, at, 14, 0.2, 0.2, 0.2, 0.12, new ItemStack(Material.GOLDEN_AXE));
-        at.getWorld().spawnParticle(Particle.DUST, at, 12, 0.35, 0.35, 0.35, 0, GOLD);
+        Particles.spawn(at.getWorld(), Particle.ITEM, at, 14, 0.2, 0.2, 0.2, 0.12, new ItemStack(Material.GOLDEN_AXE));
+        Particles.spawn(at.getWorld(), Particle.DUST, at, 12, 0.35, 0.35, 0.35, 0, GOLD);
     }
 
     /** A golden axe hovers at the hip of every Snout player whose Chop Lop is ready. */

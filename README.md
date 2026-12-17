@@ -128,7 +128,7 @@ Six legendary weapons, one per seal. Each is **one of a kind**: once someone for
 **How to get one**
 1. Become a **Champion** of the matching seal (and not Tarnished).
 2. Craft a **Warheart** in a crafting table: gold blocks, a nether star, echo shards, a Conqueror's Ember and a Heart of the Sea (`GSG / ECE / GHG`).
-3. Craft an **Altar** (crying obsidian, a diamond block, obsidian and a lodestone: `CDC / OLO / OOO`) and place it. It sits like a lodestone with a glowing sigil above it.
+3. Craft an **Altar** (crying obsidian, a diamond block, obsidian and a lodestone: `CDC / OLO / OOO`) and place it. It stands as a carved stone pedestal, drawn over a lodestone block, with a glow of enchanting motes above it.
 4. Right-click the Altar for its **4x4 grid**. Lay out the weapon's recipe around the Warheart and take it from the result slot. The whole server sees who claimed it.
 
 The Altar also crafts every normal 3x3 recipe. `/seal` → Recipes shows the Warheart, the Altar and all six 4x4 layouts, with who has claimed each weapon.

@@ -1,5 +1,6 @@
 package dev.warseals.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.ability.impl.*;
 import dev.warseals.item.Text;
@@ -187,8 +188,8 @@ public final class AbilityService {
         if (!cooling.remove(key)) return;
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.7f);
         org.bukkit.Location at = p.getLocation().add(0, 1, 0);
-        p.spawnParticle(org.bukkit.Particle.DUST, at, 12, 0.45, 0.5, 0.45, 0, dev.warseals.fx.Fx.dust(rgb, 1.0f));
-        p.spawnParticle(org.bukkit.Particle.END_ROD, at, 4, 0.3, 0.4, 0.3, 0.01);
+        Particles.spawnFor(p, org.bukkit.Particle.DUST, at, 12, 0.45, 0.5, 0.45, 0, dev.warseals.fx.Fx.dust(rgb, 1.0f));
+        Particles.spawnFor(p, org.bukkit.Particle.END_ROD, at, 4, 0.3, 0.4, 0.3, 0.01, null);
     }
 
     private static long seconds(long millis) { return (millis + 999) / 1000; }

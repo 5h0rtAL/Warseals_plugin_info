@@ -420,48 +420,83 @@ def warheart_image():
     return outline(img, (0x30, 0x02, 0x0A))
 
 
-def altar_image():
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+ALTAR_STONE = {
+    "light": (0xD6, 0xDA, 0xE0),   # polished top
+    "mid":   (0xA6, 0xAB, 0xB3),   # column and bands
+    "dark":  (0x4A, 0x4E, 0x57),   # base, inset frames and the T-bracket
+}
+
+
+def altar_stone(kind, seed):
+    """A 16x16 stone face: flat colour, a lit top-left bevel, and speckle so it reads as carved stone."""
+    import random
+    rnd = random.Random(seed)
+    base = ALTAR_STONE[kind]
+    img = Image.new("RGBA", (16, 16), (*base, 255))
     px = img.load()
-    stone = (0x5E, 0x5E, 0x66)
-    for y in range(12, 30):
-        half = 9 + (y - 12) // 4
-        for x in range(16 - half, 16 + half):
-            c = shade(stone, 1.15 if x < 16 else 0.9)
-            if y in (12, 13):
-                c = shade(stone, 1.35)
-            if (x + y * 2) % 7 == 0:
-                c = shade(c, 0.85)
+    for y in range(16):
+        for x in range(16):
+            v = rnd.choice((-6, -3, 0, 0, 3, 6))
+            c = tuple(max(0, min(255, b + v)) for b in base)
+            if x == 15 or y == 15:
+                c = shade(c, 0.82)          # shadowed right and bottom edge
+            if x == 0 or y == 0:
+                c = shade(c, 1.12)          # lit top-left edge
             px[x, y] = (*c, 255)
-    for x in range(10, 22):  # gold inlay
-        px[x, 18] = (*GOLD, 255)
-    for (x, y) in [(15, 21), (16, 21), (14, 22), (17, 22), (15, 23), (16, 23)]:
-        px[x, y] = (0xFF, 0xD4, 0x47, 255)
-    for y in range(1, 11):  # floating gem
-        w = 5 - abs(y - 6)
-        for x in range(16 - w, 16 + w):
-            px[x, y] = (*lerp((0xFF, 0x60, 0x80), (0xFF, 0xF0, 0xF4), (x - 13) / 6), 255)
-    return outline(img, (0x1A, 0x1A, 0x22))
-
-
-def sigil_image():
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    px = img.load()
-    cols = [(0xFF, 0x5A, 0x1F), (0x7F, 0xD8, 0xFF), (0xB0, 0x10, 0x2A), (0xC8, 0xA0, 0x60), (0x8A, 0x3C, 0xFF), (0xBF, 0xEF, 0xFF)]
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x + 0.5 - 16, y + 0.5 - 16
-            d = math.hypot(dx, dy)
-            a = (math.atan2(dy, dx) + math.pi) / (2 * math.pi)
-            if 13 <= d <= 15:
-                px[x, y] = (*GOLD, 255)
-            elif 9.5 <= d <= 10.5:
-                px[x, y] = (*cols[int(a * 6) % 6], 255)
-            elif d < 9.5 and min(abs(dx), abs(dy)) < 0.6:
-                px[x, y] = (0xFF, 0xE8, 0xA0, 255)
-            elif 10.5 < d < 13 and int(a * 48) % 4 == 0:
-                px[x, y] = (0xFF, 0xF0, 0xC0, 255)
     return img
+
+
+def altar_pedestal():
+    """The Altar's 3D pedestal: a stepped dark base, a mid column with an inset panel, and a light cap with a T-bracket.
+    Written as block-style elements on an item model, so it shows as a solid block in the world and in the inventory."""
+    for i, kind in enumerate(ALTAR_STONE):
+        tex = os.path.join(NS, "textures", "item", f"altar_{kind}.png")
+        os.makedirs(os.path.dirname(tex), exist_ok=True)
+        altar_stone(kind, 11 + i).save(tex)
+
+    def faces(all_tex, **over):
+        f = {d: {"uv": [0, 0, 16, 16], "texture": "#" + all_tex} for d in ("down", "up", "north", "south", "west", "east")}
+        for d, t in over.items():
+            f[d] = {"uv": [0, 0, 16, 16], "texture": "#" + t}
+        return f
+
+    def box(a, b, tex, **over):
+        return {"from": list(a), "to": list(b), "faces": faces(tex, **over)}
+
+    elements = [
+        box((0, 0, 0), (16, 2, 16), "dark"),                              # stepped foot
+        box((1, 2, 1), (15, 3, 15), "mid", up="mid"),                     # foot lip
+        box((2, 3, 2), (14, 13, 14), "mid"),                              # column
+        box((5, 4, 13.9), (11, 12, 14.6), "dark"),                        # front inset frame
+        box((6, 5, 14.6), (10, 11, 14.9), "light"),                       # front inset panel
+        box((13.9, 5, 6), (14.6, 11, 10), "dark"),                        # side inset frame
+        box((14.6, 6, 7), (14.9, 10, 9), "light"),                        # side inset panel
+        box((0, 13, 0), (16, 16, 16), "mid", up="light"),                 # cap, lit top
+        box((2, 11.5, 14.6), (14, 13, 15.2), "dark"),                     # T-bracket bar under the cap
+        box((7, 7, 14.6), (9, 11.5, 15.2), "dark"),                       # T-bracket stem
+    ]
+    model = {
+        "textures": {"light": "warseals:item/altar_light", "mid": "warseals:item/altar_mid",
+                     "dark": "warseals:item/altar_dark", "particle": "warseals:item/altar_mid"},
+        "elements": elements,
+        "display": {"ground": {"scale": [0.5, 0.5, 0.5]}, "fixed": {"scale": [1, 1, 1]}},
+    }
+    os.makedirs(os.path.join(NS, "models", "item"), exist_ok=True)
+    with open(os.path.join(NS, "models", "item", "altar_pedestal.json"), "w") as f:
+        json.dump(model, f, indent=2)
+    # the held/inventory item and the world display both show the pedestal
+    for name in ("altar", "altar_sigil"):
+        with open(os.path.join(NS, "models", "item", name + ".json"), "w") as f:
+            json.dump({"parent": "warseals:item/altar_pedestal"}, f, indent=2)
+        item = os.path.join(NS, "items", name + ".json")
+        os.makedirs(os.path.dirname(item), exist_ok=True)
+        with open(item, "w") as f:
+            json.dump({"model": {"type": "minecraft:model", "model": "warseals:item/" + name}}, f, indent=2)
+    # the old flat sprites are no longer referenced
+    for old in ("altar", "altar_sigil"):
+        path = os.path.join(NS, "textures", "item", old + ".png")
+        if os.path.exists(path):
+            os.remove(path)
 
 
 # ---------------------------------------------------------------- the Altar menu background (176x222)
@@ -535,8 +570,7 @@ def write_mythics():
                      ("worldbreaker", worldbreaker), ("duskfang", duskfang), ("hoarfang", hoarfang)]:
         write_item(name, fn(), parent="minecraft:item/handheld")
     write_item("warheart", warheart_image())
-    write_item("altar", altar_image())
-    write_item("altar_sigil", sigil_image())
+    altar_pedestal()
     write_item("blank", Image.new("RGBA", (16, 16), (0, 0, 0, 0)))
     gui = os.path.join(NS, "textures", "gui", "altar.png")
     os.makedirs(os.path.dirname(gui), exist_ok=True)

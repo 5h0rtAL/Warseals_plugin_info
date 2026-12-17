@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.item.Keys;
 import dev.warseals.item.Text;
@@ -56,7 +57,7 @@ public final class Wings {
             fw.setAttachedTo(p);
         });
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_VEX_CHARGE, 0.8f, 1.4f);
-        p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 6, 0.3, 0.3, 0.3, 0.02);
+        Particles.spawn(p.getWorld(), Particle.CLOUD, p.getLocation(), 6, 0.3, 0.3, 0.3, 0.02);
         float sat = p.getSaturation();
         if (sat > 0) {
             p.setSaturation((float) Math.max(0, sat - num("vex-boost-saturation-cost", 2)));

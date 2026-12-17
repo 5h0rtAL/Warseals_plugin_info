@@ -37,7 +37,7 @@ public final class Fx {
         int points = (int) Math.max(16, radius * 10);
         for (int i = 0; i < points; i++) {
             double a = 2 * Math.PI * i / points;
-            w.spawnParticle(Particle.DUST, center.getX() + Math.cos(a) * radius, center.getY() + 0.1,
+            Particles.spawn(w, Particle.DUST, center.getX() + Math.cos(a) * radius, center.getY() + 0.1,
                     center.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0, dust);
         }
     }
@@ -86,8 +86,8 @@ public final class Fx {
             for (int i = 0; i < points; i++) {
                 double a = 2 * Math.PI * i / points;
                 double x = center.getX() + Math.cos(a) * r, z = center.getZ() + Math.sin(a) * r;
-                w.spawnParticle(Particle.DUST_COLOR_TRANSITION, x, center.getY() + 0.15, z, 1, 0, 0.05, 0, 0, dust);
-                if (solid && i % 3 == 0) w.spawnParticle(Particle.BLOCK, x, center.getY() + 0.1, z, 1, 0.1, 0.05, 0.1, 0, ground);
+                Particles.spawn(w, Particle.DUST_COLOR_TRANSITION, x, center.getY() + 0.15, z, 1, 0, 0.05, 0, 0, dust);
+                if (solid && i % 3 == 0) Particles.spawn(w, Particle.BLOCK, x, center.getY() + 0.1, z, 1, 0.1, 0.05, 0.1, 0, ground);
             }
         });
     }
@@ -100,7 +100,7 @@ public final class Fx {
             double y = height * t / ticks;
             for (int s = 0; s < 2; s++) {
                 double a = t * 0.7 + s * Math.PI;
-                w.spawnParticle(Particle.DUST_COLOR_TRANSITION, base.getX() + Math.cos(a) * radius, base.getY() + y,
+                Particles.spawn(w, Particle.DUST_COLOR_TRANSITION, base.getX() + Math.cos(a) * radius, base.getY() + y,
                         base.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0, dust);
             }
         });
@@ -130,12 +130,12 @@ public final class Fx {
             int dots = (int) Math.max(2, sl / 0.18);
             for (int d = 0; d < dots; d++) {
                 Vector pt = prev.clone().add(step.clone().multiply((double) d / dots));
-                w.spawnParticle(Particle.DUST, pt.getX(), pt.getY(), pt.getZ(), 1, 0, 0, 0, 0, core);
-                if (d % 3 == 0) w.spawnParticle(Particle.ELECTRIC_SPARK, pt.getX(), pt.getY(), pt.getZ(), 1, 0.05, 0.05, 0.05, 0.02);
+                Particles.spawn(w, Particle.DUST, pt.getX(), pt.getY(), pt.getZ(), 1, 0, 0, 0, 0, core);
+                if (d % 3 == 0) Particles.spawn(w, Particle.ELECTRIC_SPARK, pt.getX(), pt.getY(), pt.getZ(), 1, 0.05, 0.05, 0.05, 0.02);
             }
             prev = next;
         }
-        w.spawnParticle(Particle.FLASH, to, 1, 0, 0, 0, 0, Color.WHITE);
+        Particles.spawn(w, Particle.FLASH, to, 1, 0, 0, 0, 0, Color.WHITE);
     }
 
     /** A stream that flies from one point to another along a curve (e.g. stolen blood). */
@@ -146,7 +146,7 @@ public final class Fx {
             for (int k = 0; k < 3; k++) {
                 double f = Math.min(1, (t + k / 3.0) / ticks);
                 Vector pt = a.clone().multiply(1 - f).add(b.clone().multiply(f)).add(new Vector(0, Math.sin(f * Math.PI) * lift, 0));
-                w.spawnParticle(Particle.DUST, pt.getX(), pt.getY(), pt.getZ(), 2, 0.05, 0.05, 0.05, 0, dust);
+                Particles.spawn(w, Particle.DUST, pt.getX(), pt.getY(), pt.getZ(), 2, 0.05, 0.05, 0.05, 0, dust);
             }
         });
     }
@@ -157,7 +157,7 @@ public final class Fx {
         double golden = Math.PI * (3 - Math.sqrt(5));
         for (int i = 0; i < points; i++) {
             double y = 1 - (i / (double) (points - 1)) * 2, rr = Math.sqrt(1 - y * y), th = golden * i;
-            w.spawnParticle(Particle.DUST, center.getX() + Math.cos(th) * rr * radius, center.getY() + y * radius,
+            Particles.spawn(w, Particle.DUST, center.getX() + Math.cos(th) * rr * radius, center.getY() + y * radius,
                     center.getZ() + Math.sin(th) * rr * radius, 1, 0, 0, 0, 0, dust);
         }
     }
@@ -169,7 +169,7 @@ public final class Fx {
         dir.normalize().multiply(step);
         Location p = from.clone();
         for (double d = 0; d < len; d += step) {
-            from.getWorld().spawnParticle(particle, p, 1, 0.05, 0.05, 0.05, 0);
+            Particles.spawn(from.getWorld(), particle, p, 1, 0.05, 0.05, 0.05, 0);
             p.add(dir);
         }
     }

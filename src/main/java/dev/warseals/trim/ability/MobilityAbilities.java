@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.trim.TrimContext;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -60,7 +61,7 @@ public final class MobilityAbilities {
         Vector step = dir.clone().multiply(dist / ticks);
         if (c.flag("safe-landing", true)) c.plugin().hits().noFall(p.getUniqueId(), ticks / 20.0 + 8);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BREEZE_WIND_BURST, 1.2f, 0.8f);
-        p.getWorld().spawnParticle(Particle.GUST_EMITTER_LARGE, p.getLocation(), 1);
+        Particles.spawn(p.getWorld(), Particle.GUST_EMITTER_LARGE, p.getLocation(), 1);
         c.fx().shockwave(p.getLocation(), 3, 0x7FD6E8, 5);
         p.sendMessage(dev.warseals.item.Text.msg("<aqua>Heavenscent carries you " + Math.round(dist) + " blocks."));
         drive(c, ticks, t -> {
@@ -68,8 +69,8 @@ public final class MobilityAbilities {
             double vy = 4 * height * (1 - 2 * s) / ticks;   // derivative of a parabola peaking at "height"
             return step.clone().setY(vy);
         }, t -> {
-            p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 4, 0.2, 0.1, 0.2, 0.01);
-            if (t % 4 == 0) p.getWorld().spawnParticle(Particle.GUST, p.getLocation(), 1);
+            Particles.spawn(p.getWorld(), Particle.CLOUD, p.getLocation(), 4, 0.2, 0.1, 0.2, 0.01);
+            if (t % 4 == 0) Particles.spawn(p.getWorld(), Particle.GUST, p.getLocation(), 1);
             return true;
         });
         return true;
@@ -82,10 +83,10 @@ public final class MobilityAbilities {
         Vector v = flatLook(p).multiply(c.stat("forward") / ticks).setY(c.stat("up") / ticks);
         if (c.flag("safe-landing", true)) c.plugin().hits().noFall(p.getUniqueId(), 6);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_SHULKER_SHOOT, 1.2f, 0.7f);
-        p.getWorld().spawnParticle(Particle.REVERSE_PORTAL, p.getLocation(), 40, 0.3, 0.3, 0.3, 0.1);
+        Particles.spawn(p.getWorld(), Particle.REVERSE_PORTAL, p.getLocation(), 40, 0.3, 0.3, 0.3, 0.1);
         c.fx().shockwave(p.getLocation(), 2, 0xB98AD8, 4);
         drive(c, ticks, t -> v, t -> {
-            p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, 0.5, 0), 3, 0.2, 0.2, 0.2, 0.01);
+            Particles.spawn(p.getWorld(), Particle.END_ROD, p.getLocation().add(0, 0.5, 0), 3, 0.2, 0.2, 0.2, 0.01);
             return true;
         });
         return true;

@@ -1,6 +1,7 @@
 package dev.warseals.mythic;
 
 import dev.warseals.config.SealsConfig;
+import dev.warseals.item.ItemIds;
 import dev.warseals.item.Keys;
 import dev.warseals.lang.Lang;
 import net.kyori.adventure.text.Component;
@@ -98,6 +99,7 @@ public final class MythicItems {
         lore.add(Lang.item(cfg.mythicsUnique() ? "mythic.one-of-a-kind" : "mythic.one-per-player"));
         lore.add(Lang.item("mythic.claimed-by", Lang.str("player", claimer), Lang.str("time", date(time))));
         if (!cfg.mythicsEnabled()) lore.add(Lang.item("mythic.dormant"));
+        lore.add(ItemIds.line(w.base(), w.id()));
         meta.lore(lore);
         meta.getPersistentDataContainer().set(Keys.MYTHIC_LORE, PersistentDataType.INTEGER, loreVersion);
         stack.setItemMeta(meta);

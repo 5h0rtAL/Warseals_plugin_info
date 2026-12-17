@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.item.Keys;
 import dev.warseals.trim.TrimContext;
@@ -77,7 +78,7 @@ public final class VexSwarm {
         }
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_EVOKER_PREPARE_SUMMON, 1.5f, 1f);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_VEX_AMBIENT, 1.5f, 0.8f);
-        p.getWorld().spawnParticle(Particle.WITCH, p.getLocation().add(0, 1.5, 0), 40, 0.8, 0.6, 0.8, 0.05);
+        Particles.spawn(p.getWorld(), Particle.WITCH, p.getLocation().add(0, 1.5, 0), 40, 0.8, 0.6, 0.8, 0.05);
         retarget();
         return true;
     }
@@ -193,7 +194,7 @@ public final class VexSwarm {
             if (!en.getValue().equals(p.getUniqueId())) continue;
             Entity e = Bukkit.getEntity(en.getKey());
             if (e != null) {
-                e.getWorld().spawnParticle(Particle.POOF, e.getLocation(), 6, 0.2, 0.2, 0.2, 0.02);
+                Particles.spawn(e.getWorld(), Particle.POOF, e.getLocation(), 6, 0.2, 0.2, 0.2, 0.02);
                 e.remove();
             }
             it.remove();

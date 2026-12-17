@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.item.Text;
 import dev.warseals.trim.TrimContext;
@@ -79,7 +80,7 @@ public final class ReedJavelins {
         quivers.put(p.getUniqueId(), q);
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BAMBOO_PLACE, 1.4f, 0.8f);
         p.getWorld().playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 1f, 0.7f);
-        p.getWorld().spawnParticle(Particle.BLOCK, p.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5, Material.SAND.createBlockData());
+        Particles.spawn(p.getWorld(), Particle.BLOCK, p.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5, Material.SAND.createBlockData());
         plugin.abilities().notice(p, Text.mm("<#D9C27E>" + n + " reed javelins for " + (int) c.stat("duration") + "s. Punch to throw."));
         return true;
     }
@@ -115,7 +116,7 @@ public final class ReedJavelins {
             if (!j.display.isValid() || j.age > 400) { j.display.remove(); it.remove(); continue; }
             if (j.stuck >= 0) {                                   // stuck in the ground: wait, then crumble
                 if (j.stuck-- == 0) {
-                    j.pos.getWorld().spawnParticle(Particle.DUST, j.pos, 8, 0.15, 0.3, 0.15, 0, CANE);
+                    Particles.spawn(j.pos.getWorld(), Particle.DUST, j.pos, 8, 0.15, 0.3, 0.15, 0, CANE);
                     j.display.remove();
                     it.remove();
                 }
@@ -145,7 +146,7 @@ public final class ReedJavelins {
                     boolean ground = next.getBlock().getType().isSolid();
                     if (ground) {
                         next.getWorld().playSound(next, Sound.ITEM_TRIDENT_HIT_GROUND, 1f, 1.4f);
-                        next.getWorld().spawnParticle(Particle.BLOCK, j.pos, 12, 0.2, 0.1, 0.2, next.getBlock().getBlockData());
+                        Particles.spawn(next.getWorld(), Particle.BLOCK, j.pos, 12, 0.2, 0.1, 0.2, next.getBlock().getBlockData());
                         j.stuck = stickTicks;                     // leave it standing in the ground
                     } else {
                         j.display.remove();
@@ -159,7 +160,7 @@ public final class ReedJavelins {
             if (done) continue;
             j.vel.setY(j.vel.getY() - gravity);
             orient(j);
-            j.pos.getWorld().spawnParticle(Particle.DUST, j.pos, 1, 0.03, 0.03, 0.03, 0, SAND);
+            Particles.spawn(j.pos.getWorld(), Particle.DUST, j.pos, 1, 0.03, 0.03, 0.03, 0, SAND);
         }
     }
 
@@ -173,9 +174,9 @@ public final class ReedJavelins {
         Location at = hit.getLocation().add(0, 1, 0);
         at.getWorld().playSound(at, Sound.ITEM_TRIDENT_HIT, 1.4f, 0.8f);
         at.getWorld().playSound(at, Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.7f);
-        at.getWorld().spawnParticle(Particle.BLOCK, at, 25, 0.3, 0.4, 0.3, Material.SAND.createBlockData());
-        at.getWorld().spawnParticle(Particle.DUST, at, 12, 0.3, 0.4, 0.3, 0, CANE);
-        at.getWorld().spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
+        Particles.spawn(at.getWorld(), Particle.BLOCK, at, 25, 0.3, 0.4, 0.3, Material.SAND.createBlockData());
+        Particles.spawn(at.getWorld(), Particle.DUST, at, 12, 0.3, 0.4, 0.3, 0, CANE);
+        Particles.spawn(at.getWorld(), Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
     }
 
     /** Points a flying javelin along its path. */

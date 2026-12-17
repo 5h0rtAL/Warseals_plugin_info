@@ -1,5 +1,6 @@
 package dev.warseals.ability.impl;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
 import dev.warseals.combat.StatusService;
@@ -55,8 +56,8 @@ public final class Siegefire implements Ability {
                 }
                 Location l = target.clone().add(0, DROP_HEIGHT - step * (t + 1), 0);
                 stone.teleport(l);
-                l.getWorld().spawnParticle(Particle.FLAME, l.clone().add(0, 0.8, 0), 10, 0.5, 0.5, 0.5, 0.02);
-                l.getWorld().spawnParticle(Particle.LARGE_SMOKE, l.clone().add(0, 1.4, 0), 4, 0.3, 0.3, 0.3, 0.01);
+                Particles.spawn(l.getWorld(), Particle.FLAME, l.clone().add(0, 0.8, 0), 10, 0.5, 0.5, 0.5, 0.02);
+                Particles.spawn(l.getWorld(), Particle.LARGE_SMOKE, l.clone().add(0, 1.4, 0), 4, 0.3, 0.3, 0.3, 0.01);
                 return true;
             }
             stone.remove();
@@ -74,10 +75,10 @@ public final class Siegefire implements Ability {
 
     private void impact(AbilityContext c, Location at, double radius) {
         Player p = c.player();
-        at.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, at, 1);
-        at.getWorld().spawnParticle(Particle.FLAME, at, 120, radius / 2, 0.5, radius / 2, 0.15);
+        Particles.spawn(at.getWorld(), Particle.EXPLOSION_EMITTER, at, 1);
+        Particles.spawn(at.getWorld(), Particle.FLAME, at, 120, radius / 2, 0.5, radius / 2, 0.15);
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2.5f, 0.7f);
-        at.getWorld().spawnParticle(Particle.LAVA, at, 30, radius / 2, 0.3, radius / 2, 0);
+        Particles.spawn(at.getWorld(), Particle.LAVA, at, 30, radius / 2, 0.3, radius / 2, 0);
         c.fx().shockwave(at, radius * 1.3, 0xFF5A1F, 7);
         c.hurtfulDebris(at, radius, 16, c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         int ignite = c.ticks("ignite-seconds");

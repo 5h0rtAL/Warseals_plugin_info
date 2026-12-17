@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.ability.AbilityContext;
 import dev.warseals.fx.Fx;
@@ -48,9 +49,9 @@ public final class OffenseAbilities {
         Location at = bomb.getLocation();
         double radius = plugin.cfg().trimStat(TrimType.RIB, "ability.radius");
         double damage = plugin.cfg().trimStat(TrimType.RIB, "ability.damage");
-        at.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, at, 1);
-        at.getWorld().spawnParticle(Particle.FLAME, at, 80, radius / 2, 0.6, radius / 2, 0.1);
-        at.getWorld().spawnParticle(Particle.LAVA, at, 20, radius / 2, 0.3, radius / 2, 0);
+        Particles.spawn(at.getWorld(), Particle.EXPLOSION_EMITTER, at, 1);
+        Particles.spawn(at.getWorld(), Particle.FLAME, at, 80, radius / 2, 0.6, radius / 2, 0.1);
+        Particles.spawn(at.getWorld(), Particle.LAVA, at, 20, radius / 2, 0.3, radius / 2, 0);
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.8f);
         plugin.fx().shockwave(at, radius * 1.2, TrimType.RIB.rgb(), 6);
         if (shooter == null) return;
@@ -88,7 +89,7 @@ public final class OffenseAbilities {
             double dist = d.length();
             if (t % 2 == 0) {
                 c.fx().line(p.getLocation().add(0, 1, 0), to, Particle.HAPPY_VILLAGER, 0.6);
-                p.getWorld().spawnParticle(Particle.DUST, p.getLocation().add(0, 1, 0), 3, 0.2, 0.2, 0.2, 0, green);
+                Particles.spawn(p.getWorld(), Particle.DUST, p.getLocation().add(0, 1, 0), 3, 0.2, 0.2, 0.2, 0, green);
             }
             if (dist < 1.8 || t > 60) {
                 p.setVelocity(p.getVelocity().multiply(0.3));
@@ -119,7 +120,7 @@ public final class OffenseAbilities {
             Location to = target.getLocation().add(0, target.getHeight() * 0.5, 0);
             Vector d = to.toVector().subtract(p.getLocation().add(0, 0.9, 0).toVector());
             double dist = d.length();
-            p.getWorld().spawnParticle(Particle.DUST, p.getLocation().add(0, 1, 0), 3, 0.25, 0.3, 0.25, 0, t % 2 == 0 ? orange : black);
+            Particles.spawn(p.getWorld(), Particle.DUST, p.getLocation().add(0, 1, 0), 3, 0.25, 0.3, 0.25, 0, t % 2 == 0 ? orange : black);
             if (dist <= 2.3) {
                 bite(c, target);
                 p.setVelocity(d.normalize().multiply(-0.35).setY(0.25));
@@ -150,11 +151,11 @@ public final class OffenseAbilities {
         for (int k = -1; k <= 1; k++) {
             for (double s = -0.8; s <= 0.8; s += 0.1) {
                 Location l = at.clone().add(side.clone().multiply(s + k * 0.25)).add(0, -s * 0.9, 0).subtract(look.clone().multiply(0.4));
-                p.getWorld().spawnParticle(Particle.DUST, l, 1, 0, 0, 0, 0, k == 0 ? red : orange);
+                Particles.spawn(p.getWorld(), Particle.DUST, l, 1, 0, 0, 0, 0, k == 0 ? red : orange);
             }
         }
-        p.getWorld().spawnParticle(Particle.CRIT, at, 25, 0.4, 0.4, 0.4, 0.3);
-        p.getWorld().spawnParticle(Particle.BLOCK, at, 20, 0.3, 0.3, 0.3, Material.REDSTONE_BLOCK.createBlockData());
+        Particles.spawn(p.getWorld(), Particle.CRIT, at, 25, 0.4, 0.4, 0.4, 0.3);
+        Particles.spawn(p.getWorld(), Particle.BLOCK, at, 20, 0.3, 0.3, 0.3, Material.REDSTONE_BLOCK.createBlockData());
     }
 
     // ------------------------------------------------------------------ Bolt: Conduct
@@ -196,21 +197,21 @@ public final class OffenseAbilities {
         for (double s = 0; s <= 2.8; s += 0.13) {
             Location l = tip.clone().subtract(dir.clone().multiply(s));
             l.add(r.nextDouble(-0.04, 0.04), r.nextDouble(-0.04, 0.04), r.nextDouble(-0.04, 0.04));
-            w.spawnParticle(Particle.DUST, l, 1, 0, 0, 0, 0, s < 0.5 ? glow : core);
-            if (r.nextInt(4) == 0) w.spawnParticle(Particle.ELECTRIC_SPARK, l, 1, 0.05, 0.05, 0.05, 0.02);
+            Particles.spawn(w, Particle.DUST, l, 1, 0, 0, 0, 0, s < 0.5 ? glow : core);
+            if (r.nextInt(4) == 0) Particles.spawn(w, Particle.ELECTRIC_SPARK, l, 1, 0.05, 0.05, 0.05, 0.02);
         }
         // crossbar and three prongs
         Location base = tip.clone().subtract(dir.clone().multiply(0.45));
-        for (double s = -0.32; s <= 0.32; s += 0.08) w.spawnParticle(Particle.DUST, base.clone().add(side.clone().multiply(s)), 1, 0, 0, 0, 0, glow);
+        for (double s = -0.32; s <= 0.32; s += 0.08) Particles.spawn(w, Particle.DUST, base.clone().add(side.clone().multiply(s)), 1, 0, 0, 0, 0, glow);
         for (int k = -1; k <= 1; k++) {
             double len = k == 0 ? 0.75 : 0.5;
             for (double s = 0; s <= len; s += 0.08) {
                 Location l = base.clone().add(side.clone().multiply(k * 0.3)).add(dir.clone().multiply(s));
-                w.spawnParticle(Particle.DUST, l, 1, 0, 0, 0, 0, glow);
+                Particles.spawn(w, Particle.DUST, l, 1, 0, 0, 0, 0, glow);
             }
         }
-        w.spawnParticle(Particle.END_ROD, tip.clone().add(dir.clone().multiply(0.3)), 1, 0, 0, 0, 0);
-        w.spawnParticle(Particle.ELECTRIC_SPARK, tip, 10, 0.25, 0.25, 0.25, 0.15);
+        Particles.spawn(w, Particle.END_ROD, tip.clone().add(dir.clone().multiply(0.3)), 1, 0, 0, 0, 0);
+        Particles.spawn(w, Particle.ELECTRIC_SPARK, tip, 10, 0.25, 0.25, 0.25, 0.15);
         // an arc of lightning jumping off the shaft
         Location from = tip.clone().subtract(dir.clone().multiply(r.nextDouble(0.3, 2.5)));
         Location to = from.clone().add(r.nextDouble(-1.1, 1.1), r.nextDouble(-0.7, 0.9), r.nextDouble(-1.1, 1.1));
@@ -263,9 +264,9 @@ public final class OffenseAbilities {
             Vector n = to.clone().normalize();
             for (double s = 0.6; s < dist; s += 0.35) {
                 Location l = eye.clone().add(n.clone().multiply(s));
-                p.getWorld().spawnParticle(Particle.DUST, l, 1, 0.03, 0.03, 0.03, 0, (int) (s / 0.35) % 3 == 0 ? dark : purple);
+                Particles.spawn(p.getWorld(), Particle.DUST, l, 1, 0.03, 0.03, 0.03, 0, (int) (s / 0.35) % 3 == 0 ? dark : purple);
             }
-            p.getWorld().spawnParticle(Particle.REVERSE_PORTAL, mid, 6, 0.3, 0.4, 0.3, 0.02);
+            Particles.spawn(p.getWorld(), Particle.REVERSE_PORTAL, mid, 6, 0.3, 0.4, 0.3, 0.02);
             target.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS, 15, 1));
             if (t % every == 0 && t > 0) {
                 c.combat().damageExact(p, target, perTick, DamageType.MAGIC);
@@ -289,14 +290,14 @@ public final class OffenseAbilities {
             Location l = p.getLocation().add(look.clone().multiply(ahead));
             if (AbilityContext.safeSpot(l)) { dest = l; break; }
         }
-        target.getWorld().spawnParticle(Particle.REVERSE_PORTAL, target.getLocation().add(0, 1, 0), 60, 0.4, 0.8, 0.4, 0.1);
+        Particles.spawn(target.getWorld(), Particle.REVERSE_PORTAL, target.getLocation().add(0, 1, 0), 60, 0.4, 0.8, 0.4, 0.1);
         if (dest != null) {
             dest.setDirection(look.clone().multiply(-1));
             target.teleport(dest);
         }
         c.combat().damageExact(p, target, c.stat("rip-damage"), DamageType.MAGIC);
         target.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, c.ticks("blind-seconds"), 0));
-        target.getWorld().spawnParticle(Particle.PORTAL, target.getLocation().add(0, 1, 0), 80, 0.4, 0.8, 0.4, 0.6);
+        Particles.spawn(target.getWorld(), Particle.PORTAL, target.getLocation().add(0, 1, 0), 80, 0.4, 0.8, 0.4, 0.6);
         p.getWorld().playSound(target.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.5f, 0.6f);
         p.getWorld().playSound(target.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.6f);
     }
@@ -322,10 +323,10 @@ public final class OffenseAbilities {
             for (double s = -half; s <= half; s += 0.5) {
                 Location col = front.clone().add(side.clone().multiply(s));
                 for (double h = 0; h <= height; h += 0.5) {
-                    col.getWorld().spawnParticle(Particle.SPLASH, col.clone().add(0, h, 0), 3, 0.15, 0.1, 0.15, 0.1);
+                    Particles.spawn(col.getWorld(), Particle.SPLASH, col.clone().add(0, h, 0), 3, 0.15, 0.1, 0.15, 0.1);
                 }
-                col.getWorld().spawnParticle(Particle.FALLING_WATER, col.clone().add(0, height, 0), 2, 0.2, 0.1, 0.2, 0);
-                col.getWorld().spawnParticle(Particle.BUBBLE_POP, col.clone().add(0, 0.3, 0), 1, 0.2, 0.1, 0.2, 0.02);
+                Particles.spawn(col.getWorld(), Particle.FALLING_WATER, col.clone().add(0, height, 0), 2, 0.2, 0.1, 0.2, 0);
+                Particles.spawn(col.getWorld(), Particle.BUBBLE_POP, col.clone().add(0, 0.3, 0), 1, 0.2, 0.1, 0.2, 0.02);
             }
             if (t % 4 == 0) front.getWorld().playSound(front, Sound.WEATHER_RAIN, 1.2f, 0.6f);
             for (LivingEntity e : c.combat().enemiesNear(p, front.clone().add(0, 1, 0), half + 2)) {

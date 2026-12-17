@@ -1,5 +1,6 @@
 package dev.warseals.trim;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.combat.StatusService;
 import dev.warseals.fx.Fx;
@@ -290,15 +291,15 @@ public final class TrimService {
         p.setVelocity(v);
         p.setFallDistance(0);
         Location at = p.getLocation();
-        p.getWorld().spawnParticle(Particle.GUST_EMITTER_SMALL, at, 1);
-        p.getWorld().spawnParticle(Particle.CLOUD, at, 16, 0.4, 0.05, 0.4, 0.03);
+        Particles.spawn(p.getWorld(), Particle.GUST_EMITTER_SMALL, at, 1);
+        Particles.spawn(p.getWorld(), Particle.CLOUD, at, 16, 0.4, 0.05, 0.4, 0.03);
         p.getWorld().playSound(at, Sound.ENTITY_BREEZE_JUMP, 1f, 1.3f);
         p.getWorld().playSound(at, Sound.ENTITY_WIND_CHARGE_WIND_BURST, 0.5f, 1.6f);
         new org.bukkit.scheduler.BukkitRunnable() {
             int n;
             @Override public void run() {
                 if (!p.isOnline() || p.isOnGround() || ++n > 8) { cancel(); return; }
-                p.getWorld().spawnParticle(Particle.SMALL_GUST, p.getLocation().add(0, 0.2, 0), 2, 0.2, 0.1, 0.2, 0);
+                Particles.spawn(p.getWorld(), Particle.SMALL_GUST, p.getLocation().add(0, 0.2, 0), 2, 0.2, 0.1, 0.2, 0);
             }
         }.runTaskTimer(plugin, 1, 1);
         return true;
@@ -489,7 +490,7 @@ public final class TrimService {
                 for (int i = 0; i < 8; i++) {
                     double a = Math.PI * 2 * i / 8;
                     for (double h = 0; h <= 2.2; h += 0.45) {
-                        le.getWorld().spawnParticle(Particle.DUST, c.clone().add(Math.cos(a) * 0.7, h, Math.sin(a) * 0.7), 1, 0, 0, 0, 0, dust);
+                        Particles.spawn(le.getWorld(), Particle.DUST, c.clone().add(Math.cos(a) * 0.7, h, Math.sin(a) * 0.7), 1, 0, 0, 0, 0, dust);
                     }
                 }
             }

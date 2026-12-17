@@ -1,5 +1,6 @@
 package dev.warseals.ability.impl;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
 import org.bukkit.FluidCollisionMode;
@@ -57,8 +58,8 @@ public final class KnavesStep implements Ability {
     }
 
     private static void burst(Location at) {
-        at.getWorld().spawnParticle(Particle.REVERSE_PORTAL, at.clone().add(0, 1, 0), 40, 0.3, 0.6, 0.3, 0.05);
-        at.getWorld().spawnParticle(Particle.SQUID_INK, at.clone().add(0, 1, 0), 10, 0.3, 0.5, 0.3, 0.02);
+        Particles.spawn(at.getWorld(), Particle.REVERSE_PORTAL, at.clone().add(0, 1, 0), 40, 0.3, 0.6, 0.3, 0.05);
+        Particles.spawn(at.getWorld(), Particle.SQUID_INK, at.clone().add(0, 1, 0), 10, 0.3, 0.5, 0.3, 0.02);
         at.getWorld().playSound(at, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.7f);
     }
 

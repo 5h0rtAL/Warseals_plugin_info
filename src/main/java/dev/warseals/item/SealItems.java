@@ -42,6 +42,7 @@ public final class SealItems {
         lore.add(Text.item(""));
         if (tarnished) lore.add(Text.item("<red>Tarnished: your Valor is spent. A Writ of Absolution restores it."));
         lore.add(Text.item("<dark_purple>Soulbound"));
+        lore.add(ItemIds.line(Material.AMETHYST_SHARD, type.id() + "_" + (tarnished ? "tarnished" : tier.id())));
         meta.lore(lore);
         meta.setItemModel(Keys.model(type.id() + "_" + (tarnished ? "tarnished" : tier.id())));
         meta.setMaxStackSize(1);

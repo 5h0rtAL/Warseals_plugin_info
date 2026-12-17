@@ -1,5 +1,6 @@
 package dev.warseals.ability.impl;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
 import org.bukkit.Location;
@@ -41,11 +42,11 @@ public final class HoarfrostPikes implements Ability {
         if (points.isEmpty()) { c.fail("No ground ahead."); return false; }
         // Tell: frost cracks race along the line first.
         for (Location l : points) {
-            l.getWorld().spawnParticle(Particle.BLOCK, l, 6, 0.3, 0.05, 0.3, Material.ICE.createBlockData());
+            Particles.spawn(l.getWorld(), Particle.BLOCK, l, 6, 0.3, 0.05, 0.3, Material.ICE.createBlockData());
         }
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_POWDER_SNOW_STEP, 1.5f, 0.6f);
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.6f);
-        p.getWorld().spawnParticle(Particle.SNOWFLAKE, p.getLocation().add(0, 1, 0), 30, 0.4, 0.5, 0.4, 0.05);
+        Particles.spawn(p.getWorld(), Particle.SNOWFLAKE, p.getLocation().add(0, 1, 0), 30, 0.4, 0.5, 0.4, 0.05);
         Set<UUID> hit = new HashSet<>();
         java.util.Map<UUID, Long> contact = new java.util.HashMap<>(); // last contact-hit time per foe
         for (int i = 0; i < points.size(); i++) {
@@ -62,7 +63,7 @@ public final class HoarfrostPikes implements Ability {
         c.fx().display(at, Material.PACKED_ICE.createBlockData(),
                 new Vector3f(0.7f, (float) r.nextDouble(1.4, 2.2), 0.7f), (float) r.nextDouble(Math.PI), 50);
         at.getWorld().playSound(at, Sound.BLOCK_GLASS_BREAK, 0.8f, 1.4f);
-        at.getWorld().spawnParticle(Particle.SNOWFLAKE, at.clone().add(0, 1, 0), 8, 0.3, 0.6, 0.3, 0.02);
+        Particles.spawn(at.getWorld(), Particle.SNOWFLAKE, at.clone().add(0, 1, 0), 8, 0.3, 0.6, 0.3, 0.02);
         for (LivingEntity e : c.combat().enemiesNear(p, at.clone().add(0, 0.5, 0), 1.5)) {
             if (!hit.add(e.getUniqueId())) continue;
             c.combat().damage(p, e, c.stat("damage"));
