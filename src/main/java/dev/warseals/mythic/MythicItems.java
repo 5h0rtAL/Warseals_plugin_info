@@ -99,7 +99,20 @@ public final class MythicItems {
         lore.add(Lang.item("mythic.claimed-by", Lang.str("player", claimer), Lang.str("time", date(time))));
         if (!cfg.mythicsEnabled()) lore.add(Lang.item("mythic.dormant"));
         meta.lore(lore);
+        meta.getPersistentDataContainer().set(Keys.MYTHIC_LORE, PersistentDataType.INTEGER, loreVersion);
         stack.setItemMeta(meta);
+    }
+
+    /** Bumped on every reload, so items rewrite their text once when they're next seen. */
+    private static int loreVersion = 1;
+
+    public static void bumpLore() { loreVersion++; }
+
+    /** Rewrites the text only if it was written before the last reload. */
+    public static void refreshIfStale(ItemStack stack, SealsConfig cfg) {
+        if (!isMythic(stack)) return;
+        Integer v = stack.getPersistentDataContainer().get(Keys.MYTHIC_LORE, PersistentDataType.INTEGER);
+        if (v == null || v != loreVersion) refresh(stack, cfg);
     }
 
     static String fmt(double d) { return d == Math.rint(d) ? String.valueOf((long) d) : String.format(java.util.Locale.ROOT, "%.1f", d); }

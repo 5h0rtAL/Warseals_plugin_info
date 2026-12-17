@@ -30,7 +30,10 @@ public final class MythicService {
         reload();
     }
 
-    public void reload() { recipes = AltarRecipes.load(cfg().altarRecipes(), plugin.getLogger()); }
+    public void reload() {
+        recipes = AltarRecipes.load(cfg().altarRecipes(), plugin.getLogger());
+        MythicItems.bumpLore();
+    }
 
     private SealsConfig cfg() { return plugin.cfg(); }
 
@@ -73,7 +76,7 @@ public final class MythicService {
     }
 
     /** Builds the item for an existing claim and announces it. */
-    ItemStack give(Player p, MythicWeapon w, ClaimBook.Claim c) {
+    public ItemStack give(Player p, MythicWeapon w, ClaimBook.Claim c) {
         Component msg = Lang.get("mythic.broadcast", Lang.str("player", p.getName()), Lang.comp("weapon", MythicItems.name(w)));
         Bukkit.broadcast(msg);
         if (cfg().raw().getBoolean("mythics.broadcast-sound", true)) {

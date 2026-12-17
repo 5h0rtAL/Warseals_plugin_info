@@ -92,11 +92,14 @@ public final class Warseals extends JavaPlugin {
         exchange = new dev.warseals.perk.Exchange(this);
         mythics = new dev.warseals.mythic.MythicService(this);
         pm.registerEvents(new dev.warseals.mythic.AltarBlocks(this), this);
+        mythicGuard = new dev.warseals.mythic.MythicGuard(this);
+        pm.registerEvents(mythicGuard, this);
         pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
         bind("trim", new TrimCommand(this));
         bind("exchange", new TrimCommand(this));
+        bind("mythical", new dev.warseals.command.MythicCommand(this));
 
         // Players already online after a /reload.
         for (Player p : Bukkit.getOnlinePlayers()) { store.ensureSeal(p); trims.recompute(p); }
@@ -123,6 +126,7 @@ public final class Warseals extends JavaPlugin {
         if (status != null) status.stop();
         if (fx != null) fx.removeAll();
         if (recipes != null) recipes.unregister();
+        if (mythics != null) mythics.claims().save();
         if (packHost != null) packHost.stop();
     }
 
@@ -230,6 +234,8 @@ public final class Warseals extends JavaPlugin {
     private dev.warseals.mythic.MythicService mythics;
 
     public dev.warseals.mythic.MythicService mythics() { return mythics; }
+    private dev.warseals.mythic.MythicGuard mythicGuard;
+    public dev.warseals.mythic.MythicGuard mythicGuard() { return mythicGuard; }
     public dev.warseals.perk.Exchange exchange() { return exchange; }
     public SealsConfig cfg() { return cfg; }
     public PlayerStore store() { return store; }
