@@ -100,6 +100,7 @@ public final class SniperShot {
         Player p = c.player();
         Particles.spawn(end.getWorld(), Particle.EXPLOSION, end, 1);
         Particles.spawn(end.getWorld(), Particle.CRIT, end, 30, 0.2, 0.2, 0.2, 0.6);
+        c.fx().spokes(end, 1.4, 10, 0xFFFFFF, 0xFF1E1E, 5);
         if (r == null || !(r.getHitEntity() instanceof LivingEntity target)) {
             if (r != null && r.getHitBlock() != null) {
                 Particles.spawn(end.getWorld(), Particle.BLOCK, end, 30, 0.15, 0.15, 0.15, r.getHitBlock().getBlockData());

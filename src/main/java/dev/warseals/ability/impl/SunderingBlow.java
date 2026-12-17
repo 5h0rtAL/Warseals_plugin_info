@@ -77,6 +77,7 @@ public final class SunderingBlow implements Ability {
         Particles.spawn(at.getWorld(), Particle.CAMPFIRE_COSY_SMOKE, at, (int) Math.min(30, 6 * mult), radius / 3, 0.1, radius / 3, 0.02);
         double wave = radius * Math.min(2, 0.9 + (mult - 1) * 0.35);
         c.fx().shockwave(at, wave, 0xC8A060, 7);
+        c.fx().spokes(at.clone().add(0, 0.3, 0), radius, 12, 0xF0D8A8, 0x6B5530, 6);
         if (mult > 1.5) c.fx().shockwave(at, wave * 0.6, 0xFFFFFF, 4);
         c.hurtfulDebris(at, radius, (int) Math.min(36, 18 * mult), c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         for (LivingEntity e : c.combat().enemiesNear(p, at, radius)) {

@@ -95,6 +95,9 @@ public final class MythicService {
         int rgb = w.seal().color().value();
         fx.helix(altar.clone().add(0.5, 0, 0.5), 1.1, 3, rgb, 30);
         fx.shockwave(altar.clone().add(0.5, 0.1, 0.5), 4, rgb, 16);
+        fx.vortex(altar.clone().add(0.5, 0.2, 0.5), 2.4, rgb, 0xFFFFFF, 24);
+        fx.spokes(at, 3, 18, 0xFFFFFF, rgb, 10);
+        fx.embers(altar.clone().add(0.5, 0.1, 0.5), 2.5, 40, rgb, 0x1A1A1A, 20);
         Particles.spawn(world, Particle.DUST, at, 60, 0.6, 0.8, 0.6, 0, new Particle.DustOptions(Color.fromRGB(rgb), 1.6f));
         world.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 0.8f);
         switch (w) {

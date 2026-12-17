@@ -58,6 +58,7 @@ public final class UtilityAbilities {
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.8f, 0.5f);
         Particles.spawn(p.getWorld(), Particle.BLOCK, p.getLocation(), 40, 1.2, 0.1, 1.2, Material.STONE.createBlockData());
         c.fx().shockwave(p.getLocation(), radius, 0x9A9A9A, 8);
+        c.fx().embers(p.getLocation(), radius, 40, 0xB8B8B8, 0x2A2A2A, 12);
         c.repeat(2, t -> {
             if (t >= warn) return false;
             for (Location at : spots) {
@@ -160,6 +161,7 @@ public final class UtilityAbilities {
                 }
                 Particles.spawn(center.getWorld(), Particle.SPLASH, center, 200, radius / 2, 1, radius / 2, 0.5);
                 c.fx().shockwave(center, radius, 0x3FA9F5, 6);
+                c.fx().vortex(center.clone().add(0, 0.3, 0), radius, 0x8FE0FF, 0x1A5A8A, 16);
                 center.getWorld().playSound(center, Sound.ENTITY_GENERIC_SPLASH, 2.5f, 0.6f);
                 return false;
             }
@@ -236,6 +238,7 @@ public final class UtilityAbilities {
         p.getWorld().playSound(center, Sound.ENTITY_RAVAGER_ROAR, 1.2f, 0.7f);
         p.getWorld().playSound(center, Sound.ENTITY_BREEZE_WIND_BURST, 1.5f, 0.6f);
         c.fx().shockwave(center, radius, 0xA0522D, 8);
+        c.fx().embers(center, radius, 50, 0xE8C9A0, 0x6B4A2F, 16);
         Particle.DustOptions sienna = Fx.dust(0xA0522D, 1.4f), pale = Fx.dust(0xE8C9A0, 1.0f);
         Set<UUID> landed = new HashSet<>();
         c.repeat(1, t -> {

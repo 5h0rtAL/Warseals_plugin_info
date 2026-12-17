@@ -42,9 +42,11 @@ public final class KnavesStep implements Ability {
         burst(from);
         // a shadow streak between where you were and where you land
         c.fx().stream(from.clone().add(0, 1, 0), dest.clone().add(0, 1, 0), Fx.dust(0x3A1466, 1.4f), 0.3, 4);
+        c.fx().vortex(from.clone().add(0, 0.1, 0), 1.1, 0x8A3CFF, 0x0A0010, 10);
         c.fx().sphere(from.clone().add(0, 1, 0), 0.8, Fx.dust(0x1A0A2E, 1.5f), 40);
         p.teleport(dest);
         burst(dest);
+        c.fx().spokes(dest.clone().add(0, 0.3, 0), 1.6, 10, 0xC9A0FF, 0x1A0A2E, 5);
         c.fx().ring(dest.clone().add(0, 0.05, 0), 1.2, Fx.dust(0x8A3CFF, 1.3f));
         c.hits().armKnave(p.getUniqueId(), c.stat("bonus-damage"), c.stat("bonus-window"));
         if (c.champion() && !c.plugin().passives().sunlit(p)) c.hits().armCrit(p.getUniqueId(), c.passive("crit-window"));

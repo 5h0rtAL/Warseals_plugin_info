@@ -23,6 +23,7 @@ public final class RimeShackles implements Ability {
             Location at = p.getLocation();
             Particles.spawn(at.getWorld(), Particle.SNOWFLAKE, at.clone().add(0, 1, 0), 120, radius / 2, 0.8, radius / 2, 0.05);
             c.fx().shockwave(at, radius, 0xA8E6FF, 6);
+            c.fx().spokes(at.clone().add(0, 0.3, 0), radius, 16, 0xFFFFFF, 0xA8E6FF, 8);
             Particles.spawn(at.getWorld(), Particle.BLOCK, at.clone().add(0, 0.3, 0), 60, radius / 2, 0.2, radius / 2, org.bukkit.Material.ICE.createBlockData());
             at.getWorld().playSound(at, Sound.ENTITY_PLAYER_HURT_FREEZE, 1.5f, 0.6f);
             at.getWorld().playSound(at, Sound.BLOCK_GLASS_PLACE, 1.5f, 0.5f);

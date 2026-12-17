@@ -38,6 +38,8 @@ public final class PyreCharge implements Ability {
         Particles.spawn(p.getWorld(), Particle.FLAME, start.clone().add(0, 1, 0), 50, 0.35, 0.5, 0.35, 0.12);
         Particles.spawn(p.getWorld(), Particle.LARGE_SMOKE, start.clone().add(0, 0.5, 0), 15, 0.3, 0.2, 0.3, 0.03);
         c.fx().shockwave(start, 2.2, 0xFF7A1F, 5);
+        c.fx().spokes(start.clone().add(0, 0.5, 0), 2.4, 10, 0xFFE08A, 0xFF5A1F, 6);
+        c.fx().embers(start, 1.2, 36, 0xFFC040, 0x5A1A00, 10);
 
         long until = c.status().now() + c.ticks("trail-seconds");
         double dps = c.stat("trail-dps");

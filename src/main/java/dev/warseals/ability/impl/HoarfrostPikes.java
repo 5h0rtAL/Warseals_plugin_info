@@ -64,6 +64,7 @@ public final class HoarfrostPikes implements Ability {
                 new Vector3f(0.7f, (float) r.nextDouble(1.4, 2.2), 0.7f), (float) r.nextDouble(Math.PI), 50);
         at.getWorld().playSound(at, Sound.BLOCK_GLASS_BREAK, 0.8f, 1.4f);
         Particles.spawn(at.getWorld(), Particle.SNOWFLAKE, at.clone().add(0, 1, 0), 8, 0.3, 0.6, 0.3, 0.02);
+        c.fx().spokes(at.clone().add(0, 0.4, 0), 1.2, 6, 0xFFFFFF, 0x7FD8FF, 5);
         for (LivingEntity e : c.combat().enemiesNear(p, at.clone().add(0, 0.5, 0), 1.5)) {
             if (!hit.add(e.getUniqueId())) continue;
             c.combat().damage(p, e, c.stat("damage"));

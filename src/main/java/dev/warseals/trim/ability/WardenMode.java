@@ -64,6 +64,7 @@ public final class WardenMode {
         Particles.spawn(p.getWorld(), Particle.SCULK_SOUL, at.clone().add(0, 1, 0), 60, 0.6, 1, 0.6, 0.05);
         Particles.spawn(p.getWorld(), Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 80, 1.5, 0.1, 1.5, 0.02);
         c.fx().shockwave(at, 5, 0x0F5257, 8);
+        c.fx().vortex(at.clone().add(0, 0.2, 0), 5, 0x29DFEB, 0x0F5257, 16);
         p.showTitle(net.kyori.adventure.title.Title.title(Text.mm("<#29DFEB><bold>WARDEN"),
                 Text.mm("<gray>[" + plugin.keybinds().label(p, KeyAction.TRIM) + "] Screech  [" + plugin.keybinds().label(p, KeyAction.SEAL_PRIMARY)
                         + "] Slam  [" + plugin.keybinds().label(p, KeyAction.SEAL_SECONDARY) + "] Shriek"),

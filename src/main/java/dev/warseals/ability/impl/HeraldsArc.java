@@ -34,6 +34,7 @@ public final class HeraldsArc implements Ability {
                 if (cur.isDead() || !cur.isValid()) break;
                 Location to = cur.getLocation().add(0, 1, 0);
                 c.fx().bolt(from, to, 0xBFF0FF);
+                c.fx().spokes(to, 0.9, 8, 0xFFFFFF, 0x7FD8FF, 4);
                 Particles.spawn(cur.getWorld(), Particle.ELECTRIC_SPARK, to, 25, 0.35, 0.5, 0.35, 0.25);
                 cur.getWorld().strikeLightningEffect(cur.getLocation());
                 c.combat().damage(p, cur, dmg);

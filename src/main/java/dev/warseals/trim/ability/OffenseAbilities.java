@@ -54,6 +54,8 @@ public final class OffenseAbilities {
         Particles.spawn(at.getWorld(), Particle.LAVA, at, 20, radius / 2, 0.3, radius / 2, 0);
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.8f);
         plugin.fx().shockwave(at, radius * 1.2, TrimType.RIB.rgb(), 6);
+        plugin.fx().spokes(at.clone().add(0, 0.3, 0), radius, 14, 0xFFE08A, 0x7A2A00, 7);
+        plugin.fx().embers(at, radius, 50, 0xFFB040, 0x3A0A00, 20);
         if (shooter == null) return;
         List<LivingEntity> hit = plugin.combat().enemiesNear(shooter, at, radius);
         for (LivingEntity e : hit) plugin.combat().trueDamageExact(shooter, e, damage);
@@ -155,6 +157,7 @@ public final class OffenseAbilities {
             }
         }
         Particles.spawn(p.getWorld(), Particle.CRIT, at, 25, 0.4, 0.4, 0.4, 0.3);
+        c.fx().spokes(at.clone().add(0, 0.3, 0), 1.0, 8, 0xFFF0C0, 0xB0102A, 4);
         Particles.spawn(p.getWorld(), Particle.BLOCK, at, 20, 0.3, 0.3, 0.3, Material.REDSTONE_BLOCK.createBlockData());
     }
 
@@ -291,6 +294,7 @@ public final class OffenseAbilities {
             if (AbilityContext.safeSpot(l)) { dest = l; break; }
         }
         Particles.spawn(target.getWorld(), Particle.REVERSE_PORTAL, target.getLocation().add(0, 1, 0), 60, 0.4, 0.8, 0.4, 0.1);
+        c.fx().vortex(target.getLocation().add(0, 0.2, 0), 1.2, 0xB070FF, 0x14001F, 12);
         if (dest != null) {
             dest.setDirection(look.clone().multiply(-1));
             target.teleport(dest);

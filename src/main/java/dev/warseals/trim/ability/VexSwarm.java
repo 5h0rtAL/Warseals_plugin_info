@@ -79,6 +79,7 @@ public final class VexSwarm {
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_EVOKER_PREPARE_SUMMON, 1.5f, 1f);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_VEX_AMBIENT, 1.5f, 0.8f);
         Particles.spawn(p.getWorld(), Particle.WITCH, p.getLocation().add(0, 1.5, 0), 40, 0.8, 0.6, 0.8, 0.05);
+        c.fx().spokes(p.getLocation().add(0, 1.5, 0), 1.2, 8, 0xB39DFF, 0x2A1A40, 5);
         retarget();
         return true;
     }

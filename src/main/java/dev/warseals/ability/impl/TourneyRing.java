@@ -60,6 +60,7 @@ public final class TourneyRing implements Ability {
                         c.combat().damage(p, le, c.stat("edge-damage"));
                         le.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, c.ticks("slow-seconds"), 2));
                         Particles.spawn(le.getWorld(), Particle.ELECTRIC_SPARK, le.getLocation().add(0, 1, 0), 25, 0.3, 0.5, 0.3, 0.2);
+                        c.fx().spokes(le.getLocation().add(0, 1, 0), 0.8, 8, 0xFFFFFF, 0x7FD8FF, 4);
                         le.getWorld().playSound(le.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 1f, 1.4f);
                     }
                 }

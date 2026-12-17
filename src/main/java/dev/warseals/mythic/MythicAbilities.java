@@ -126,6 +126,7 @@ final class MythicAbilities {
                 fx().bolt(src, t.getEyeLocation(), rgb);
                 t.getWorld().strikeLightningEffect(t.getLocation());
                 Particles.spawn(t.getWorld(), Particle.ELECTRIC_SPARK, t.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.2);
+                fx().spokes(t.getLocation().add(0, 1, 0), 0.9, 8, 0xFFFFFF, rgb, 4);
                 hurt(p, t, damage);
             }, delay);
         }
@@ -212,6 +213,7 @@ final class MythicAbilities {
         p.teleport(behind);
         p.setFallDistance(0);
         Particles.spawn(behind.getWorld(), Particle.REVERSE_PORTAL, behind.clone().add(0, 1, 0), 60, 0.3, 0.6, 0.3, 0.05);
+        fx().spokes(behind.clone().add(0, 1, 0), 1.2, 10, 0xC9A0FF, 0x1A0A2E, 5);
         int invis = (int) (num(w, "invis-seconds", 3) * 20);
         p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, invis, 0, false, false, true));
         powers.armCrit(p, num(w, "crit-window", 3));
@@ -237,6 +239,7 @@ final class MythicAbilities {
                 Particles.spawn(world, Particle.SNOWFLAKE, center.clone().add(0, 1.5, 0), 80, radius * 0.6, 1.2, radius * 0.6, 0.02);
                 Particles.spawn(world, Particle.WHITE_ASH, center.clone().add(0, 2, 0), 40, radius * 0.6, 1, radius * 0.6, 0);
                 fx().ring(center.clone().add(0, 0.1, 0), radius, Fx.dust(0xBFEFFF, 1.5f));
+                fx().spokes(center.clone().add(0, 0.3, 0), radius, 18, 0xFFFFFF, 0xBFEFFF, 8);
                 for (LivingEntity t : combat().enemiesNear(p, center, radius)) {
                     t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 25, 1, false, true, true));
                     t.setFreezeTicks(Math.min(t.getMaxFreezeTicks() + 40, t.getFreezeTicks() + 30));

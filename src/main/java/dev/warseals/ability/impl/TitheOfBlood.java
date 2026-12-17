@@ -33,6 +33,7 @@ public final class TitheOfBlood implements Ability {
             at.getWorld().playSound(at, Sound.ENTITY_PLAYER_HURT, 1.5f, 0.5f);
             Particles.spawn(at.getWorld(), Particle.CRIMSON_SPORE, at.clone().add(0, 1, 0), 80, radius / 2, 1, radius / 2, 0);
             c.fx().shockwave(at, radius, 0xB0102A, 6);
+            c.fx().vortex(at.clone().add(0, 0.2, 0), radius, 0xFF3050, 0x3A0008, 14);
             double heal = victims.size() * c.stat("heal-per-enemy");
             if (heal <= 0) return;
             c.later(10, () -> Particles.spawn(p.getWorld(), Particle.HEART, p.getLocation().add(0, 2.1, 0), Math.min(6, victims.size() * 2), 0.4, 0.2, 0.4, 0));

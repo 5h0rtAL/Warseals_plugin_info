@@ -214,6 +214,54 @@ public final class Fx {
         return bd;
     }
 
+    /** A flare: thin spokes fanning out from a centre in three shells, brightest at the front, then fading. */
+    public void spokes(Location c, double radius, int count, int from, int to, int ticks) {
+        World w = c.getWorld();
+        Particle.DustTransition dust = fade(from, to, 1.0f);
+        double base = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+        animate(ticks, t -> {
+            double f = (double) (t + 1) / ticks;
+            for (int i = 0; i < count; i++) {
+                double a = base + i * 2 * Math.PI / count;
+                for (int s = 0; s < 3; s++) {
+                    double rr = radius * f * (0.5 + 0.25 * s);
+                    Particles.spawn(w, Particle.DUST_COLOR_TRANSITION, c.getX() + Math.cos(a) * rr, c.getY() + 0.2 + 0.1 * s,
+                            c.getZ() + Math.sin(a) * rr, 1, 0, 0, 0, 0, dust);
+                }
+            }
+        });
+    }
+
+    /** Three strands of dust spiralling inward and upward into the centre: a pull, tightening as it goes. */
+    public void vortex(Location center, double radius, int from, int to, int ticks) {
+        World w = center.getWorld();
+        Particle.DustTransition dust = fade(from, to, 1.0f);
+        animate(ticks, t -> {
+            double f = (double) t / ticks;
+            double rr = radius * (1 - 0.8 * f);
+            for (int s = 0; s < 3; s++) {
+                double a = t * 0.9 + s * 2 * Math.PI / 3;
+                Particles.spawn(w, Particle.DUST_COLOR_TRANSITION, center.getX() + Math.cos(a) * rr,
+                        center.getY() + 0.2 + 1.2 * f, center.getZ() + Math.sin(a) * rr, 1, 0, 0, 0, 0, dust);
+            }
+        });
+    }
+
+    /** Embers that drift up out of an area, cooling as they rise. */
+    public void embers(Location base, double radius, int count, int from, int to, int ticks) {
+        World w = base.getWorld();
+        Particle.DustTransition dust = fade(from, to, 0.9f);
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        animate(ticks, t -> {
+            int n = Math.max(1, count / Math.max(1, ticks));
+            for (int i = 0; i < n; i++) {
+                double a = r.nextDouble(Math.PI * 2), d = r.nextDouble(radius);
+                Particles.spawn(w, Particle.DUST_COLOR_TRANSITION, base.getX() + Math.cos(a) * d,
+                        base.getY() + r.nextDouble(0.2, 1.4), base.getZ() + Math.sin(a) * d, 1, 0.05, 0.12, 0.05, 0.02, dust);
+            }
+        });
+    }
+
     public void track(Entity e, int lifeTicks) {
         temporary.add(e);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
