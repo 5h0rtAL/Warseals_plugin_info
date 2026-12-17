@@ -221,6 +221,7 @@ public final class SealListener implements Listener {
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         ItemStack hand = e.getPlayer().getInventory().getItemInMainHand();
         SpecialItem.of(hand).ifPresent(item -> {
+            if (item == SpecialItem.ALTAR) return; // placed like a block (see AltarBlocks)
             e.setCancelled(true);
             if (plugin.valor().use(e.getPlayer(), item)) hand.setAmount(hand.getAmount() - 1);
         });

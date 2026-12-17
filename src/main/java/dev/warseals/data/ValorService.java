@@ -112,6 +112,10 @@ public final class ValorService {
                 p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.2f);
                 return true;
             }
+            case WARHEART -> {
+                p.sendMessage(Text.msg("<gray>Lay it in an <#C9A3FF>Altar</#C9A3FF> with a Mythical Weapon's ingredients."));
+                return false;
+            }
             case CONQUERORS_EMBER -> {
                 p.sendMessage(Text.msg("<gray>Forge it with gold and netherite into a <yellow>Champion's Writ</yellow>."));
                 return false;

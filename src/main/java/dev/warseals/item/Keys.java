@@ -8,7 +8,8 @@ public final class Keys {
     public static NamespacedKey SEAL_TYPE, SEAL_TIER, SEAL_OWNER, SPECIAL, DEBRIS,
             PLAYER_VALOR, PLAYER_TYPE, PLAYER_TIER, MOD_RENT_MAIL, MOD_SHACKLE_SPEED, MOD_SHACKLE_JUMP, MOD_GIANT_KB,
             MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, MOD_BLOOD_HEALTH, MOD_RAISER_KB, MOD_COAST_MINING, WINGS, WAYFINDER, GHAST_BOMB, EXPLOSIVE_ARROW,
-            EXCHANGE_CREDIT, MAKER, OWNER, MOD_BOLT_TRIDENT, PHANTOM_ARROW, HOST_FORTUNE, VEX_MINION, VEX_FANG, SNIPER_SHOT;
+            EXCHANGE_CREDIT, MAKER, OWNER, MOD_BOLT_TRIDENT, PHANTOM_ARROW, HOST_FORTUNE, VEX_MINION, VEX_FANG, SNIPER_SHOT,
+            MYTHIC, MYTHIC_INSTANCE, MYTHIC_CLAIMER, MYTHIC_TIME, MOD_MYTHIC_DAMAGE, MOD_MYTHIC_SPEED, MOD_MYTHIC_KB, ALTARS, ALTAR_DISPLAY;
 
     private Keys() { }
 
@@ -45,6 +46,15 @@ public final class Keys {
         VEX_MINION = new NamespacedKey(plugin, "vex_minion");
         VEX_FANG = new NamespacedKey(plugin, "vex_fang");
         SNIPER_SHOT = new NamespacedKey(plugin, "sniper_shot");
+        MYTHIC = new NamespacedKey(plugin, "mythic");
+        MYTHIC_INSTANCE = new NamespacedKey(plugin, "mythic_instance");
+        MYTHIC_CLAIMER = new NamespacedKey(plugin, "mythic_claimer");
+        MYTHIC_TIME = new NamespacedKey(plugin, "mythic_time");
+        MOD_MYTHIC_DAMAGE = new NamespacedKey(plugin, "mythic_damage");
+        MOD_MYTHIC_SPEED = new NamespacedKey(plugin, "mythic_speed");
+        MOD_MYTHIC_KB = new NamespacedKey(plugin, "mythic_knockback");
+        ALTARS = new NamespacedKey(plugin, "altars");
+        ALTAR_DISPLAY = new NamespacedKey(plugin, "altar_display");
     }
 
     public static NamespacedKey model(String path) { return new NamespacedKey("warseals", path); }

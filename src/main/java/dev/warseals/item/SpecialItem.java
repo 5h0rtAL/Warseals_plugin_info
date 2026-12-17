@@ -1,5 +1,6 @@
 package dev.warseals.item;
 
+import dev.warseals.lang.Lang;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -16,23 +17,31 @@ public enum SpecialItem {
     CONQUERORS_EMBER("<red>Conqueror's Ember", "Taken from a worthy foe. Forges a Champion's Writ."),
     VALOR_TOKEN("<aqua>Valor Token", "Right-click to gain <white>1 Valor</white>."),
     PILGRIMS_WRIT("<green>Pilgrim's Writ", "Right-click to swear to a new seal. Rank is kept."),
-    WRIT_OF_ABSOLUTION("<light_purple>Writ of Absolution", "Right-click to restore a <white>Tarnished</white> seal to 1 Valor.");
+    WRIT_OF_ABSOLUTION("<light_purple>Writ of Absolution", "Right-click to restore a <white>Tarnished</white> seal to 1 Valor."),
+    // these two take their text from lang/en_us.yml (item.<id>.name / .description)
+    WARHEART(null, null),
+    ALTAR(null, null, Material.LODESTONE);
 
     private final String name;
     private final String description;
+    private final Material base;
 
-    SpecialItem(String name, String description) { this.name = name; this.description = description; }
+    SpecialItem(String name, String description) { this(name, description, Material.PAPER); }
+
+    SpecialItem(String name, String description, Material base) { this.name = name; this.description = description; this.base = base; }
 
     public String id() { return name().toLowerCase(Locale.ROOT); }
-    public String displayName() { return name; }
+    public String displayName() { return name != null ? name : Lang.raw("item." + id() + ".name"); }
+    private String description() { return description != null ? description : Lang.raw("item." + id() + ".description"); }
+    public Material base() { return base; }
 
     public ItemStack create(int amount) {
-        ItemStack stack = new ItemStack(Material.PAPER, Math.max(1, amount));
+        ItemStack stack = new ItemStack(base, Math.max(1, amount));
         ItemMeta meta = stack.getItemMeta();
-        meta.displayName(Text.item(name));
-        meta.lore(List.of(Text.item("<gray>" + description), Text.item("<dark_gray>Warseals")));
+        meta.displayName(Text.item(displayName()));
+        meta.lore(List.of(Text.item("<gray>" + description()), Text.item("<dark_gray>Warseals")));
         meta.setItemModel(Keys.model(id()));
-        meta.setEnchantmentGlintOverride(this == CHAMPIONS_WRIT || this == CONQUERORS_EMBER);
+        meta.setEnchantmentGlintOverride(this == CHAMPIONS_WRIT || this == CONQUERORS_EMBER || this == WARHEART);
         meta.getPersistentDataContainer().set(Keys.SPECIAL, PersistentDataType.STRING, id());
         stack.setItemMeta(meta);
         return stack;

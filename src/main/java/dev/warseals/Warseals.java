@@ -51,9 +51,11 @@ public final class Warseals extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        addTopToggles();
         saveDefaultConfig();
         migrateConfig();
         Keys.init(this);
+        dev.warseals.lang.Lang.init(this);
         cfg = new SealsConfig(getConfig(), getLogger());
         store = new PlayerStore(() -> cfg);
         keybinds = new Keybinds(this);
@@ -122,6 +124,22 @@ public final class Warseals extends JavaPlugin {
         if (packHost != null) packHost.stop();
     }
 
+    /** An existing config.yml gets the Mythical Weapons switches at the very top, where people look first. */
+    private void addTopToggles() {
+        java.nio.file.Path file = getDataFolder().toPath().resolve("config.yml");
+        if (!java.nio.file.Files.exists(file)) return;
+        try {
+            String text = java.nio.file.Files.readString(file);
+            String updated = dev.warseals.mythic.ConfigHeader.ensureTopToggles(text);
+            if (!updated.equals(text)) {
+                java.nio.file.Files.writeString(file, updated);
+                getLogger().info("Added the Mythical Weapons switches to the top of config.yml.");
+            }
+        } catch (java.io.IOException e) {
+            getLogger().warning("Couldn't update config.yml: " + e.getMessage());
+        }
+    }
+
     /** Re-reads config.yml and re-registers recipes. */
     /**
      * When a trim's ability is replaced, an existing config.yml still holds the old ability's numbers under
@@ -181,7 +199,9 @@ public final class Warseals extends JavaPlugin {
     }
 
     public void reload() {
+        addTopToggles();
         reloadConfig();
+        dev.warseals.lang.Lang.init(this);
         migrateConfig();
         cfg = new SealsConfig(getConfig(), getLogger());
         recipes.register(cfg);

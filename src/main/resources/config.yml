@@ -6,6 +6,12 @@
 #  Apply changes with /sealadmin reload
 # ============================================================
 
+# Mythical Weapons: one legendary weapon per seal, crafted at the Altar by a Champion of that seal.
+# false = the Altar won't make them, and weapons already out there keep their stats but their abilities stop working.
+enable-mythical-weapons: true
+# true = each weapon can be crafted ONCE for the whole server. false = once per player.
+mythical-weapons-unique-per-world: true
+
 resource-pack:
   # true = this server hands out the pack bundled in the plugin itself (no website needed).
   #        Perfect for LAN / home servers. Players download it from this machine on the port below,
@@ -569,7 +575,115 @@ recipes:
     enabled: true
     shape: ["GDG", "DTD", "GDG"]
     ingredients: { G: GOLD_BLOCK, D: DIAMOND_BLOCK, T: TOTEM_OF_UNDYING }
+  warheart:                          # the Heart every Mythical Weapon is forged around
+    enabled: true
+    shape: ["GSG", "ECE", "GHG"]
+    ingredients: { G: GOLD_BLOCK, S: NETHER_STAR, E: ECHO_SHARD, C: "warseals:conquerors_ember", H: HEART_OF_THE_SEA }
+  altar:                             # the 4x4 crafting station (places as a lodestone)
+    enabled: true
+    shape: ["CDC", "OLO", "OOO"]
+    ingredients: { C: CRYING_OBSIDIAN, D: DIAMOND_BLOCK, O: OBSIDIAN, L: LODESTONE }
   valor_token:                       # right-click the token for +1 Valor
     enabled: true
     shape: [" D ", "DGD", " D "]
     ingredients: { D: DIAMOND, G: GOLD_BLOCK }
+
+# ============================================================
+#  Mythical Weapons (switch them on/off at the top of this file)
+#  Damage is in half-hearts (HP); times in seconds.
+# ============================================================
+mythics:
+  altar-gui-texture: true            # draw the Altar menu with the resource pack's altar background (false = glass panes)
+  broadcast-sound: true              # everyone hears a fanfare when a weapon is claimed
+  ability-damage-multiplier: 1.0     # scales the damage of every weapon ability
+  cooldown-multiplier: 1.0           # scales the cooldown of every weapon ability
+  weapons:
+    emberfall:                       # Pyrebrand, a sword
+      damage: 10                     # melee damage (netherite sword: 8)
+      speed: 1.6                     # attacks per second
+      ignite-seconds: 5              # passive: hits set the target on fire
+      burning-bonus: 0.15            # passive: +15% damage to burning targets
+      cooldown: 20                   # Pyre Wave
+      wave-range: 8
+      wave-angle: 50                 # half-width of the cone, in degrees
+      wave-damage: 6
+      wave-burn-seconds: 4           # how long the ground burns
+    skyrend:                         # Tempest, a trident (sneak + right-click)
+      damage: 11
+      speed: 1.1
+      thrown-damage: 12
+      cooldown: 22                   # Stormcall
+      chain-targets: 5
+      chain-range: 8                 # max jump between two targets
+      first-range: 20                # how far the first bolt reaches
+      chain-damage: 5
+    tithereaper:                     # Bloodtithe, a scythe
+      damage: 10
+      speed: 1.2
+      lifesteal: 0.15                # passive: heal this share of the damage you deal
+      bleed-seconds: 4               # passive: Bloodletting on hit
+      bleed-dps: 1
+      bleed-max-stacks: 2
+      cooldown: 22                   # Reaping
+      reap-radius: 5
+      reap-damage: 5
+      reap-heal: 0.5                 # heal this share of Reaping's damage
+    worldbreaker:                    # Giantsblood, a mace (full knockback resistance while held)
+      damage: 9
+      speed: 0.7
+      rent-mail: 0.15                # passive: armor torn per hit (share)
+      rent-mail-seconds: 5
+      cooldown: 25                   # Earthsplitter
+      fissure-length: 12
+      fissure-width: 1.6
+      fissure-damage: 6
+      fissure-launch: 0.9
+    duskfang:                        # Nightshroud, a dagger
+      damage: 7
+      speed: 2.2
+      backstab-bonus: 0.4            # passive: +40% from behind
+      cooldown: 18                   # Shadowstep
+      step-range: 20
+      invis-seconds: 3
+      crit-window: 3                 # seconds the next-hit critical stays ready
+      crit-bonus: 0.5
+    hoarfang:                        # Winterbound, an axe
+      damage: 12
+      speed: 1.0
+      freeze-every: 3                # passive: every Nth hit freezes
+      freeze-seconds: 1.5
+      frostbite-seconds: 3           # passive: attackers are frozen this long (vanilla freezing)
+      cooldown: 30                   # Absolute Zero
+      zero-radius: 6
+      zero-seconds: 5
+      zero-dps: 1
+      shatter-damage: 6
+
+# The Altar's 4x4 recipes. Each row is 4 slots; "." is an empty slot. Shapes can be smaller than 4x4
+# and placed anywhere in the grid, and also match mirrored. Ingredients: a material, or "warseals:<item>".
+# Buckets (lava, powder snow) are handed back empty.
+altar-recipes:
+  emberfall:                         # a blade wreathed in flame: tip, heart, guard, pommel on the diagonal
+    enabled: true
+    shape: [".F.B", "FMH.", ".NMF", "L.F."]
+    ingredients: { F: FIRE_CHARGE, M: MAGMA_BLOCK, B: BLAZE_ROD, N: NETHERITE_INGOT, L: LAVA_BUCKET, H: "warseals:warheart" }
+  skyrend:                           # a trident: three prongs over a shaft
+    enabled: true
+    shape: ["RTRC", "CH..", ".W.C", "CN.."]
+    ingredients: { R: LIGHTNING_ROD, T: TRIDENT, W: BREEZE_ROD, C: WIND_CHARGE, N: NETHERITE_INGOT, H: "warseals:warheart" }
+  tithereaper:                       # a scythe: the blade across the top, the shaft through the heart
+    enabled: true
+    shape: ["WWWN", ".GH.", ".C.R", "C.R."]
+    ingredients: { W: NETHER_WART_BLOCK, G: GHAST_TEAR, C: CRIMSON_STEM, R: REDSTONE_BLOCK, N: NETHERITE_INGOT, H: "warseals:warheart" }
+  worldbreaker:                      # a hammer: the head on top, the handle below
+    enabled: true
+    shape: ["IIII", "IHKI", ".B..", ".N.."]
+    ingredients: { I: IRON_BLOCK, K: HEAVY_CORE, B: BREEZE_ROD, N: NETHERITE_INGOT, H: "warseals:warheart" }
+  duskfang:                          # a crescent moon
+    enabled: true
+    shape: [".EEC", "EHY.", "EPN.", ".EEC"]
+    ingredients: { E: ECHO_SHARD, Y: ENDER_EYE, P: PHANTOM_MEMBRANE, N: NETHERITE_INGOT, C: CRYING_OBSIDIAN, H: "warseals:warheart" }
+  hoarfang:                          # a snowflake
+    enabled: true
+    shape: ["BW.B", ".HP.", ".PN.", "B.WB"]
+    ingredients: { B: BLUE_ICE, W: POWDER_SNOW_BUCKET, P: PACKED_ICE, N: NETHERITE_INGOT, H: "warseals:warheart" }

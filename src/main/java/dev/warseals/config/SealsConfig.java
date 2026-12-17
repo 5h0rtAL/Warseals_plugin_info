@@ -26,6 +26,16 @@ public final class SealsConfig {
     }
 
     public FileConfiguration raw() { return cfg; }
+
+    // ---- Mythical Weapons ----
+    public boolean mythicsEnabled() { return cfg.getBoolean("enable-mythical-weapons", true); }
+    public boolean mythicsUnique() { return cfg.getBoolean("mythical-weapons-unique-per-world", true); }
+    public boolean altarGuiTexture() { return cfg.getBoolean("mythics.altar-gui-texture", true); }
+    /** A number for one weapon: mythics.weapons.<weapon>.<key>. */
+    public double mythicNum(String weapon, String key, double def) { return cfg.getDouble("mythics.weapons." + weapon + "." + key, def); }
+    /** A global mythic setting: mythics.<key>. */
+    public double mythicGlobal(String key, double def) { return cfg.getDouble("mythics." + key, def); }
+    public ConfigurationSection altarRecipes() { return cfg.getConfigurationSection("altar-recipes"); }
     public ValorRules valorRules() { return valorRules; }
 
     // ---- per-seal stats ----

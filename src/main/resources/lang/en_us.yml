@@ -1,0 +1,109 @@
+# ============================================================
+#  Warseals language file: Mythical Weapons, the Altar and the Warheart.
+#  MiniMessage formatting (https://docs.advntr.dev/minimessage/format.html).
+#  Placeholders: <player>, <weapon>, <seal>, <time>, <cooldown>, <count>.
+#  Edit this copy in plugins/Warseals/lang/en_us.yml; /sealadmin reload applies it.
+# ============================================================
+
+item:
+  warheart:
+    name: "<#FF3355><bold>Warheart"
+    description: "The beating heart of a war won. Forges a Mythical Weapon at the Altar."
+  altar:
+    name: "<#C9A3FF><bold>Altar"
+    description: "Place it, then right-click it: a 4x4 crafting table where Mythical Weapons are forged."
+
+altar:
+  title: "Altar"
+  output-empty: "<dark_gray>Lay a recipe in the 4x4 grid"
+  output-locked: "<red>Can't be forged"
+  info-name: "<#C9A3FF>The Altar"
+  info-lore:
+    - "<gray>Lay a <white>Mythical Weapon</white> recipe in the 4x4 grid."
+    - "<gray>Normal 3x3 crafting recipes work here too."
+    - "<gray>Each weapon needs a <#FF3355>Warheart</#FF3355> and a Champion of its seal."
+  placed: "<gray>The Altar settles into the ground. Right-click it to forge."
+  broken: "<gray>The Altar is lifted from the ground."
+
+mythic:
+  one-of-a-kind: "<light_purple>Mythical Weapon · one of a kind"
+  one-per-player: "<light_purple>Mythical Weapon"
+  claimed-by: "<dark_gray>First claimed by <gray><player></gray> · <time>"
+  passive-label: "<gold>Passive:</gold> "
+  active-label: "<gold>[Right-click]</gold> "
+  active-label-sneak: "<gold>[Sneak + Right-click]</gold> "
+  cooldown-suffix: " <dark_gray>(<cooldown>s)"
+  dormant: "<red>Dormant: Mythical Weapons are switched off on this server."
+  # why the Altar won't forge a weapon (output tooltip and action bar)
+  reason:
+    disabled: "<red>Mythical Weapons are switched off on this server."
+    champion: "<red>Only a Champion of the <seal> can forge the <weapon>."
+    tarnished: "<red>Your seal is Tarnished. Restore it before forging the <weapon>."
+    claimed: "<red>The <weapon> has already been claimed by <player>."
+    claimed-you: "<red>You have already claimed the <weapon>."
+    inventory-full: "<red>Make room in your inventory first."
+  broadcast: "<gold>⚔</gold> <white><player></white> <gray>has claimed the</gray> <weapon><gray>!</gray>"
+  shattered: "<red>Your <weapon> shatters: its claim was reset by an admin."
+  returned: "<gray>The <weapon> rose from the void and returned to <player>'s spawn."
+  hud-cooldown: "<weapon> <cooldown>s"
+  ready: "<green><weapon> is ready."
+  no-target: "<red>No target in sight."
+
+  emberfall:
+    name: "<#FF5A1F><bold>Emberfall"
+    title: "<gray>The Pyre-Sworn Blade"
+    lore:
+      - "<dark_gray><i>Forged in the pyre that burned the first siege."
+      - "<dark_gray><i>It has never once cooled."
+    passive: "<gray>Hits set the target on fire for <white>5s</white>; burning targets take <white>+15%</white> damage from you."
+    active: "<white>Pyre Wave</white><gray>: a cone of fire <white>8</white> blocks long deals <white>3 hearts</white> and leaves burning ground."
+  skyrend:
+    name: "<#7FD8FF><bold>Skyrend"
+    title: "<gray>Herald of the Storm"
+    lore:
+      - "<dark_gray><i>Thrown once from a mountaintop, it brought the rain"
+      - "<dark_gray><i>back with it."
+    passive: "<gray>Always returns when thrown, and calls lightning down in any weather."
+    active: "<white>Stormcall</white><gray>: lightning chains through up to <white>5</white> enemies, <white>2.5 hearts</white> each."
+  tithereaper:
+    name: "<#B0102A><bold>Tithereaper"
+    title: "<gray>The Crimson Harvest"
+    lore:
+      - "<dark_gray><i>Every swing collects what is owed."
+    passive: "<gray>Heals you for <white>15%</white> of the damage you deal. Hits cause <white>Bloodletting</white>."
+    active: "<white>Reaping</white><gray>: a full-circle sweep within <white>5</white> blocks deals <white>2.5 hearts</white> each and heals you for half."
+  worldbreaker:
+    name: "<#C8A060><bold>Worldbreaker"
+    title: "<gray>Maul of the First Giants"
+    lore:
+      - "<dark_gray><i>The giants built mountains with it."
+      - "<dark_gray><i>Then they broke them."
+    passive: "<gray>You can't be knocked back. Hits tear the target's armor (<white>Rent Mail</white>)."
+    active: "<white>Earthsplitter</white><gray>: a <white>12</white>-block fissure tears forward, launching enemies for <white>3 hearts</white>."
+  duskfang:
+    name: "<#8A3CFF><bold>Duskfang"
+    title: "<gray>The Moonless Edge"
+    lore:
+      - "<dark_gray><i>No one has seen it drawn. Only after."
+    passive: "<gray>Hits from behind deal <white>+40%</white> damage."
+    active: "<white>Shadowstep</white><gray>: teleport behind your target (up to <white>20</white> blocks), vanish for <white>3s</white>, and your next hit is a critical hit."
+  hoarfang:
+    name: "<#BFEFFF><bold>Hoarfang"
+    title: "<gray>The Glacier's Oath"
+    lore:
+      - "<dark_gray><i>Sworn on the last winter, it keeps the cold."
+    passive: "<gray>Every <white>3rd</white> hit freezes the target. Anyone who strikes you is frostbitten."
+    active: "<white>Absolute Zero</white><gray>: a <white>6</white>-block blizzard for <white>5s</white> slows and chills foes, then shatters the frozen ones."
+
+command:
+  list-header: "<gold>Mythical Weapons</gold> <gray>(<white><mode></white>)"
+  list-world: "one per server"
+  list-player: "one per player"
+  list-line: "<gray>- </gray><weapon><gray>: <white><player></white> <dark_gray>(<time>)"
+  list-unclaimed: "<gray>- </gray><weapon><gray>: <green>unclaimed"
+  list-player-line: "<gray>   claimed by <white><count></white> player(s)"
+  reset: "<green>Reset <white><count></white> claim(s). Old copies shatter when next seen."
+  given: "<green>Gave the <weapon> to <player> and recorded the claim."
+  already-claimed: "<red>The <weapon> is already claimed by <player>. Reset it first."
+  usage: "<red>Usage: /mythical list | reset <weapon|all> | give <player> <weapon>"
+  unknown-weapon: "<red>Unknown weapon. Weapons: <white><weapon>"
