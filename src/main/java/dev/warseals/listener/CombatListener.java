@@ -31,7 +31,8 @@ public final class CombatListener implements Listener {
         if (victim instanceof Player vp) plugin.combat().mark(attacker, vp);
         boolean melee = e.getDamager() == attacker && (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
                 || e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK);
-        if (melee) plugin.passives().onMelee(e, attacker, victim);
+        boolean secret = melee && plugin.secret().onHit(e, attacker, victim);
+        if (melee && !secret) plugin.passives().onMelee(e, attacker, victim);
         if (melee && victim instanceof Player vp) plugin.passives().onMeleeTaken(vp, attacker);
     }
 

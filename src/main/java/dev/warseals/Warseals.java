@@ -36,6 +36,7 @@ public final class Warseals extends JavaPlugin {
     private SealsConfig cfg;
     private PlayerStore store;
     private CombatService combat;
+    private dev.warseals.secret.SecretBlade secret;
     private StatusService status;
     private Fx fx;
     private HitState hits;
@@ -68,6 +69,7 @@ public final class Warseals extends JavaPlugin {
         combat.setIncomingMultiplier(e -> hits.incomingMultiplier(e.getUniqueId()));
         abilities = new AbilityService(this);
         passives = new Passives(this);
+        secret = new dev.warseals.secret.SecretBlade(this);
         trims = new TrimService(this);
         valor = new ValorService(this);
         recipes = new Recipes(this);
@@ -251,6 +253,8 @@ public final class Warseals extends JavaPlugin {
     public HitState hits() { return hits; }
     public AbilityService abilities() { return abilities; }
     public Passives passives() { return passives; }
+
+    public dev.warseals.secret.SecretBlade secret() { return secret; }
     public ValorService valor() { return valor; }
     public Recipes recipes() { return recipes; }
     public PlayerMenus playerMenus() { return playerMenus; }

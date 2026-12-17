@@ -5,7 +5,7 @@ Writes into resourcepack/. Requires Pillow.
 """
 import json
 import os
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "resourcepack")
 NS = os.path.join(ROOT, "assets", "warseals")
@@ -565,12 +565,36 @@ def altar_gui():
     return img
 
 
+def gravebreaker_image():
+    """The secret blade: a black hook-head with gold trim and a silver fang notch, on a banded shaft, weighted with a gold counterweight."""
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    BLACK, DARK, SILVER, LIGHT, GOLD, GOLD_HI = (0x26, 0x26, 0x2A), (0x4A, 0x4A, 0x50), (0x8A, 0x8A, 0x90), (0xD8, 0xD4, 0xCC), (0xE8, 0xB0, 0x20), (0xFF, 0xD8, 0x50)
+    bands = [BLACK, DARK, GOLD, GOLD, BLACK, SILVER]
+    for y in range(11, 27):
+        c = bands[(y - 11) % 6]
+        d.line([(14, y), (17, y)], fill=c + (255,))
+        d.point((14, y), fill=shade(c, 0.75) + (255,))
+    # hook head, top-left
+    d.polygon([(3, 10), (9, 6), (17, 6), (17, 12), (13, 13), (9, 11), (4, 14)], fill=BLACK + (255,))
+    d.polygon([(3, 10), (9, 6), (17, 6), (17, 8), (9, 8), (4, 11)], fill=GOLD + (255,))
+    d.polygon([(17, 3), (21, 1), (22, 5), (17, 7)], fill=GOLD + (255,))
+    d.rectangle([7, 13, 8, 15], fill=LIGHT + (255,))
+    d.rectangle([10, 13, 11, 15], fill=LIGHT + (255,))
+    # counterweight, bottom
+    d.polygon([(11, 26), (21, 26), (22, 31), (10, 31)], fill=BLACK + (255,))
+    d.rectangle([10, 26, 21, 27], fill=GOLD + (255,))
+    d.rectangle([15, 28, 16, 29], fill=GOLD_HI + (255,))
+    return img
+
+
 def write_mythics():
     for name, fn in [("emberfall", emberfall), ("skyrend", skyrend), ("tithereaper", tithereaper),
                      ("worldbreaker", worldbreaker), ("duskfang", duskfang), ("hoarfang", hoarfang)]:
         write_item(name, fn(), parent="minecraft:item/handheld")
     write_item("warheart", warheart_image())
     altar_pedestal()
+    write_item("gravebreaker", gravebreaker_image(), parent="minecraft:item/handheld")
     write_item("blank", Image.new("RGBA", (16, 16), (0, 0, 0, 0)))
     gui = os.path.join(NS, "textures", "gui", "altar.png")
     os.makedirs(os.path.dirname(gui), exist_ok=True)
