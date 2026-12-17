@@ -2,6 +2,7 @@ package dev.warseals.gui;
 
 import dev.warseals.Warseals;
 import dev.warseals.item.SpecialItem;
+import dev.warseals.lang.Lang;
 import dev.warseals.keys.Bind;
 import dev.warseals.keys.KeyAction;
 import dev.warseals.trim.TrimType;
@@ -291,17 +292,84 @@ public final class PlayerMenus {
     // ------------------------------------------------------------------ recipes
 
     public void openRecipes(Player p) {
-        Menu m = new Menu(3, "<dark_gray>Warseals Recipes");
-        String[] ids = {"accolade_scroll", "champions_writ", "pilgrims_writ", "writ_of_absolution", "valor_token"};
-        int[] slots = {10, 11, 13, 15, 16};
+        Menu m = new Menu(5, "<dark_gray>Warseals Recipes");
+        String[] ids = {"accolade_scroll", "champions_writ", "pilgrims_writ", "writ_of_absolution", "valor_token", "warheart", "altar"};
         for (int i = 0; i < ids.length; i++) {
             String id = ids[i];
-            int slot = slots[i];
-            SpecialItem.parse(id).ifPresent(item -> m.button(slot, Menu.withLore(item.create(1), "", "<yellow>Click to view recipe"),
-                    e -> openRecipe(p, id)));
+            SpecialItem.parse(id).ifPresent(item -> m.button(10 + java.util.Arrays.asList(ids).indexOf(id),
+                    Menu.withLore(item.create(1), "", Lang.raw("recipes.click")), e -> openRecipe(p, id)));
         }
-        m.button(22, Menu.icon(Material.ARROW, "<gray>Back"), e -> openMain(p));
+        ItemStack header = new ItemStack(Material.NETHER_STAR);
+        header.editMeta(meta -> {
+            meta.displayName(Lang.item("recipes.mythic-header"));
+            meta.lore(Lang.itemList("recipes.mythic-header-lore"));
+        });
+        m.set(22, header);
+        int[] slots = {28, 29, 30, 32, 33, 34};
+        dev.warseals.mythic.MythicWeapon[] weapons = dev.warseals.mythic.MythicWeapon.values();
+        for (int i = 0; i < weapons.length && i < slots.length; i++) {
+            dev.warseals.mythic.MythicWeapon w = weapons[i];
+            m.button(slots[i], mythicIcon(p, w, true), e -> openMythicRecipe(p, w));
+        }
+        m.button(40, Menu.icon(Material.ARROW, Lang.raw("recipes.back")), e -> openMain(p));
         m.frame(Material.LIGHT_GRAY_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS_PANE);
+        m.open(p);
+    }
+
+    /** A display copy of a Mythical Weapon (no claim data, so it can never pass for the real one). */
+    private ItemStack mythicIcon(Player p, dev.warseals.mythic.MythicWeapon w, boolean clickHint) {
+        ItemStack icon = new ItemStack(w.base());
+        icon.editMeta(meta -> {
+            meta.setItemModel(dev.warseals.item.Keys.model(w.id()));
+            meta.displayName(dev.warseals.mythic.MythicItems.name(w).decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false));
+            meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES, org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
+            meta.setEnchantmentGlintOverride(true);
+            List<net.kyori.adventure.text.Component> lore = new java.util.ArrayList<>();
+            lore.add(Lang.item("mythic." + w.id() + ".title"));
+            lore.add(net.kyori.adventure.text.Component.empty());
+            lore.add(Lang.item("recipes.craft-at-altar"));
+            String hex = w.seal().color().asHexString();
+            lore.add(Lang.item("recipes.requires", Lang.comp("seal", Lang.itemRaw("<" + hex + ">" + w.seal().displayName()))));
+            lore.add(claimLine(p, w));
+            if (clickHint) { lore.add(net.kyori.adventure.text.Component.empty()); lore.add(Lang.itemRaw(Lang.raw("recipes.click"))); }
+            meta.lore(lore);
+        });
+        return icon;
+    }
+
+    private net.kyori.adventure.text.Component claimLine(Player p, dev.warseals.mythic.MythicWeapon w) {
+        if (!plugin.cfg().mythicsEnabled()) return Lang.item("recipes.disabled");
+        var book = plugin.mythics().book();
+        var claim = plugin.cfg().mythicsUnique() ? book.claim(w.id()) : book.claimBy(p.getUniqueId(), w.id());
+        if (claim.isEmpty()) return Lang.item("recipes.unclaimed");
+        if (!plugin.cfg().mythicsUnique()) return Lang.item("recipes.claimed-you");
+        return Lang.item("recipes.claimed", Lang.str("player", claim.get().name()),
+                Lang.str("time", dev.warseals.mythic.MythicItems.date(claim.get().time())));
+    }
+
+    /** The 4x4 Altar layout of one Mythical Weapon, laid out like the Altar menu. */
+    public void openMythicRecipe(Player p, dev.warseals.mythic.MythicWeapon w) {
+        Menu m = new Menu(6, "<dark_gray>Altar Recipe");
+        int[] grid = {10, 11, 12, 13, 19, 20, 21, 22, 28, 29, 30, 31, 37, 38, 39, 40};
+        var recipe = plugin.mythics().recipes().of(w);
+        m.fill(Material.GRAY_STAINED_GLASS_PANE);
+        for (int s : grid) m.set(s, null);
+        if (recipe.isEmpty()) {
+            m.set(25, Menu.icon(Material.BARRIER, Lang.raw("recipes.recipe-disabled")));
+        } else {
+            List<String> shape = recipe.get().shape();
+            for (int row = 0; row < Math.min(4, shape.size()); row++) {
+                String line = shape.get(row);
+                for (int col = 0; col < Math.min(4, line.length()); col++) {
+                    String spec = recipe.get().key().get(line.charAt(col));
+                    ItemStack icon = ingredientIcon(spec);
+                    if (icon != null) m.set(grid[row * 4 + col], icon);
+                }
+            }
+            m.set(24, Menu.icon(Material.SPECTRAL_ARROW, Lang.raw("recipes.craft-at-altar")));
+            m.set(25, mythicIcon(p, w, false));
+        }
+        m.button(49, Menu.icon(Material.ARROW, Lang.raw("recipes.back")), e -> openRecipes(p));
         m.open(p);
     }
 
@@ -310,7 +378,7 @@ public final class PlayerMenus {
         ConfigurationSection r = plugin.cfg().recipes() == null ? null : plugin.cfg().recipes().getConfigurationSection(id);
         int[] grid = {10, 11, 12, 19, 20, 21, 28, 29, 30};
         if (r == null || !r.getBoolean("enabled", true)) {
-            m.set(22, Menu.icon(Material.BARRIER, "<red>This recipe is disabled on this server."));
+            m.set(22, Menu.icon(Material.BARRIER, Lang.raw("recipes.recipe-disabled")));
         } else {
             List<String> shape = r.getStringList("shape");
             ConfigurationSection ing = r.getConfigurationSection("ingredients");
@@ -326,7 +394,7 @@ public final class PlayerMenus {
             m.set(23, Menu.icon(Material.SPECTRAL_ARROW, "<gray>Craft in a crafting table"));
             SpecialItem.parse(id).ifPresent(item -> m.set(25, item.create(1)));
         }
-        m.button(40, Menu.icon(Material.ARROW, "<gray>Back"), e -> openRecipes(p));
+        m.button(40, Menu.icon(Material.ARROW, Lang.raw("recipes.back")), e -> openRecipes(p));
         m.fill(Material.GRAY_STAINED_GLASS_PANE);
         for (int s : grid) if (m.getInventory().getItem(s) != null && m.getInventory().getItem(s).getType() == Material.GRAY_STAINED_GLASS_PANE) m.set(s, null);
         m.open(p);

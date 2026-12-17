@@ -95,6 +95,21 @@ mythic:
     passive: "<gray>Every <white>3rd</white> hit freezes the target. Anyone who strikes you is frostbitten."
     active: "<white>Absolute Zero</white><gray>: a <white>6</white>-block blizzard for <white>5s</white> slows and chills foes, then shatters the frozen ones."
 
+recipes:
+  mythic-header: "<gradient:#FFD447:#FF5A1F><bold>Mythical Weapons"
+  mythic-header-lore:
+    - "<gray>Forged at an <white>Altar</white> in its 4x4 grid."
+    - "<gray>Only a <gold>Champion</gold> of the matching seal can claim one."
+  click: "<yellow>Click to view recipe"
+  craft-at-altar: "<gray>Craft at an Altar"
+  requires: "<gray>Requires: <seal> <gold>Champion"
+  claimed: "<red>Claimed by <white><player></white> <dark_gray>(<time>)"
+  claimed-you: "<green>You have claimed this weapon."
+  unclaimed: "<green>Unclaimed: still waiting for its Champion."
+  disabled: "<red>Mythical Weapons are turned off on this server."
+  recipe-disabled: "<red>This recipe is disabled on this server."
+  back: "<gray>Back"
+
 command:
   list-header: "<gold>Mythical Weapons</gold> <gray>(<white><mode></white>)"
   list-world: "one per server"

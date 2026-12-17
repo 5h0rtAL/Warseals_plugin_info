@@ -213,3 +213,6 @@ recipes: { accolade-scroll: {...}, champions-writ: {...}, pilgrims-writ: {...}, 
 - Recipe specifics beyond the defaults above.
 - Whether status effects (bleed, freeze, armor crack) show via vanilla effect icons or action bar.
 - Balancing numbers after playtesting — defaults are a starting point.
+
+## 11. Later additions
+- Mythical Weapons (one per seal, the Altar, the Warheart): see `2026-12-17-mythical-weapons-design.md`.

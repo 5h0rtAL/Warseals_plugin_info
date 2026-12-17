@@ -121,6 +121,35 @@ Every seal and trim also has one grinding or survival perk. A seal's perk works 
 | Snout | Chop a tree's bottom log with an axe to fell the whole tree (sneak to chop one log) |
 | Spire | Shulkers drop an extra shell |
 
+## Mythical Weapons
+
+Six legendary weapons, one per seal. Each is **one of a kind**: once someone forges it, nobody else on the server can (set `mythical-weapons-unique-per-world: false` to allow one per player instead).
+
+**How to get one**
+1. Become a **Champion** of the matching seal (and not Tarnished).
+2. Craft a **Warheart** in a crafting table: gold blocks, a nether star, echo shards, a Conqueror's Ember and a Heart of the Sea (`GSG / ECE / GHG`).
+3. Craft an **Altar** (crying obsidian, a diamond block, obsidian and a lodestone: `CDC / OLO / OOO`) and place it. It sits like a lodestone with a glowing sigil above it.
+4. Right-click the Altar for its **4x4 grid**. Lay out the weapon's recipe around the Warheart and take it from the result slot. The whole server sees who claimed it.
+
+The Altar also crafts every normal 3x3 recipe. `/seal` → Recipes shows the Warheart, the Altar and all six 4x4 layouts, with who has claimed each weapon.
+
+| Weapon | Seal | Type | Passive | Active (right-click) | Cooldown |
+|---|---|---|---|---|---|
+| **Emberfall** | Pyrebrand | Sword | Sets targets on fire; +15% damage to burning targets | **Pyre Wave**: an 8-block cone of fire, 3 hearts, leaves burning ground | 20s |
+| **Skyrend** | Tempest | Trident (Loyalty III, Channeling) | Thrown hits deal 6 hearts and call down lightning (looks only, no fires) | **Stormcall** (sneak + right-click): lightning chains through up to 5 enemies, 2.5 hearts each | 22s |
+| **Tithereaper** | Bloodtithe | Scythe | 15% lifesteal; hits cause Bloodletting | **Reaping**: a 5-block sweep, 2.5 hearts each, heals you for half | 22s |
+| **Worldbreaker** | Giantsblood | Mace | Knockback immunity; hits tear armor (Rent Mail) | **Earthsplitter**: a 12-block fissure that launches enemies for 3 hearts | 25s |
+| **Duskfang** | Nightshroud | Fang sword | +40% damage from behind | **Shadowstep**: teleport behind a target within 20 blocks, vanish 3s, next hit crits | 18s |
+| **Hoarfang** | Winterbound | Axe | Every 3rd hit freezes; attackers get frostbite | **Absolute Zero**: a 6-block blizzard for 5s, then shatters frozen foes | 30s |
+
+**Rules**
+- Weapons are unbreakable, ignore fire, lava, cactus and explosions, never despawn, and come back from the void (to the thrower's spawn if they're online, otherwise to the surface).
+- They **drop on death** like any item and work fully for whoever holds them. The lore always shows who first claimed it and when.
+- `/mythical reset` destroys the old copy the moment anyone sees it, so there's never more than one live copy.
+- Turning `enable-mythical-weapons` off keeps the weapons' stats but turns off their abilities, and the Altar won't make new ones.
+
+**Config:** the two toggles are at the very top of `config.yml`. Damage, cooldowns, ranges and durations per weapon are under `mythics.weapons.<weapon>`, with global `ability-damage-multiplier` and `cooldown-multiplier`. The 4x4 recipes are under `altar-recipes:`. Claims are saved in `plugins/Warseals/mythics.yml`. All the text is in `plugins/Warseals/lang/en_us.yml`.
+
 ## Commands & permissions
 
 | Command | Permission | |
@@ -132,11 +161,14 @@ Every seal and trim also has one grinding or survival perk. A seal's perk works 
 | `/sealadmin settier <player> <squire\|knight\|champion>` | `warseals.admin` | |
 | `/sealadmin setvalor <player> <n>` | `warseals.admin` | |
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
-| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution` |
+| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution`, `warheart`, `altar` |
 | `/trim` / `trim info` / `codex` / `keys` | `warseals.use` | Your trim page / in chat / all trims / keybinds |
 | `/exchange` (or `/trim exchange`) | `warseals.use` | Shaper's Exchange menu |
 | `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full enchanted diamond set with that trim |
 | `/sealadmin reload` | `warseals.admin` | |
+| `/mythical list` | `warseals.admin` | Who has claimed each Mythical Weapon, and when |
+| `/mythical reset <weapon\|all>` | `warseals.admin` | Frees a weapon to be forged again; the old copy shatters |
+| `/mythical give <player> <weapon>` | `warseals.admin` | Records a claim for that player and gives the weapon |
 | — | `warseals.bypass.cooldown` (default: nobody) | Ignore cooldowns |
 
 ## Progression
