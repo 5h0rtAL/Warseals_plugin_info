@@ -90,6 +90,8 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new dev.warseals.perk.SentryBow(this), this);
         pm.registerEvents(new dev.warseals.trim.OwnerTags(this), this);
         exchange = new dev.warseals.perk.Exchange(this);
+        mythics = new dev.warseals.mythic.MythicService(this);
+        pm.registerEvents(new dev.warseals.mythic.AltarBlocks(this), this);
         pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
@@ -195,6 +197,17 @@ public final class Warseals extends JavaPlugin {
             getLogger().info("Updated " + path + " in config.yml to the new default " + defaults.get(path) + ".");
             changed = true;
         }
+        // whole sections added in later versions: an older config.yml gets them copied in, comments and all
+        String[] added = {"mythics", "altar-recipes", "recipes.warheart", "recipes.altar"};
+        for (String path : added) {
+            if (c.contains(path, true) || defaults == null || !defaults.isConfigurationSection(path)) continue;
+            org.bukkit.configuration.ConfigurationSection fresh = defaults.getConfigurationSection(path);
+            for (String key : fresh.getKeys(true)) {
+                if (!fresh.isConfigurationSection(key)) c.set(path + "." + key, fresh.get(key));
+            }
+            getLogger().info("Added " + path + " to config.yml.");
+            changed = true;
+        }
         if (changed) saveConfig();
     }
 
@@ -205,6 +218,7 @@ public final class Warseals extends JavaPlugin {
         migrateConfig();
         cfg = new SealsConfig(getConfig(), getLogger());
         recipes.register(cfg);
+        if (mythics != null) mythics.reload();
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (cfg.sealsOn()) { store.refreshSeal(p); store.ensureSeal(p); }
@@ -213,6 +227,9 @@ public final class Warseals extends JavaPlugin {
     }
 
     private dev.warseals.perk.Exchange exchange;
+    private dev.warseals.mythic.MythicService mythics;
+
+    public dev.warseals.mythic.MythicService mythics() { return mythics; }
     public dev.warseals.perk.Exchange exchange() { return exchange; }
     public SealsConfig cfg() { return cfg; }
     public PlayerStore store() { return store; }

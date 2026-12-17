@@ -25,6 +25,11 @@ public class DepositMenu extends Menu {
         this.inputs = inputs;
     }
 
+    public DepositMenu(int rows, net.kyori.adventure.text.Component title, Set<Integer> inputs) {
+        super(rows, title);
+        this.inputs = inputs;
+    }
+
     public void onChange(Runnable r) { this.onChange = r; }
 
     public boolean isInput(int slot) { return inputs.contains(slot); }

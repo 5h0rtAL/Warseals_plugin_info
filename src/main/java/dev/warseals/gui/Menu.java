@@ -24,7 +24,11 @@ public class Menu implements InventoryHolder {
     private final Map<Integer, Consumer<InventoryClickEvent>> buttons = new HashMap<>();
 
     public Menu(int rows, String title) {
-        this.inventory = Bukkit.createInventory(this, rows * 9, Text.mm(title));
+        this(rows, Text.mm(title));
+    }
+
+    public Menu(int rows, Component title) {
+        this.inventory = Bukkit.createInventory(this, rows * 9, title);
     }
 
     @Override public Inventory getInventory() { return inventory; }

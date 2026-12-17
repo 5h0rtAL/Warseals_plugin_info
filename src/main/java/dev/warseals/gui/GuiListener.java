@@ -14,6 +14,7 @@ public final class GuiListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onClick(InventoryClickEvent e) {
         if (!(e.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
+        if (menu instanceof dev.warseals.mythic.AltarMenu am) { am.click(e); return; }
         boolean top = e.getClickedInventory() != null && e.getClickedInventory().equals(e.getView().getTopInventory());
         if (menu instanceof DepositMenu dm && dm.allow(e)) {
             later(dm::changed);
@@ -26,6 +27,7 @@ public final class GuiListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onDrag(InventoryDragEvent e) {
         if (!(e.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
+        if (menu instanceof dev.warseals.mythic.AltarMenu am) { am.drag(e); return; }
         if (menu instanceof DepositMenu dm && dm.allow(e)) { later(dm::changed); return; }
         e.setCancelled(true);
     }
