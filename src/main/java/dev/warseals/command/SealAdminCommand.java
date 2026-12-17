@@ -101,14 +101,9 @@ public final class SealAdminCommand implements TabExecutor {
                 }
                 Optional<MythicWeapon> weapon = MythicWeapon.parse(id);
                 if (weapon.isPresent()) {
-                    // Mythic weapons are claimed, not copied: a unique one can only be issued once.
-                    if (n != 1) { s.sendMessage(Text.msg("<red>Mythic weapons are given one at a time.")); return true; }
-                    if (plugin.cfg().mythicsUnique()) {
-                        Optional<String> holder = plugin.mythics().claimedBy(weapon.get());
-                        if (holder.isPresent()) { s.sendMessage(Text.msg("<red>" + weapon.get().id() + " is already claimed by " + holder.get() + ".")); return true; }
-                    }
-                    ValorService.giveOrDrop(t, plugin.mythics().claim(t, weapon.get()));
-                    done(s, "Gave the " + weapon.get().id() + " to " + t.getName());
+                    // Spares: any number can exist. Only crafting at the Altar is limited to one per weapon.
+                    for (int i = 0; i < Math.min(n, 64); i++) ValorService.giveOrDrop(t, plugin.mythics().spare(weapon.get()));
+                    done(s, "Gave " + Math.min(n, 64) + "x " + weapon.get().id() + " to " + t.getName());
                     return true;
                 }
                 s.sendMessage(Text.msg("<red>Unknown item " + id + ". Tab-complete for the list."));

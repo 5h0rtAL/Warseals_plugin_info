@@ -42,9 +42,12 @@ public final class MythicService {
     public ClaimStore claims() { return claims; }
     public ClaimBook book() { return claims.book(); }
 
-    /** The name of whoever holds this unique weapon, if anyone does. */
-    public java.util.Optional<String> claimedBy(MythicWeapon w) {
-        return book().claim(w.id()).map(ClaimBook.Claim::name);
+    /** An admin-issued spare: a working copy that doesn't claim the weapon, so crafting stays one-per-world. */
+    public ItemStack spare(MythicWeapon w) {
+        ClaimBook.Claim c = new ClaimBook.Claim(w.id(), new java.util.UUID(0, 0), "admin", System.currentTimeMillis(),
+                book().grantSpare(w.id()));
+        claims.save();
+        return MythicItems.create(cfg(), w, c);
     }
 
     /** Why this player can't forge this weapon right now, or empty when they can. */
