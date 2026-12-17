@@ -39,7 +39,10 @@ public final class Lang {
     }
 
     /** The raw MiniMessage string for a key (the key itself when it's missing everywhere). */
-    public static String raw(String key) { return text.getString(key, key); }
+    public static String raw(String key) {
+        String v = text.getString(key); // no explicit default here: that would skip the bundled copy's keys
+        return v == null ? key : v;
+    }
 
     public static List<String> rawList(String key) { return text.getStringList(key); }
 
