@@ -42,6 +42,11 @@ public final class MythicService {
     public ClaimStore claims() { return claims; }
     public ClaimBook book() { return claims.book(); }
 
+    /** The name of whoever holds this unique weapon, if anyone does. */
+    public java.util.Optional<String> claimedBy(MythicWeapon w) {
+        return book().claim(w.id()).map(ClaimBook.Claim::name);
+    }
+
     /** Why this player can't forge this weapon right now, or empty when they can. */
     public Optional<Component> checkCraft(Player p, MythicWeapon w) {
         Component weapon = MythicItems.name(w);
