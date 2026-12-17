@@ -91,7 +91,7 @@ public final class AbilityService {
                 combatNotice(p);
                 if (noticeUntil.getOrDefault(p.getUniqueId(), 0L) > now) continue;
                 boolean seal = plugin.cfg().sealsOn() && plugin.store().sealInOffhand(p);
-                String trim = plugin.trims().hud(p);
+                String trim = joinHud(plugin.mythicPowers().hud(p), plugin.trims().hud(p));
                 long mark = plugin.combat().markRemainingMillis(p);
                 if (!seal) {
                     String combat = mark > 0 && plugin.cfg().combatTimerShown() ? "<red>⚔ Combat " + seconds(mark) + "s" : null;
@@ -103,6 +103,11 @@ public final class AbilityService {
                 p.sendActionBar(trim == null ? bar : bar.append(Text.mm(" <dark_gray>| " + trim)));
             }
         }, 20, 10);
+    }
+
+    private static String joinHud(String a, String b) {
+        if (a == null) return b;
+        return b == null ? a : a + " <dark_gray>| " + b;
     }
 
     private final java.util.Set<java.util.UUID> inCombat = new java.util.HashSet<>();

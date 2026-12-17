@@ -94,6 +94,8 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new dev.warseals.mythic.AltarBlocks(this), this);
         mythicGuard = new dev.warseals.mythic.MythicGuard(this);
         pm.registerEvents(mythicGuard, this);
+        mythicPowers = new dev.warseals.mythic.MythicPowers(this);
+        pm.registerEvents(mythicPowers, this);
         pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
@@ -236,6 +238,8 @@ public final class Warseals extends JavaPlugin {
     public dev.warseals.mythic.MythicService mythics() { return mythics; }
     private dev.warseals.mythic.MythicGuard mythicGuard;
     public dev.warseals.mythic.MythicGuard mythicGuard() { return mythicGuard; }
+    private dev.warseals.mythic.MythicPowers mythicPowers;
+    public dev.warseals.mythic.MythicPowers mythicPowers() { return mythicPowers; }
     public dev.warseals.perk.Exchange exchange() { return exchange; }
     public SealsConfig cfg() { return cfg; }
     public PlayerStore store() { return store; }
