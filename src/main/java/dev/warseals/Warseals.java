@@ -57,6 +57,7 @@ public final class Warseals extends JavaPlugin {
         Keys.init(this);
         dev.warseals.lang.Lang.init(this);
         cfg = new SealsConfig(getConfig(), getLogger());
+        dev.warseals.fx.Particles.setRefined(cfg.visual("refined-particles"));
         store = new PlayerStore(() -> cfg);
         keybinds = new Keybinds(this);
         store.setKeyLabels((p, slot) -> keybinds.label(p, KeyAction.of(slot)));
@@ -223,6 +224,7 @@ public final class Warseals extends JavaPlugin {
         dev.warseals.lang.Lang.init(this);
         migrateConfig();
         cfg = new SealsConfig(getConfig(), getLogger());
+        dev.warseals.fx.Particles.setRefined(cfg.visual("refined-particles"));
         recipes.register(cfg);
         if (mythics != null) mythics.reload();
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();

@@ -299,6 +299,7 @@ perks:
 
 visuals:
   cast-flourish: true      # a ring and helix in the ability's colour whenever an ability fires
+  refined-particles: true  # extra sparkle, embers and mist layered on ability particles (off = vanilla particles only)
   ready-ping: true         # a soft chime and sparkle (only you see/hear it) when an ability comes off cooldown
 
 # ============================================================

@@ -17,7 +17,12 @@ public final class Particles {
     /** Hard cap on extra particles per call, so a big burst can't flood a client. */
     private static final int MAX_EXTRA = 48;
 
+    /** Off means only the vanilla particle is emitted, for servers whose players want fewer particles. */
+    private static volatile boolean refined = true;
+
     private Particles() { }
+
+    public static void setRefined(boolean on) { refined = on; }
 
     /** Where a spawned particle goes: the whole world, or only one player. */
     @FunctionalInterface
@@ -69,7 +74,7 @@ public final class Particles {
     // ------------------------------------------------------------------ the refined layer
 
     private static void refine(Emit emit, Particle p, double x, double y, double z, int count, double dx, double dy, double dz, double speed, Object data) {
-        if (count <= 0) return;
+        if (!refined || count <= 0) return;
         switch (p) {
             case FLAME -> embers(emit, x, y, z, count, dx, dy, dz, 0.35, 0xFFC040, 0x5A1A00);
             case SOUL_FIRE_FLAME -> embers(emit, x, y, z, count, dx, dy, dz, 0.35, 0x8FF0FF, 0x1B3B5A);
@@ -122,7 +127,7 @@ public final class Particles {
     }
 
     /** Rounds a fractional expected count up or down at random, so the average matches but single points still work. */
-    private static int stochastic(double expected) {
+    static int stochastic(double expected) {
         double e = Math.min(MAX_EXTRA, expected);
         int base = (int) Math.floor(e);
         return base + (ThreadLocalRandom.current().nextDouble() < e - base ? 1 : 0);
