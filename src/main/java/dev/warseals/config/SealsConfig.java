@@ -125,6 +125,8 @@ public final class SealsConfig {
         }
         return cfg.getString("keybinds." + action, fallback);
     }
+    /** How many trims one armor trim smithing template applies before it's used up (1 = vanilla). */
+    public int trimTemplateUses() { return Math.max(1, cfg.getInt("trims.template-uses", 4)); }
     public int trimPiecesNeeded() { return Math.max(1, Math.min(4, cfg.getInt("trims.pieces-needed", 4))); }
     public boolean trimFlag(dev.warseals.trim.TrimType t, String key, boolean def) { return cfg.getBoolean("trims." + t.id() + "." + key, def); }
     public java.util.List<String> trimList(dev.warseals.trim.TrimType t, String key) { return cfg.getStringList("trims." + t.id() + "." + key); }

@@ -325,6 +325,7 @@ keybinds:
 # ============================================================
 trims:
   pieces-needed: 4         # matching trimmed pieces needed (4 = full set)
+  template-uses: 4         # trims one armor trim smithing template applies before it's used up (1 = vanilla)
   admin-kit-loadout: true  # clicking a trim in /sealadmin also fills the inventory with the PvP loadout
   # "effects" lists are permanent potion effects: "<effect>:<level>" (level 1 = I)
 

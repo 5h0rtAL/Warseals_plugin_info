@@ -34,6 +34,8 @@ With `resource-pack.self-host: true` (the default), the plugin serves its bundle
 
 Besides seals, the plugin adds **18 armor-trim powers**. Wear a full set of armor (all 4 pieces) carrying the same trim pattern, in any material, and you get that trim's passives and one ability. Press **Shift+Q** (drop while sneaking) to cast it; the item in your hand is not dropped. Shift+Q needs an item in your hand, because with an empty hand the game sends the server nothing. Players who want an empty-hand key can pick **Shift+Jump** or **Double Shift** in Keybinds.
 
+One armor trim smithing template applies **4 trims** before it's used up, enough for a full set. Its lore shows the uses left (`Uses left: 3/4`), and an untouched template has no tag, so templates from loot still stack. Change the number with `trims.template-uses` in `config.yml` (`1` is vanilla).
+
 `mode` at the top of `config.yml` picks what the server runs: `both` (default), `seals` or `trims`. Every number below, plus the cooldowns, is in the `trims:` section of `config.yml`, and each trim can be turned off on its own.
 
 | Trim | Passives | Ability (cooldown) |
