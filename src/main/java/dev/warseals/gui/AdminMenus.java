@@ -23,10 +23,7 @@ import java.util.function.Consumer;
 /** The /sealadmin menu: player list, per-player panel, item giver. */
 public final class AdminMenus {
     private static final String PERM = "warseals.admin";
-    /** Top-right slot (row 0, column 8) is reserved for the Gravebreaker trigger. */
-    private static final int SECRET_SLOT = 8;
-    /** Slots 1-7 and 9-44 hold player heads: 43 per page. */
-    private static final int PAGE_SIZE = 43;
+    private static final int PAGE_SIZE = 44;
     private final Warseals plugin;
 
     public AdminMenus(Warseals plugin) { this.plugin = plugin; }
@@ -47,16 +44,10 @@ public final class AdminMenus {
         int pages = Math.max(1, (players.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         int pg = Math.max(0, Math.min(page, pages - 1));
         Menu m = new Menu(6, "<dark_red>Warseals Admin <dark_gray>(" + (pg + 1) + "/" + pages + ")");
-        // The top-right corner looks like plain filler. Clicking it hands the admin the Gravebreaker.
-        m.button(SECRET_SLOT, Menu.icon(Material.BLACK_STAINED_GLASS_PANE, " "), guarded(admin, () -> {
-            dev.warseals.data.ValorService.giveOrDrop(admin, dev.warseals.secret.SecretBlade.create());
-            admin.sendMessage(Text.msg("<gold>The Gravebreaker is yours."));
-        }));
         for (int i = 0; i < PAGE_SIZE && pg * PAGE_SIZE + i < players.size(); i++) {
             Player t = players.get(pg * PAGE_SIZE + i);
             UUID id = t.getUniqueId();
-            int slot = i < SECRET_SLOT - 1 ? i + 1 : i + 2; // skip the trigger slot
-            m.button(slot, head(t, "<yellow>" + t.getName(), summary(t)), guarded(admin, () -> openPanel(admin, id)));
+            m.button(i + 1, head(t, "<yellow>" + t.getName(), summary(t)), guarded(admin, () -> openPanel(admin, id)));
         }
         if (pg > 0) m.button(48, Menu.icon(Material.ARROW, "<gray>Previous page"), guarded(admin, () -> openPlayers(admin, pg - 1)));
         if (pg < pages - 1) m.button(50, Menu.icon(Material.ARROW, "<gray>Next page"), guarded(admin, () -> openPlayers(admin, pg + 1)));

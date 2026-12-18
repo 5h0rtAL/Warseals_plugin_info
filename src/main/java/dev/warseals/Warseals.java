@@ -105,6 +105,7 @@ public final class Warseals extends JavaPlugin {
         bind("trim", new TrimCommand(this));
         bind("exchange", new TrimCommand(this));
         bind("mythical", new dev.warseals.command.MythicCommand(this));
+        bind("sexytime", new dev.warseals.command.SexyTimeCommand(this));
 
         // Players already online after a /reload.
         for (Player p : Bukkit.getOnlinePlayers()) { store.ensureSeal(p); trims.recompute(p); }
