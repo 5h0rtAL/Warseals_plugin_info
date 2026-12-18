@@ -566,62 +566,56 @@ def altar_gui():
 
 
 def gravebreaker_image():
-    """The Gravebreaker: a black hook-head with bevelled gold trim, riveted and gemmed, on a shaded banded
-    shaft with a gold-and-black counterweight. Same silhouette as before, with extra detail and an outline."""
+    """The Gravebreaker, redrawn from scratch as a scythe: an obsidian crescent blade with an ember cutting
+    edge, a bone-white haft wrapped in dark cord, and a skull pommel."""
     img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     px = img.load()
-    BLACK, DARK, SILVER, LIGHT, GOLD, GOLD_HI = (0x26, 0x26, 0x2A), (0x4A, 0x4A, 0x50), (0x8A, 0x8A, 0x90), (0xD8, 0xD4, 0xCC), (0xE8, 0xB0, 0x20), (0xFF, 0xD8, 0x50)
-    OUTLINE = (0x12, 0x12, 0x15)
-    d = ImageDraw.Draw(img)
+    OBSIDIAN_HI, OBSIDIAN, OBSIDIAN_LO = (0x4A, 0x4E, 0x5A), (0x2A, 0x2D, 0x36), (0x17, 0x18, 0x1E)
+    EMBER, EMBER_HI = (0xFF, 0x7A, 0x2A), (0xFF, 0xD2, 0x7A)
+    BONE, BONE_LO, BONE_HI = (0xE8, 0xDE, 0xC6), (0xA8, 0x9C, 0x84), (0xF8, 0xF2, 0xE2)
+    CORD, EYE, OUTLINE = (0x2A, 0x26, 0x24), (0x0E, 0x0E, 0x12), (0x08, 0x08, 0x0B)
 
     def put(x, y, c):
         if 0 <= x < 32 and 0 <= y < 32:
             px[x, y] = tuple(c) + (255,)
 
-    # Shaft: cylinder shading across 4 columns, banded every few rows.
-    col_shade = [0.55, 1.0, 1.15, 0.8]
-    for y in range(11, 27):
-        band = (y - 11) % 6
-        base = {0: BLACK, 1: DARK, 2: GOLD, 3: GOLD, 4: BLACK, 5: SILVER}[band]
-        for i, x in enumerate(range(14, 18)):
-            c = shade(base, col_shade[i]) if base != SILVER else shade(SILVER, col_shade[i] * 1.1)
-            put(x, y, c)
-        if band in (2, 3):  # gold bands get a bright top row
-            put(15, y, GOLD_HI if band == 2 else GOLD)
-    put(16, 16, LIGHT); put(16, 17, LIGHT); put(15, 18, LIGHT)  # silver shine on the shaft
-    put(13, 12, OUTLINE); put(18, 12, OUTLINE)
+    # Crescent blade: an arc centred on (20, 16), facing up-left. Edge = outer rim, spine = inner rim.
+    cx, cy = 20.0, 16.0
+    for y in range(0, 17):
+        for x in range(0, 21):
+            r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if 10.0 <= r <= 14.5:
+                if r >= 13.2:
+                    c = EMBER_HI if r >= 14.0 else EMBER
+                elif r <= 10.9:
+                    c = OBSIDIAN_LO
+                else:
+                    # Light catches the upper-left face, darkens toward the haft.
+                    t = (x - 6) / 14.0
+                    c = OBSIDIAN_HI if t < 0.35 else (OBSIDIAN if t < 0.75 else OBSIDIAN_LO)
+                put(x, y, c)
+    # A thin ember glint along the top of the edge.
+    for x, y in [(8, 9), (9, 8), (10, 7), (11, 6)]:
+        put(x, y, EMBER_HI)
 
-    # Hook head: black plate, gold bevel along the top, dark notch underneath.
-    d.polygon([(3, 10), (9, 6), (17, 6), (17, 12), (13, 13), (9, 11), (4, 14)], fill=BLACK + (255,))
-    d.polygon([(3, 10), (9, 6), (17, 6), (17, 8), (9, 8), (4, 11)], fill=GOLD + (255,))
-    d.line([(4, 10), (9, 6), (17, 6)], fill=GOLD_HI + (255,))           # bright top edge
-    d.line([(4, 14), (9, 11), (13, 13), (17, 12)], fill=shade(BLACK, 0.45) + (255,))  # shadow edge
-    d.line([(4, 11), (9, 8), (17, 8)], fill=shade(GOLD, 0.7) + (255,))  # gold seam
-    # Fang notch cut into the plate.
-    d.polygon([(7, 13), (9, 10), (11, 13)], fill=DARK + (255,))
-    put(8, 12, LIGHT); put(10, 12, LIGHT)
-    # Gem set in the plate: gold diamond with a highlight.
-    d.polygon([(12, 9), (14, 8), (15, 10), (13, 11)], fill=GOLD + (255,))
-    put(13, 9, GOLD_HI); put(12, 10, GOLD_HI)
-    # Rivets.
-    for rx, ry in [(5, 12), (7, 9), (15, 13), (16, 9)]:
-        put(rx, ry, LIGHT)
-    # Blade spike top-right.
-    d.polygon([(17, 3), (21, 1), (22, 5), (17, 7)], fill=GOLD + (255,))
-    d.line([(17, 3), (21, 1), (22, 5)], fill=GOLD_HI + (255,))
-    d.line([(17, 7), (22, 5)], fill=shade(GOLD, 0.6) + (255,))
-    put(20, 2, LIGHT)
+    # Haft: bone with a shaded left side, dark cord wraps, and an ember ring at the grip.
+    for y in range(2, 30):
+        put(19, y, BONE_LO)
+        put(20, y, BONE)
+        put(21, y, BONE_HI if y % 3 else BONE)
+    for y in (5, 16, 19, 20, 25):
+        for x in (19, 20, 21):
+            put(x, y, CORD)
+    put(20, 22, EMBER); put(20, 23, EMBER)
 
-    # Counterweight: black block with gold rim and a diamond inset.
-    d.polygon([(11, 26), (21, 26), (22, 31), (10, 31)], fill=BLACK + (255,))
-    d.rectangle([10, 26, 21, 27], fill=GOLD + (255,))
-    d.line([(10, 27), (10, 31)], fill=shade(GOLD, 0.7) + (255,))
-    d.line([(22, 27), (22, 31)], fill=shade(GOLD, 0.7) + (255,))
-    d.polygon([(15, 28), (17, 28), (17, 30), (15, 30)], fill=GOLD + (255,))
-    put(15, 28, GOLD_HI); put(16, 28, GOLD_HI)
-    put(12, 29, DARK); put(20, 29, DARK)
+    # Skull pommel at the bottom of the haft.
+    for x, y in [(18, 30), (19, 30), (20, 30), (21, 30), (22, 30),
+                 (18, 31), (19, 31), (20, 31), (21, 31), (22, 31), (19, 29), (21, 29)]:
+        put(x, y, BONE)
+    put(19, 30, EYE); put(21, 30, EYE)
+    put(20, 31, BONE_LO)
 
-    # One-pixel dark outline where the item meets transparency, for a crisp silhouette.
+    # Dark outline wherever the art meets transparency.
     outline = Image.new("RGBA", img.size, (0, 0, 0, 0))
     op = outline.load()
     for y in range(32):
@@ -632,8 +626,7 @@ def gravebreaker_image():
                     if 0 <= nx < 32 and 0 <= ny < 32 and px[nx, ny][3] > 0:
                         op[x, y] = OUTLINE + (255,)
                         break
-    img = Image.alpha_composite(img, outline)
-    return img
+    return Image.alpha_composite(img, outline)
 
 
 def write_mythics():
