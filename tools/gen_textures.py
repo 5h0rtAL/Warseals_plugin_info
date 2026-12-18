@@ -4,6 +4,7 @@ Run from the project root:  python3 tools/gen_textures.py
 Writes into resourcepack/. Requires Pillow.
 """
 import json
+import math
 import os
 from PIL import Image, ImageDraw
 
@@ -217,7 +218,6 @@ def write_item(name, img, parent="minecraft:item/generated"):
 
 # ---------------------------------------------------------------- Mythical Weapons (32x32)
 
-import math
 
 S2 = math.sqrt(2)
 
@@ -566,54 +566,81 @@ def altar_gui():
 
 
 def gravebreaker_image():
-    """The Gravebreaker, redrawn from scratch as a scythe: an obsidian crescent blade with an ember cutting
-    edge, a bone-white haft wrapped in dark cord, and a skull pommel."""
+    """The Gravebreaker: an obsidian crescent scythe. Faceted blade with serrated spine, runic notches and an
+    ember cutting edge; bone haft with grain, brass ferrules and cord wraps; skull pommel with ember eyes."""
     img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     px = img.load()
-    OBSIDIAN_HI, OBSIDIAN, OBSIDIAN_LO = (0x4A, 0x4E, 0x5A), (0x2A, 0x2D, 0x36), (0x17, 0x18, 0x1E)
-    EMBER, EMBER_HI = (0xFF, 0x7A, 0x2A), (0xFF, 0xD2, 0x7A)
-    BONE, BONE_LO, BONE_HI = (0xE8, 0xDE, 0xC6), (0xA8, 0x9C, 0x84), (0xF8, 0xF2, 0xE2)
-    CORD, EYE, OUTLINE = (0x2A, 0x26, 0x24), (0x0E, 0x0E, 0x12), (0x08, 0x08, 0x0B)
+    OBS_HI, OBS, OBS_MID, OBS_LO = (0x58, 0x5C, 0x6A), (0x3A, 0x3E, 0x4A), (0x2A, 0x2D, 0x36), (0x17, 0x18, 0x1E)
+    EMBER, EMBER_HI, EMBER_DIM = (0xFF, 0x7A, 0x2A), (0xFF, 0xD2, 0x7A), (0xC2, 0x4E, 0x16)
+    BONE, BONE_LO, BONE_HI, BONE_DARK = (0xE8, 0xDE, 0xC6), (0xA8, 0x9C, 0x84), (0xF8, 0xF2, 0xE2), (0x7A, 0x70, 0x5C)
+    BRASS, BRASS_HI, BRASS_LO = (0xC8, 0xA2, 0x4A), (0xF0, 0xD8, 0x8A), (0x7E, 0x62, 0x28)
+    CORD, EYE, OUTLINE = (0x2A, 0x26, 0x24), (0x0A, 0x0A, 0x0E), (0x08, 0x08, 0x0B)
 
     def put(x, y, c):
         if 0 <= x < 32 and 0 <= y < 32:
             px[x, y] = tuple(c) + (255,)
 
-    # Crescent blade: an arc centred on (20, 16), facing up-left. Edge = outer rim, spine = inner rim.
+    # Crescent blade centred on (20, 16), curling from the top of the haft down to the left.
     cx, cy = 20.0, 16.0
     for y in range(0, 17):
         for x in range(0, 21):
             r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if 10.0 <= r <= 14.5:
-                if r >= 13.2:
-                    c = EMBER_HI if r >= 14.0 else EMBER
-                elif r <= 10.9:
-                    c = OBSIDIAN_LO
-                else:
-                    # Light catches the upper-left face, darkens toward the haft.
-                    t = (x - 6) / 14.0
-                    c = OBSIDIAN_HI if t < 0.35 else (OBSIDIAN if t < 0.75 else OBSIDIAN_LO)
-                put(x, y, c)
-    # A thin ember glint along the top of the edge.
+            if not (10.0 <= r <= 14.5):
+                continue
+            # Angle from the centre, 0 at the top end of the blade, 1 at the left tip.
+            ang = math.atan2(cy - y, cx - x) / (math.pi / 2)
+            if r >= 13.9:
+                c = EMBER_HI
+            elif r >= 13.1:
+                c = EMBER if (x + y) % 3 else EMBER_DIM
+            elif r <= 10.9:
+                # Serrated spine: alternating teeth.
+                c = OBS_HI if (x + y) % 2 == 0 else OBS_LO
+            else:
+                # Three facets across the blade body, lit from the upper left.
+                c = OBS_HI if ang < 0.35 else (OBS if ang < 0.7 else OBS_MID)
+            put(x, y, c)
+    # Runic notches cut into the blade body.
+    for x, y in [(12, 11), (13, 10), (13, 12), (11, 13)]:
+        put(x, y, BONE_LO)
+    put(12, 12, EMBER)
+    # Glints on the upper edge.
     for x, y in [(8, 9), (9, 8), (10, 7), (11, 6)]:
         put(x, y, EMBER_HI)
 
-    # Haft: bone with a shaded left side, dark cord wraps, and an ember ring at the grip.
+    # Haft: bone, shaded left to right, with a few grain specks.
     for y in range(2, 30):
         put(19, y, BONE_LO)
         put(20, y, BONE)
-        put(21, y, BONE_HI if y % 3 else BONE)
-    for y in (5, 16, 19, 20, 25):
+        put(21, y, BONE_HI if y % 4 else BONE)
+    for y, x in [(9, 20), (13, 19), (21, 20), (24, 21), (28, 20)]:
+        put(x, y, BONE_DARK)
+    # Brass ferrules at the top of the haft and below the grip.
+    for y in (2, 3):
+        for x in (18, 19, 20, 21, 22):
+            put(x, y, BRASS)
+    put(19, 2, BRASS_HI); put(21, 3, BRASS_LO)
+    for x in (18, 19, 20, 21, 22):
+        put(x, 26, BRASS_LO if x % 2 else BRASS)
+    # Cord wraps with a diagonal weave and an ember bead.
+    for y in (5, 15, 18, 19, 22):
         for x in (19, 20, 21):
-            put(x, y, CORD)
-    put(20, 22, EMBER); put(20, 23, EMBER)
+            put(x, y, CORD if (x + y) % 2 else OUTLINE)
+    put(20, 16, EMBER); put(20, 17, EMBER_DIM)
 
-    # Skull pommel at the bottom of the haft.
-    for x, y in [(18, 30), (19, 30), (20, 30), (21, 30), (22, 30),
-                 (18, 31), (19, 31), (20, 31), (21, 31), (22, 31), (19, 29), (21, 29)]:
+    # Skull pommel: a rounded cap with ember eyes and a toothed jaw.
+    for x, y in [(18, 28), (19, 28), (20, 28), (21, 28), (22, 28),
+                 (17, 29), (18, 29), (19, 29), (20, 29), (21, 29), (22, 29), (23, 29),
+                 (18, 30), (19, 30), (20, 30), (21, 30), (22, 30),
+                 (19, 31), (20, 31), (21, 31)]:
         put(x, y, BONE)
-    put(19, 30, EYE); put(21, 30, EYE)
-    put(20, 31, BONE_LO)
+    put(18, 29, BONE_HI); put(19, 28, BONE_HI)
+    put(18, 29, EYE); put(22, 29, EYE)
+    put(18, 29, EMBER_DIM)
+    put(22, 29, EMBER_DIM)
+    for x in (19, 21):
+        put(x, 31, BONE_DARK)
+    put(20, 31, EYE)
 
     # Dark outline wherever the art meets transparency.
     outline = Image.new("RGBA", img.size, (0, 0, 0, 0))
