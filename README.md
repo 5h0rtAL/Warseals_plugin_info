@@ -17,9 +17,9 @@ The full design is in `docs/superpowers/specs/2026-12-06-warseals-design.md`.
 
 ## Install
 
-Ready-built files are in [`dist/`](dist): `warseals-1.1.4.jar` and `Warseals-ResourcePack.zip` (SHA-1 `2f543705e50339cd15514ffc31b1e048f9e9d0a5`).
+Ready-built files are in [`dist/`](dist): `warseals-1.1.5.jar` and `Warseals-ResourcePack.zip` (SHA-1 `3cafa5f321fe45610255c87c17d07f4a40f504b6`).
 
-1. Put `warseals-1.1.4.jar` in your server's `plugins/` folder and start the server once.
+1. Put `warseals-1.1.5.jar` in your server's `plugins/` folder and start the server once.
 2. That's it: by default the plugin serves its own resource pack on port 8163 (allow it through your firewall). To host the pack elsewhere instead, set `resource-pack.self-host: false` plus `url` and `sha1` in `plugins/Warseals/config.yml`, then run `/sealadmin reload`.
 
 Without the pack, seals show up as amethyst shards and scrolls as paper. Everything still works.
@@ -203,7 +203,7 @@ Requires Java 21.
 gradle build
 ```
 
-This produces `build/libs/warseals-1.1.4.jar` and `build/resourcepack/Warseals-ResourcePack.zip`, and prints the pack's SHA-1. To regenerate textures after editing `tools/gen_textures.py` (needs Pillow):
+This produces `build/libs/warseals-1.1.5.jar` and `build/resourcepack/Warseals-ResourcePack.zip`, and prints the pack's SHA-1. To regenerate textures after editing `tools/gen_textures.py` (needs Pillow):
 
 ```bash
 python3 tools/gen_textures.py

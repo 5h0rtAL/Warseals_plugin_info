@@ -653,9 +653,7 @@ def gravebreaker_image():
                     if 0 <= nx < 32 and 0 <= ny < 32 and px[nx, ny][3] > 0:
                         op[x, y] = OUTLINE + (255,)
                         break
-    img = Image.alpha_composite(img, outline)
-    # Chunky pixel-art finish: sample at 16x16 and scale back to 32x32, so each pixel is a 2x2 block.
-    return img.resize((16, 16), Image.NEAREST).resize((32, 32), Image.NEAREST)
+    return Image.alpha_composite(img, outline)
 
 
 def write_mythics():
