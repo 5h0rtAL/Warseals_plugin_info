@@ -566,25 +566,73 @@ def altar_gui():
 
 
 def gravebreaker_image():
-    """The secret blade: a black hook-head with gold trim and a silver fang notch, on a banded shaft, weighted with a gold counterweight."""
+    """The Gravebreaker: a black hook-head with bevelled gold trim, riveted and gemmed, on a shaded banded
+    shaft with a gold-and-black counterweight. Same silhouette as before, with extra detail and an outline."""
     img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
+    px = img.load()
     BLACK, DARK, SILVER, LIGHT, GOLD, GOLD_HI = (0x26, 0x26, 0x2A), (0x4A, 0x4A, 0x50), (0x8A, 0x8A, 0x90), (0xD8, 0xD4, 0xCC), (0xE8, 0xB0, 0x20), (0xFF, 0xD8, 0x50)
-    bands = [BLACK, DARK, GOLD, GOLD, BLACK, SILVER]
+    OUTLINE = (0x12, 0x12, 0x15)
+    d = ImageDraw.Draw(img)
+
+    def put(x, y, c):
+        if 0 <= x < 32 and 0 <= y < 32:
+            px[x, y] = tuple(c) + (255,)
+
+    # Shaft: cylinder shading across 4 columns, banded every few rows.
+    col_shade = [0.55, 1.0, 1.15, 0.8]
     for y in range(11, 27):
-        c = bands[(y - 11) % 6]
-        d.line([(14, y), (17, y)], fill=c + (255,))
-        d.point((14, y), fill=shade(c, 0.75) + (255,))
-    # hook head, top-left
+        band = (y - 11) % 6
+        base = {0: BLACK, 1: DARK, 2: GOLD, 3: GOLD, 4: BLACK, 5: SILVER}[band]
+        for i, x in enumerate(range(14, 18)):
+            c = shade(base, col_shade[i]) if base != SILVER else shade(SILVER, col_shade[i] * 1.1)
+            put(x, y, c)
+        if band in (2, 3):  # gold bands get a bright top row
+            put(15, y, GOLD_HI if band == 2 else GOLD)
+    put(16, 16, LIGHT); put(16, 17, LIGHT); put(15, 18, LIGHT)  # silver shine on the shaft
+    put(13, 12, OUTLINE); put(18, 12, OUTLINE)
+
+    # Hook head: black plate, gold bevel along the top, dark notch underneath.
     d.polygon([(3, 10), (9, 6), (17, 6), (17, 12), (13, 13), (9, 11), (4, 14)], fill=BLACK + (255,))
     d.polygon([(3, 10), (9, 6), (17, 6), (17, 8), (9, 8), (4, 11)], fill=GOLD + (255,))
+    d.line([(4, 10), (9, 6), (17, 6)], fill=GOLD_HI + (255,))           # bright top edge
+    d.line([(4, 14), (9, 11), (13, 13), (17, 12)], fill=shade(BLACK, 0.45) + (255,))  # shadow edge
+    d.line([(4, 11), (9, 8), (17, 8)], fill=shade(GOLD, 0.7) + (255,))  # gold seam
+    # Fang notch cut into the plate.
+    d.polygon([(7, 13), (9, 10), (11, 13)], fill=DARK + (255,))
+    put(8, 12, LIGHT); put(10, 12, LIGHT)
+    # Gem set in the plate: gold diamond with a highlight.
+    d.polygon([(12, 9), (14, 8), (15, 10), (13, 11)], fill=GOLD + (255,))
+    put(13, 9, GOLD_HI); put(12, 10, GOLD_HI)
+    # Rivets.
+    for rx, ry in [(5, 12), (7, 9), (15, 13), (16, 9)]:
+        put(rx, ry, LIGHT)
+    # Blade spike top-right.
     d.polygon([(17, 3), (21, 1), (22, 5), (17, 7)], fill=GOLD + (255,))
-    d.rectangle([7, 13, 8, 15], fill=LIGHT + (255,))
-    d.rectangle([10, 13, 11, 15], fill=LIGHT + (255,))
-    # counterweight, bottom
+    d.line([(17, 3), (21, 1), (22, 5)], fill=GOLD_HI + (255,))
+    d.line([(17, 7), (22, 5)], fill=shade(GOLD, 0.6) + (255,))
+    put(20, 2, LIGHT)
+
+    # Counterweight: black block with gold rim and a diamond inset.
     d.polygon([(11, 26), (21, 26), (22, 31), (10, 31)], fill=BLACK + (255,))
     d.rectangle([10, 26, 21, 27], fill=GOLD + (255,))
-    d.rectangle([15, 28, 16, 29], fill=GOLD_HI + (255,))
+    d.line([(10, 27), (10, 31)], fill=shade(GOLD, 0.7) + (255,))
+    d.line([(22, 27), (22, 31)], fill=shade(GOLD, 0.7) + (255,))
+    d.polygon([(15, 28), (17, 28), (17, 30), (15, 30)], fill=GOLD + (255,))
+    put(15, 28, GOLD_HI); put(16, 28, GOLD_HI)
+    put(12, 29, DARK); put(20, 29, DARK)
+
+    # One-pixel dark outline where the item meets transparency, for a crisp silhouette.
+    outline = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    op = outline.load()
+    for y in range(32):
+        for x in range(32):
+            if px[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < 32 and 0 <= ny < 32 and px[nx, ny][3] > 0:
+                        op[x, y] = OUTLINE + (255,)
+                        break
+    img = Image.alpha_composite(img, outline)
     return img
 
 
