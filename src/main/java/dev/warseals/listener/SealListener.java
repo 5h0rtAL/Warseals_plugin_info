@@ -57,7 +57,18 @@ public final class SealListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        boolean had = plugin.store().hasSeal(p);
         plugin.store().ensureSeal(p);
+        if (plugin.cfg().sealsOn()) {
+            if (!had && plugin.store().hasSeal(p)) {
+                // First join after /sealed start: show which seal they got once they've loaded in.
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (p.isOnline()) dev.warseals.command.SealedCommand.announce(p, plugin.store().type(p));
+                }, 60L);
+            } else if (!plugin.startState().started() && p.hasPermission("warseals.admin")) {
+                p.sendMessage(Text.msg("<yellow>Seals haven't been handed out yet. <gray>Run <white>/sealed start<gray> to give everyone a random seal."));
+            }
+        }
         plugin.recipes().discover(p);
         sendPack(p);
     }

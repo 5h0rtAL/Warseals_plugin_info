@@ -49,6 +49,7 @@ public final class Warseals extends JavaPlugin {
     private ResourcePackHost packHost;
     private TrimService trims;
     private Keybinds keybinds;
+    private dev.warseals.data.StartState startState;
 
     @Override
     public void onEnable() {
@@ -59,7 +60,9 @@ public final class Warseals extends JavaPlugin {
         dev.warseals.lang.Lang.init(this);
         cfg = new SealsConfig(getConfig(), getLogger());
         dev.warseals.fx.Particles.setRefined(cfg.visual("refined-particles"));
+        startState = new dev.warseals.data.StartState(this);
         store = new PlayerStore(() -> cfg);
+        store.setStarted(startState::started);
         keybinds = new Keybinds(this);
         store.setKeyLabels((p, slot) -> keybinds.label(p, KeyAction.of(slot)));
         combat = new CombatService(() -> cfg, store);
@@ -104,6 +107,7 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new KeybindListener(this), this);
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
+        bind("sealed", new dev.warseals.command.SealedCommand(this));
         bind("trim", new TrimCommand(this));
         bind("exchange", new TrimCommand(this));
         bind("mythical", new dev.warseals.command.MythicCommand(this));
@@ -276,4 +280,5 @@ public final class Warseals extends JavaPlugin {
     public ResourcePackHost packHost() { return packHost; }
     public TrimService trims() { return trims; }
     public Keybinds keybinds() { return keybinds; }
+    public dev.warseals.data.StartState startState() { return startState; }
 }
