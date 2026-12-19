@@ -179,6 +179,8 @@ The Altar also crafts every normal 3x3 recipe. `/seal` → Recipes shows the War
 |---|---|---|
 | `/seal` | `warseals.use` (default: everyone) | Opens the menu |
 | `/seal info` / `withdraw [n]` / `codex` / `recipes` / `trims` / `keys` | `warseals.use` | |
+| `/sealed start` | `warseals.admin` | Hands out the seals: everyone online gets a fresh random seal (Squire, starting Valor), and every player joining for the first time after that gets one too. Until you run it, nobody new gets a seal. |
+| `/sealed stop` / `status` | `warseals.admin` | `stop` pauses handing seals to new players (existing seals stay); `status` shows whether seals have started |
 | `/sealadmin` | `warseals.admin` (default: op) | Opens the admin menu |
 | `/sealadmin give <player> <seal> [tier]` | `warseals.admin` | Also works from console |
 | `/sealadmin settier <player> <squire\|knight\|champion>` | `warseals.admin` | |

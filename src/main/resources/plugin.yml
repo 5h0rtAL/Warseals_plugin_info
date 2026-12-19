@@ -30,6 +30,10 @@ commands:
     description: Admin only. Gives you the Gravebreaker.
     usage: /sexytime
     permission: warseals.admin
+  sealed:
+    description: Admin. /sealed start gives everyone online a random seal, and every new player after that.
+    usage: /sealed start | stop | status
+    permission: warseals.admin
   sealadmin:
     description: Open the Warseals admin menu, or manage seals from console.
     usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|recipes|reload]

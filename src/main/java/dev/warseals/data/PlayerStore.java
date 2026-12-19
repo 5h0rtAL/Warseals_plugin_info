@@ -29,7 +29,12 @@ public final class PlayerStore {
     private java.util.function.BiFunction<Player, AbilitySlot, String> keyLabel =
             (p, slot) -> slot == AbilitySlot.PRIMARY ? "F" : "Shift+F";
 
+    private java.util.function.BooleanSupplier started = () -> true;
+
     public PlayerStore(Supplier<SealsConfig> config) { this.config = config; }
+
+    /** Whether seals have been handed out (/sealed start). Before that, nobody new is given a seal. */
+    public void setStarted(java.util.function.BooleanSupplier started) { this.started = started; }
 
     /** How the seal item names each ability's key for its owner. */
     public void setKeyLabels(java.util.function.BiFunction<Player, AbilitySlot, String> keyLabel) { this.keyLabel = keyLabel; }
@@ -76,17 +81,32 @@ public final class PlayerStore {
         return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
     }
 
-    /** First join: assign a random seal. Always: make sure exactly one valid seal item is carried. */
+    /**
+     * First join (once seals have started): assign a random seal.
+     * Always: make sure a player with a seal carries exactly one valid seal item.
+     */
     public void ensureSeal(Player p) {
         if (!config.get().sealsOn()) return;
-        PersistentDataContainer pdc = p.getPersistentDataContainer();
         if (!hasSeal(p)) {
-            pdc.set(Keys.PLAYER_TYPE, PersistentDataType.STRING, randomType(null).id());
-            pdc.set(Keys.PLAYER_TIER, PersistentDataType.INTEGER, Tier.SQUIRE.index());
-            pdc.set(Keys.PLAYER_VALOR, PersistentDataType.INTEGER, config.get().valorRules().start());
+            if (!started.getAsBoolean()) { sweep(p); return; }
+            assignFresh(p, randomType(null));
         }
         sweep(p);
         if (findOwnSealSlot(p) < 0) give(p, freshItem(p));
+    }
+
+    /** A brand-new seal: the given type at Squire rank with starting Valor, and the item in hand. */
+    public void startFresh(Player p, SealType type) {
+        assignFresh(p, type);
+        sweep(p);
+        refreshSeal(p);
+    }
+
+    private void assignFresh(Player p, SealType type) {
+        PersistentDataContainer pdc = p.getPersistentDataContainer();
+        pdc.set(Keys.PLAYER_TYPE, PersistentDataType.STRING, type.id());
+        pdc.set(Keys.PLAYER_TIER, PersistentDataType.INTEGER, Tier.SQUIRE.index());
+        pdc.set(Keys.PLAYER_VALOR, PersistentDataType.INTEGER, config.get().valorRules().start());
     }
 
     public ItemStack freshItem(Player p) {
@@ -96,6 +116,7 @@ public final class PlayerStore {
 
     /** Replace the carried seal with an up-to-date copy (type/tier/tarnish changed). */
     public void refreshSeal(Player p) {
+        if (!hasSeal(p)) return; // no seal yet (before /sealed start): nothing to show
         int slot = findOwnSealSlot(p);
         if (slot < 0) give(p, freshItem(p));
         else p.getInventory().setItem(slot, freshItem(p));

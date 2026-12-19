@@ -28,6 +28,10 @@ public final class SealCommand implements TabExecutor {
             return true;
         }
         String sub = args.length == 0 ? "menu" : args[0].toLowerCase();
+        if (!plugin.store().hasSeal(p) && !sub.equals("codex") && !sub.equals("recipes") && !sub.startsWith("key") && !sub.startsWith("trim")) {
+            p.sendMessage(Text.msg("<gray>The seals haven't been handed out yet. <white>/seal codex<gray> shows what each one does."));
+            return true;
+        }
         switch (sub) {
             case "menu" -> plugin.playerMenus().openMain(p);
             case "codex" -> plugin.playerMenus().openCodex(p);
