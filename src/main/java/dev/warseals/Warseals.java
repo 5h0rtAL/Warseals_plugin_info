@@ -225,6 +225,14 @@ public final class Warseals extends JavaPlugin {
             getLogger().info("Added " + path + " to config.yml.");
             changed = true;
         }
+        // single settings added in later versions: an older config.yml gets the default written in
+        String[] addedKeys = {"combat.ender-pearl-cooldown"};
+        for (String path : addedKeys) {
+            if (c.contains(path, true) || defaults == null || !defaults.contains(path)) continue;
+            c.set(path, defaults.get(path));
+            getLogger().info("Added " + path + " to config.yml.");
+            changed = true;
+        }
         if (changed) saveConfig();
     }
 

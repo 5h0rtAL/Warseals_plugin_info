@@ -2,7 +2,11 @@ package dev.warseals.listener;
 
 import dev.warseals.Warseals;
 import dev.warseals.item.Keys;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -14,6 +18,7 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class CombatListener implements Listener {
@@ -59,6 +64,24 @@ public final class CombatListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
         if (e.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL) plugin.passives().onTeleport(e.getPlayer());
+    }
+
+    /**
+     * Ender pearl cooldown from combat.ender-pearl-cooldown. Vanilla sets its own 1 second cooldown right
+     * after this event, so ours is applied a tick later to replace it. The Eye trim cancels the throw and
+     * sets its own cooldown, so cancelled throws are skipped.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPearlThrow(PlayerLaunchProjectileEvent e) {
+        if (!(e.getProjectile() instanceof EnderPearl)) return;
+        int ticks = (int) Math.round(plugin.cfg().enderPearlCooldown() * 20);
+        if (ticks == 20) return; // vanilla already does this
+        Player p = e.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!p.isOnline()) return;
+            p.setCooldown(Material.ENDER_PEARL, ticks);
+            p.setCooldown(new ItemStack(Material.ENDER_PEARL), ticks);
+        });
     }
 
     /** Debris never turns into blocks. */
