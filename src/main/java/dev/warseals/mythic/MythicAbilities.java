@@ -1,5 +1,6 @@
 package dev.warseals.mythic;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.combat.CombatService;
 import dev.warseals.combat.StatusService;
@@ -76,8 +77,8 @@ final class MythicAbilities {
             for (double a = -half; a <= half; a += Math.toRadians(8)) {
                 Vector v = dir.clone().rotateAroundY(a).multiply(d);
                 Location at = origin.clone().add(v).add(0, 0.4, 0);
-                world.spawnParticle(Particle.FLAME, at, 2, 0.15, 0.25, 0.15, 0.02);
-                if (step % 3 == 0) world.spawnParticle(Particle.LAVA, at, 1, 0.1, 0.1, 0.1, 0);
+                Particles.spawn(world, Particle.FLAME, at, 2, 0.15, 0.25, 0.15, 0.02);
+                if (step % 3 == 0) Particles.spawn(world, Particle.LAVA, at, 1, 0.1, 0.1, 0.1, 0);
             }
         });
         // burning ground along the middle of the cone
@@ -124,7 +125,8 @@ final class MythicAbilities {
                 if (t.isDead()) return;
                 fx().bolt(src, t.getEyeLocation(), rgb);
                 t.getWorld().strikeLightningEffect(t.getLocation());
-                t.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, t.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.2);
+                Particles.spawn(t.getWorld(), Particle.ELECTRIC_SPARK, t.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.2);
+                fx().spokes(t.getLocation().add(0, 1, 0), 0.9, 8, 0xFFFFFF, rgb, 4);
                 hurt(p, t, damage);
             }, delay);
         }
@@ -141,12 +143,12 @@ final class MythicAbilities {
         for (LivingEntity t : combat().enemiesNear(p, p.getLocation(), radius)) {
             hurt(p, t, damage);
             total += damage;
-            t.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, t.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0.1);
+            Particles.spawn(t.getWorld(), Particle.DAMAGE_INDICATOR, t.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0.1);
         }
         if (total > 0) {
             double max = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
             p.setHealth(Math.min(max, p.getHealth() + total * heal));
-            p.getWorld().spawnParticle(Particle.HEART, p.getLocation().add(0, 2, 0), 4, 0.4, 0.2, 0.4, 0);
+            Particles.spawn(p.getWorld(), Particle.HEART, p.getLocation().add(0, 2, 0), 4, 0.4, 0.2, 0.4, 0);
         }
         Location c = p.getLocation().add(0, 1, 0);
         int rgb = w.seal().color().value();
@@ -155,8 +157,8 @@ final class MythicAbilities {
             for (int k = 0; k < 6; k++) {
                 double a = a0 + k * Math.PI / 24;
                 Location at = c.clone().add(Math.cos(a) * radius * 0.8, 0, Math.sin(a) * radius * 0.8);
-                c.getWorld().spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
-                c.getWorld().spawnParticle(Particle.DUST, at, 3, 0.2, 0.2, 0.2, 0, Fx.dust(rgb, 1.4f));
+                Particles.spawn(c.getWorld(), Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
+                Particles.spawn(c.getWorld(), Particle.DUST, at, 3, 0.2, 0.2, 0.2, 0, Fx.dust(rgb, 1.4f));
             }
         });
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.6f);
@@ -179,8 +181,8 @@ final class MythicAbilities {
             Location at = origin.clone().add(dir.clone().multiply(step + 1));
             Block ground = world.getBlockAt(at.getBlockX(), at.getBlockY() - 1, at.getBlockZ());
             Material m = ground.getType().isSolid() ? ground.getType() : Material.DIRT;
-            world.spawnParticle(Particle.BLOCK, at.clone().add(0, 0.2, 0), 30, 0.5, 0.2, 0.5, 0.1, m.createBlockData());
-            world.spawnParticle(Particle.DUST, at.clone().add(0, 0.1, 0), 6, 0.4, 0.05, 0.4, 0, Fx.dust(w.seal().color().value(), 1.8f));
+            Particles.spawn(world, Particle.BLOCK, at.clone().add(0, 0.2, 0), 30, 0.5, 0.2, 0.5, 0.1, m.createBlockData());
+            Particles.spawn(world, Particle.DUST, at.clone().add(0, 0.1, 0), 6, 0.4, 0.05, 0.4, 0, Fx.dust(w.seal().color().value(), 1.8f));
             if (step % 2 == 0) world.playSound(at, Sound.BLOCK_DEEPSLATE_BREAK, 1f, 0.5f);
             for (LivingEntity t : combat().enemiesNear(p, at, width)) {
                 if (!hit.add(t.getUniqueId())) continue;
@@ -206,11 +208,12 @@ final class MythicAbilities {
         Vector look = t.getLocation().toVector().subtract(behind.toVector());
         behind.setDirection(look.lengthSquared() < 1e-6 ? facing : look);
         Location from = p.getLocation();
-        from.getWorld().spawnParticle(Particle.REVERSE_PORTAL, from.clone().add(0, 1, 0), 60, 0.3, 0.6, 0.3, 0.05);
-        from.getWorld().spawnParticle(Particle.SQUID_INK, from.clone().add(0, 1, 0), 15, 0.3, 0.5, 0.3, 0.02);
+        Particles.spawn(from.getWorld(), Particle.REVERSE_PORTAL, from.clone().add(0, 1, 0), 60, 0.3, 0.6, 0.3, 0.05);
+        Particles.spawn(from.getWorld(), Particle.SQUID_INK, from.clone().add(0, 1, 0), 15, 0.3, 0.5, 0.3, 0.02);
         p.teleport(behind);
         p.setFallDistance(0);
-        behind.getWorld().spawnParticle(Particle.REVERSE_PORTAL, behind.clone().add(0, 1, 0), 60, 0.3, 0.6, 0.3, 0.05);
+        Particles.spawn(behind.getWorld(), Particle.REVERSE_PORTAL, behind.clone().add(0, 1, 0), 60, 0.3, 0.6, 0.3, 0.05);
+        fx().spokes(behind.clone().add(0, 1, 0), 1.2, 10, 0xC9A0FF, 0x1A0A2E, 5);
         int invis = (int) (num(w, "invis-seconds", 3) * 20);
         p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, invis, 0, false, false, true));
         powers.armCrit(p, num(w, "crit-window", 3));
@@ -233,9 +236,10 @@ final class MythicAbilities {
             int pulse = i;
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 if (!p.isOnline()) return;
-                world.spawnParticle(Particle.SNOWFLAKE, center.clone().add(0, 1.5, 0), 80, radius * 0.6, 1.2, radius * 0.6, 0.02);
-                world.spawnParticle(Particle.WHITE_ASH, center.clone().add(0, 2, 0), 40, radius * 0.6, 1, radius * 0.6, 0);
+                Particles.spawn(world, Particle.SNOWFLAKE, center.clone().add(0, 1.5, 0), 80, radius * 0.6, 1.2, radius * 0.6, 0.02);
+                Particles.spawn(world, Particle.WHITE_ASH, center.clone().add(0, 2, 0), 40, radius * 0.6, 1, radius * 0.6, 0);
                 fx().ring(center.clone().add(0, 0.1, 0), radius, Fx.dust(0xBFEFFF, 1.5f));
+                fx().spokes(center.clone().add(0, 0.3, 0), radius, 18, 0xFFFFFF, 0xBFEFFF, 8);
                 for (LivingEntity t : combat().enemiesNear(p, center, radius)) {
                     t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 25, 1, false, true, true));
                     t.setFreezeTicks(Math.min(t.getMaxFreezeTicks() + 40, t.getFreezeTicks() + 30));
@@ -244,7 +248,7 @@ final class MythicAbilities {
                 if (pulse == pulses - 1) {
                     for (LivingEntity t : combat().enemiesNear(p, center, radius)) {
                         hurt(p, t, shatter);
-                        world.spawnParticle(Particle.BLOCK, t.getLocation().add(0, 1, 0), 40, 0.4, 0.6, 0.4, 0.1, Material.ICE.createBlockData());
+                        Particles.spawn(world, Particle.BLOCK, t.getLocation().add(0, 1, 0), 40, 0.4, 0.6, 0.4, 0.1, Material.ICE.createBlockData());
                         world.playSound(t.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.2f, 0.7f);
                     }
                 }
@@ -257,7 +261,7 @@ final class MythicAbilities {
     void skyrendImpact(Player thrower, Location at) {
         World world = at.getWorld();
         world.strikeLightningEffect(at);
-        world.spawnParticle(Particle.ELECTRIC_SPARK, at.clone().add(0, 0.5, 0), 40, 0.6, 0.4, 0.6, 0.3);
+        Particles.spawn(world, Particle.ELECTRIC_SPARK, at.clone().add(0, 0.5, 0), 40, 0.6, 0.4, 0.6, 0.3);
         if (thrower == null) return;
         for (Entity e : world.getNearbyEntities(at, 2, 2, 2)) {
             if (e instanceof LivingEntity le && e != thrower && combat().canHarm(thrower, le)) hurt(thrower, le, 3);

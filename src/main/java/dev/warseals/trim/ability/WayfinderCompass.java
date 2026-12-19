@@ -1,5 +1,6 @@
 package dev.warseals.trim.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.fx.Fx;
 import dev.warseals.gui.DepositMenu;
@@ -149,9 +150,9 @@ public final class WayfinderCompass {
         for (double s = 1.2; s <= reach; s += 0.6) {
             Location l = from.clone().add(n.clone().multiply(s));
             l.add(0, Math.sin(s * 0.9 + System.currentTimeMillis() / 150.0) * 0.08, 0);
-            p.spawnParticle(Particle.DUST, l, 1, 0, 0, 0, 0, s > reach - 1.3 ? amber : gold);
+            Particles.spawnFor(p, Particle.DUST, l, 1, 0, 0, 0, 0, s > reach - 1.3 ? amber : gold);
         }
-        p.spawnParticle(Particle.END_ROD, from.clone().add(n.clone().multiply(Math.min(reach, 3))), 1, 0, 0, 0, 0);
+        Particles.spawnFor(p, Particle.END_ROD, from.clone().add(n.clone().multiply(Math.min(reach, 3))), 1, 0, 0, 0, 0);
         double near = stat("near-distance");
         if (dist <= near && !t.warned) {
             t.warned = true;

@@ -1,5 +1,6 @@
 package dev.warseals.mythic;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.item.Keys;
 import dev.warseals.item.SpecialItem;
@@ -101,23 +102,25 @@ public final class AltarBlocks implements Listener {
     private static List<Entity> sigils(Block b) {
         String k = key(b);
         List<Entity> out = new ArrayList<>();
-        for (Entity e : b.getWorld().getNearbyEntities(b.getLocation().add(0.5, 1.2, 0.5), 1.5, 1.5, 1.5)) {
+        for (Entity e : b.getWorld().getNearbyEntities(b.getLocation().add(0.5, 0.5, 0.5), 1.5, 1.5, 1.5)) {
             if (e instanceof ItemDisplay && k.equals(e.getPersistentDataContainer().get(Keys.ALTAR_DISPLAY, PersistentDataType.STRING))) out.add(e);
         }
         return out;
     }
 
+    /** The pedestal model is drawn over the lodestone, filling its block, so the Altar reads as one carved piece. */
     private static void spawnSigil(Block b) {
-        Location at = b.getLocation().add(0.5, 1.35, 0.5);
+        Location at = b.getLocation().add(0.5, 0.5, 0.5);
         b.getWorld().spawn(at, ItemDisplay.class, d -> {
-            ItemStack icon = new ItemStack(Material.PAPER);
+            ItemStack icon = new ItemStack(Material.LODESTONE);
             ItemMeta meta = icon.getItemMeta();
             meta.setItemModel(Keys.model("altar_sigil"));
             meta.setEnchantmentGlintOverride(true);
             icon.setItemMeta(meta);
             d.setItemStack(icon);
-            d.setBillboard(Display.Billboard.VERTICAL);
-            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.7f, 0.7f, 0.7f), new AxisAngle4f()));
+            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            d.setBillboard(Display.Billboard.FIXED);
+            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1f, 1f, 1f), new AxisAngle4f()));
             d.setBrightness(new Display.Brightness(15, 15));
             d.addScoreboardTag(TAG);
             d.getPersistentDataContainer().set(Keys.ALTAR_DISPLAY, PersistentDataType.STRING, key(b));
@@ -132,8 +135,8 @@ public final class AltarBlocks implements Listener {
             if (!isAltar(b)) { loaded.remove(l); continue; }
             if (l.getWorld().getNearbyPlayers(l, 24).isEmpty()) continue;
             if (sigils(b).isEmpty()) spawnSigil(b);
-            l.getWorld().spawnParticle(Particle.ENCHANT, l.clone().add(0.5, 1.4, 0.5), 8, 0.4, 0.3, 0.4, 0.6);
-            l.getWorld().spawnParticle(Particle.END_ROD, l.clone().add(0.5, 1.35, 0.5), 1, 0.25, 0.25, 0.25, 0.005);
+            Particles.spawn(l.getWorld(), Particle.ENCHANT, l.clone().add(0.5, 1.15, 0.5), 8, 0.4, 0.3, 0.4, 0.6, null);
+            Particles.spawn(l.getWorld(), Particle.END_ROD, l.clone().add(0.5, 1.1, 0.5), 1, 0.25, 0.25, 0.25, 0.005, null);
         }
     }
 
@@ -150,7 +153,7 @@ public final class AltarBlocks implements Listener {
         sigils(b).forEach(Entity::remove);
         spawnSigil(b);
         b.getWorld().playSound(b.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 0.7f);
-        b.getWorld().spawnParticle(Particle.ENCHANT, b.getLocation().add(0.5, 1.2, 0.5), 60, 0.5, 0.5, 0.5, 1);
+        Particles.spawn(b.getWorld(), Particle.ENCHANT, b.getLocation().add(0.5, 1.2, 0.5), 60, 0.5, 0.5, 0.5, 1);
         e.getPlayer().sendActionBar(Lang.get("altar.placed"));
     }
 

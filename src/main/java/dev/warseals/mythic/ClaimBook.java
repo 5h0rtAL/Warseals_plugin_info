@@ -1,6 +1,9 @@
 package dev.warseals.mythic;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,6 +19,8 @@ public final class ClaimBook {
 
     private final Map<String, Claim> world = new LinkedHashMap<>();
     private final Map<UUID, Map<String, Claim>> perPlayer = new LinkedHashMap<>();
+    /** Extra live copies handed out by admins. They never block crafting and don't change who holds the craft claim. */
+    private final Map<String, Set<UUID>> spares = new LinkedHashMap<>();
 
     public Optional<Claim> claim(String weapon) { return Optional.ofNullable(world.get(weapon)); }
 
@@ -41,9 +46,17 @@ public final class ClaimBook {
         return c;
     }
 
+    /** Adds a spare copy of a weapon. Any number can exist; only one craft claim is ever recorded. */
+    public UUID grantSpare(String weapon) {
+        UUID instance = UUID.randomUUID();
+        spares.computeIfAbsent(weapon, k -> new HashSet<>()).add(instance);
+        return instance;
+    }
+
     public boolean isLive(String weapon, UUID instance) {
         Claim w = world.get(weapon);
         if (w != null && w.instance().equals(instance)) return true;
+        if (spares.getOrDefault(weapon, Set.of()).contains(instance)) return true;
         for (Map<String, Claim> m : perPlayer.values()) {
             Claim c = m.get(weapon);
             if (c != null && c.instance().equals(instance)) return true;
@@ -53,16 +66,18 @@ public final class ClaimBook {
 
     public int reset(String weapon) {
         int n = world.remove(weapon) != null ? 1 : 0;
+        n += spares.remove(weapon) == null ? 0 : 1;
         for (Map<String, Claim> m : perPlayer.values()) if (m.remove(weapon) != null) n++;
         perPlayer.values().removeIf(Map::isEmpty);
         return n;
     }
 
     public int resetAll() {
-        int n = world.size();
+        int n = world.size() + spares.values().stream().mapToInt(Set::size).sum();
         for (Map<String, Claim> m : perPlayer.values()) n += m.size();
         world.clear();
         perPlayer.clear();
+        spares.clear();
         return n;
     }
 
@@ -80,6 +95,9 @@ public final class ClaimBook {
             pp.put(player.toString(), mine);
         });
         out.put("per-player", pp);
+        Map<String, Object> sp = new LinkedHashMap<>();
+        spares.forEach((weapon, set) -> sp.put(weapon, set.stream().map(UUID::toString).toList()));
+        out.put("spares", sp);
         return out;
     }
 
@@ -103,6 +121,16 @@ public final class ClaimBook {
                 if (!(v instanceof Map<?, ?> m)) return;
                 m.forEach((k, cv) -> read(String.valueOf(k), cv).ifPresent(c ->
                         book.perPlayer.computeIfAbsent(c.player(), x -> new LinkedHashMap<>()).put(c.weapon(), c)));
+            });
+        }
+        if (data.get("spares") instanceof Map<?, ?> sp) {
+            sp.forEach((weapon, v) -> {
+                if (!(v instanceof List<?> list)) return;
+                Set<UUID> set = new HashSet<>();
+                for (Object o : list) {
+                    try { set.add(UUID.fromString(String.valueOf(o))); } catch (IllegalArgumentException ignored) { }
+                }
+                if (!set.isEmpty()) book.spares.put(String.valueOf(weapon), set);
             });
         }
         return book;

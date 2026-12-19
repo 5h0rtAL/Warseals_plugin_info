@@ -39,10 +39,11 @@ public enum SpecialItem {
         ItemStack stack = new ItemStack(base, Math.max(1, amount));
         ItemMeta meta = stack.getItemMeta();
         meta.displayName(Text.item(displayName()));
-        meta.lore(List.of(Text.item("<gray>" + description()), Text.item("<dark_gray>Warseals")));
+        meta.lore(List.of(Text.item("<gray>" + description()), Text.item("<dark_gray>Warseals"), ItemIds.line(base, id())));
         meta.setItemModel(Keys.model(id()));
         meta.setEnchantmentGlintOverride(this == CHAMPIONS_WRIT || this == CONQUERORS_EMBER || this == WARHEART);
         meta.getPersistentDataContainer().set(Keys.SPECIAL, PersistentDataType.STRING, id());
+        meta.getPersistentDataContainer().set(Keys.ITEM_ID, PersistentDataType.STRING, id());
         stack.setItemMeta(meta);
         return stack;
     }

@@ -1,5 +1,6 @@
 package dev.warseals.trim;
 
+import dev.warseals.fx.Particles;
 import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent;
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
@@ -321,7 +322,7 @@ public final class TrimListener implements Listener {
             int cd = (int) Math.round(stat(TrimType.EYE, "pearl-cooldown") * 20);
             p.setCooldown(Material.ENDER_PEARL, cd);
             p.setCooldown(new ItemStack(Material.ENDER_PEARL), cd);
-            p.getWorld().spawnParticle(Particle.HEART, p.getLocation().add(0, 2, 0), 5, 0.4, 0.3, 0.4, 0);
+            Particles.spawn(p.getWorld(), Particle.HEART, p.getLocation().add(0, 2, 0), 5, 0.4, 0.3, 0.4, 0);
             p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ENDER_EYE_DEATH, 1f, 1.4f);
             return;
         }

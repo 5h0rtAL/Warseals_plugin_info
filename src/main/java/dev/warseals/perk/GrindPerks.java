@@ -1,5 +1,6 @@
 package dev.warseals.perk;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.model.SealType;
 import dev.warseals.trim.TrimType;
@@ -114,7 +115,7 @@ public final class GrindPerks implements Listener {
             }
             if (smelted) {
                 Location at = e.getBlock().getLocation().add(0.5, 0.5, 0.5);
-                at.getWorld().spawnParticle(Particle.FLAME, at, 8, 0.25, 0.25, 0.25, 0.02);
+                Particles.spawn(at.getWorld(), Particle.FLAME, at, 8, 0.25, 0.25, 0.25, 0.02);
                 at.getWorld().playSound(at, Sound.BLOCK_FURNACE_FIRE_CRACKLE, 0.6f, 1.4f);
             }
         }
@@ -130,7 +131,7 @@ public final class GrindPerks implements Listener {
         if (chance > 0 && roll(chance)) {
             duplicate(e, items);
             Location at = e.getBlock().getLocation().add(0.5, 0.5, 0.5);
-            at.getWorld().spawnParticle(Particle.WAX_OFF, at, 6, 0.3, 0.3, 0.3, 0);
+            Particles.spawn(at.getWorld(), Particle.WAX_OFF, at, 6, 0.3, 0.3, 0.3, 0);
             at.getWorld().playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.6f);
         }
     }
@@ -237,7 +238,7 @@ public final class GrindPerks implements Listener {
             var max = p.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
             if (max != null && !p.isDead()) {
                 p.setHealth(Math.min(max.getValue(), p.getHealth() + num("kill-heal", 2)));
-                p.getWorld().spawnParticle(Particle.DUST, p.getLocation().add(0, 1.2, 0), 10, 0.3, 0.4, 0.3, 0,
+                Particles.spawn(p.getWorld(), Particle.DUST, p.getLocation().add(0, 1.2, 0), 10, 0.3, 0.4, 0.3, 0,
                         new Particle.DustOptions(org.bukkit.Color.fromRGB(0xB0102A), 1.2f));
             }
         }
@@ -267,7 +268,7 @@ public final class GrindPerks implements Listener {
         if (give.isEmpty()) return;
         for (ItemStack it : give) dev.warseals.data.ValorService.giveOrDrop(p, it);
         p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.6f, 1.3f);
-        p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 5, 0.3, 0.3, 0.3, 0);
+        Particles.spawn(p.getWorld(), Particle.HAPPY_VILLAGER, p.getLocation().add(0, 1.2, 0), 5, 0.3, 0.3, 0.3, 0);
     }
 
     // ------------------------------------------------------------------ Host: Fortune III on every pickaxe
@@ -392,7 +393,7 @@ public final class GrindPerks implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             Entity twin = at.getWorld().spawnEntity(at, baby.getType());
             if (twin instanceof org.bukkit.entity.Ageable a) a.setBaby();
-            at.getWorld().spawnParticle(Particle.HEART, at.clone().add(0, 0.8, 0), 6, 0.4, 0.3, 0.4, 0);
+            Particles.spawn(at.getWorld(), Particle.HEART, at.clone().add(0, 0.8, 0), 6, 0.4, 0.3, 0.4, 0);
         });
     }
 
@@ -432,7 +433,7 @@ public final class GrindPerks implements Listener {
             if (b.getType() != Material.WATER || !(b.getBlockData() instanceof Levelled l) || l.getLevel() != 0) continue;
             if (!b.getRelative(BlockFace.UP).getType().isAir()) continue;
             b.setType(Material.FROSTED_ICE);
-            if (dx == 0 && dz == 0) w.spawnParticle(Particle.SNOWFLAKE, b.getLocation().add(0.5, 1.05, 0.5), 3, 0.3, 0, 0.3, 0);
+            if (dx == 0 && dz == 0) Particles.spawn(w, Particle.SNOWFLAKE, b.getLocation().add(0.5, 1.05, 0.5), 3, 0.3, 0, 0.3, 0);
         }
     }
 }

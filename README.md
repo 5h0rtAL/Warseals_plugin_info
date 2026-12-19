@@ -17,9 +17,9 @@ The full design is in `docs/superpowers/specs/2026-12-06-warseals-design.md`.
 
 ## Install
 
-Ready-built files are in [`dist/`](dist): `warseals-1.0.0.jar` and `Warseals-ResourcePack.zip` (SHA-1 `ed4d0d927a750d96733e466c0436ff083d798b1c`).
+Ready-built files are in [`dist/`](dist): `warseals-1.1.5.jar` and `Warseals-ResourcePack.zip` (SHA-1 `3cafa5f321fe45610255c87c17d07f4a40f504b6`).
 
-1. Put `warseals-1.0.0.jar` in your server's `plugins/` folder and start the server once.
+1. Put `warseals-1.1.5.jar` in your server's `plugins/` folder and start the server once.
 2. That's it: by default the plugin serves its own resource pack on port 8163 (allow it through your firewall). To host the pack elsewhere instead, set `resource-pack.self-host: false` plus `url` and `sha1` in `plugins/Warseals/config.yml`, then run `/sealadmin reload`.
 
 Without the pack, seals show up as amethyst shards and scrolls as paper. Everything still works.
@@ -89,8 +89,29 @@ Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owner
   - give them any trim (a full enchanted diamond set), remove it, or reset their trim cooldown. Clicking a trim also fills their inventory (not the hotbar) with the PvP loadout: enchanted trident, two diamond swords, a diamond spear, two maces, a netherite pickaxe, a diamond axe, a bow, a crossbow, arrows, golden and enchanted golden apples, cobwebs, steak, water buckets and Strength I, Swiftness I and Fire Resistance potions. Turn this off with `trims.admin-kit-loadout: false`
   - reset their keybinds
 
-  The menu also has a **Reload config** button and a "give items to yourself" page.
+  The menu also has a **Reload config** button, a "give items to yourself" page, an **Item IDs** cheat sheet and the **Recipe editor**.
+- **Recipe editor** (`/sealadmin` → **Recipe editor**, or `/sealadmin recipes`): every crafting table recipe and every 4x4 Altar recipe. Right-click one to switch it on or off; left-click to edit it. In the editor, click a grid slot while holding any item to put a copy of it there (you keep the item), drag across slots to fill several, shift-click an item in your inventory to drop it in the next free slot, and click with an empty hand to clear a slot. Set how many one craft makes, switch the recipe on or off, load Warseals' default, then **Save**: it's written to `config.yml` and live at once. Items that have no recipe yet (like the Conqueror's Ember) can be given one here.
 
+## Item IDs and /give
+
+Every Warseals item has its own ID, shown at the bottom of its tooltip (`Minecraft:Netherite_Sword [warseals:gravebreaker]`). Use it with `/give` just like a vanilla item:
+
+```
+/give @s warseals:gravebreaker
+/give Steve warseals:pyrebrand_champion
+/give @a warseals:valor_token 16
+```
+
+Type `/give @s warseals:` and press Tab for the full list:
+
+| Items | IDs |
+|---|---|
+| The Gravebreaker | `warseals:gravebreaker` |
+| Custom items | `warseals:accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution`, `warheart`, `altar` |
+| Seals (one per rank, plus tarnished) | `warseals:<seal>_<squire\|knight\|champion\|tarnished>`, e.g. `warseals:tempest_knight`. The seal is bound to the player who receives it. |
+| Mythical Weapons | `warseals:emberfall`, `skyrend`, `tithereaper`, `worldbreaker`, `duskfang`, `hoarfang` (admin spares: they don't use up the one-per-world claim) |
+
+How it works: Minecraft can't be taught brand-new item IDs by a plugin, so Warseals puts its own `/give` in front of the vanilla one. A `warseals:` item is made by Warseals; every other `/give` (`/give @s diamond 64`, items with components...) is passed to Minecraft's `/give` unchanged, and `minecraft:give` always reaches vanilla directly. Turn this off with `give-command: false`. Because these items aren't real new item types, `warseals:` IDs work in `/give` (and `/sealadmin item`) but not in other vanilla commands like `/clear` or `/execute if items`. For those, every item also stores its ID in its item data as `warseals:id`: `/clear @s *[custom_data~{PublicBukkitValues:{"warseals:id":"gravebreaker"}}]`.
 
 ## Gameplay perks
 
@@ -130,7 +151,7 @@ Six legendary weapons, one per seal. Each is **one of a kind**: once someone for
 **How to get one**
 1. Become a **Champion** of the matching seal (and not Tarnished).
 2. Craft a **Warheart** in a crafting table: gold blocks, a nether star, echo shards, a Conqueror's Ember and a Heart of the Sea (`GSG / ECE / GHG`).
-3. Craft an **Altar** (crying obsidian, a diamond block, obsidian and a lodestone: `CDC / OLO / OOO`) and place it. It sits like a lodestone with a glowing sigil above it.
+3. Craft an **Altar** (crying obsidian, a diamond block, obsidian and a lodestone: `CDC / OLO / OOO`) and place it. It stands as a carved stone pedestal, drawn over a lodestone block, with a glow of enchanting motes above it.
 4. Right-click the Altar for its **4x4 grid**. Lay out the weapon's recipe around the Warheart and take it from the result slot. The whole server sees who claimed it.
 
 The Altar also crafts every normal 3x3 recipe. `/seal` → Recipes shows the Warheart, the Altar and all six 4x4 layouts, with who has claimed each weapon.
@@ -163,10 +184,12 @@ The Altar also crafts every normal 3x3 recipe. `/seal` → Recipes shows the War
 | `/sealadmin settier <player> <squire\|knight\|champion>` | `warseals.admin` | |
 | `/sealadmin setvalor <player> <n>` | `warseals.admin` | |
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
-| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution`, `warheart`, `altar` |
+| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Any Warseals item ID (see Item IDs), e.g. `gravebreaker`, `valor_token`, `pyrebrand_knight` |
 | `/trim` / `trim info` / `codex` / `keys` | `warseals.use` | Your trim page / in chat / all trims / keybinds |
 | `/exchange` (or `/trim exchange`) | `warseals.use` | Shaper's Exchange menu |
 | `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full enchanted diamond set with that trim |
+| `/sealadmin recipes` | `warseals.admin` | Opens the recipe editor |
+| `/give <player> warseals:<item> [n]` | op (`minecraft.command.give`) or `warseals.admin` | Gives a Warseals item by ID; other items go to vanilla `/give` |
 | `/sealadmin reload` | `warseals.admin` | |
 | `/mythical list` | `warseals.admin` | Who has claimed each Mythical Weapon, and when |
 | `/mythical reset <weapon\|all>` | `warseals.admin` | Frees a weapon to be forged again; the old copy shatters |
@@ -205,7 +228,7 @@ Requires Java 21.
 gradle build
 ```
 
-This produces `build/libs/warseals-1.0.0.jar` and `build/resourcepack/Warseals-ResourcePack.zip`, and prints the pack's SHA-1. To regenerate textures after editing `tools/gen_textures.py` (needs Pillow):
+This produces `build/libs/warseals-1.1.5.jar` and `build/resourcepack/Warseals-ResourcePack.zip`, and prints the pack's SHA-1. To regenerate textures after editing `tools/gen_textures.py` (needs Pillow):
 
 ```bash
 python3 tools/gen_textures.py

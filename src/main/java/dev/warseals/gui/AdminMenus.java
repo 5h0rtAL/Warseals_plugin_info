@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 /** The /sealadmin menu: player list, per-player panel, item giver. */
 public final class AdminMenus {
     private static final String PERM = "warseals.admin";
-    private static final int PAGE_SIZE = 45;
+    private static final int PAGE_SIZE = 44;
     private final Warseals plugin;
 
     public AdminMenus(Warseals plugin) { this.plugin = plugin; }
@@ -47,11 +47,15 @@ public final class AdminMenus {
         for (int i = 0; i < PAGE_SIZE && pg * PAGE_SIZE + i < players.size(); i++) {
             Player t = players.get(pg * PAGE_SIZE + i);
             UUID id = t.getUniqueId();
-            m.button(i, head(t, "<yellow>" + t.getName(), summary(t)), guarded(admin, () -> openPanel(admin, id)));
+            m.button(i + 1, head(t, "<yellow>" + t.getName(), summary(t)), guarded(admin, () -> openPanel(admin, id)));
         }
         if (pg > 0) m.button(48, Menu.icon(Material.ARROW, "<gray>Previous page"), guarded(admin, () -> openPlayers(admin, pg - 1)));
         if (pg < pages - 1) m.button(50, Menu.icon(Material.ARROW, "<gray>Next page"), guarded(admin, () -> openPlayers(admin, pg + 1)));
         m.button(45, Menu.icon(Material.CHEST, "<gold>Give items to yourself"), guarded(admin, () -> openItems(admin, admin.getUniqueId())));
+        m.button(46, Menu.icon(Material.CRAFTING_TABLE, "<gold>Recipe editor",
+                "<gray>Change any crafting table or Altar", "<gray>recipe: ingredients, shape, amount,", "<gray>or switch it off."),
+                guarded(admin, () -> plugin.recipeEditor().openList(admin)));
+        m.button(47, idsIcon(), e -> { });
         m.button(49, Menu.icon(Material.REPEATER, "<green>Reload config", "<gray>Re-reads config.yml and recipes."),
                 guarded(admin, () -> {
                     plugin.reload();
@@ -61,6 +65,16 @@ public final class AdminMenus {
         m.button(53, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
         m.frame(Material.RED_STAINED_GLASS_PANE, Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
+    }
+
+    /** How to give Warseals items by ID. */
+    private ItemStack idsIcon() {
+        return Menu.icon(Material.NAME_TAG, "<aqua>Item IDs",
+                "<gray>Every Warseals item has an ID, shown", "<gray>at the bottom of its tooltip. Use it with /give:",
+                "<white>/give @s warseals:gravebreaker",
+                "<white>/give Steve warseals:pyrebrand_champion",
+                "<white>/give @a warseals:valor_token 16",
+                "", "<gray>Type <white>/give @s warseals: <gray>and press Tab", "<gray>for the full list.");
     }
 
     private String[] summary(Player t) {

@@ -2,16 +2,20 @@ package dev.warseals.command;
 
 import dev.warseals.Warseals;
 import dev.warseals.data.ValorService;
+import dev.warseals.item.SealItems;
 import dev.warseals.item.SpecialItem;
 import dev.warseals.item.Text;
 import dev.warseals.model.SealType;
 import dev.warseals.model.Tier;
+import dev.warseals.mythic.MythicWeapon;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +25,7 @@ import java.util.Optional;
  * give, settier, setvalor, reroll, resetcd, item, reload.
  */
 public final class SealAdminCommand implements TabExecutor {
-    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "reload");
+    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "recipes", "reload");
     private final Warseals plugin;
 
     public SealAdminCommand(Warseals plugin) { this.plugin = plugin; }
@@ -37,6 +41,11 @@ public final class SealAdminCommand implements TabExecutor {
         if (sub.equals("reload")) {
             plugin.reload();
             s.sendMessage(Text.msg("<green>Config reloaded."));
+            return true;
+        }
+        if (sub.equals("recipes")) {
+            if (s instanceof Player p) plugin.recipeEditor().openList(p);
+            else s.sendMessage(Text.msg("<red>The recipe editor is a menu: open it in game, or edit recipes: in config.yml."));
             return true;
         }
         if (!SUBS.contains(sub) || a.length < 2) { usage(s); return true; }
@@ -80,12 +89,16 @@ public final class SealAdminCommand implements TabExecutor {
                 done(s, "Reset " + t.getName() + "'s cooldowns");
             }
             case "item" -> {
-                Optional<SpecialItem> item = a.length > 2 ? SpecialItem.parse(a[2]) : Optional.empty();
-                if (item.isEmpty()) { s.sendMessage(Text.msg("<red>Usage: /sealadmin item <player> <item> [amount]")); return true; }
+                String id = a.length > 2 ? a[2].toLowerCase(java.util.Locale.ROOT) : "";
                 Integer n = a.length > 3 ? parseInt(a[3]) : Integer.valueOf(1);
-                if (n == null || n < 1) { s.sendMessage(Text.msg("<red>Bad amount.")); return true; }
-                ValorService.giveOrDrop(t, item.get().create(Math.min(n, 64)));
-                done(s, "Gave " + Math.min(n, 64) + "x " + item.get().id() + " to " + t.getName());
+                if (id.isEmpty() || n == null || n < 1) { s.sendMessage(Text.msg("<red>Usage: /sealadmin item <player> <item> [amount]")); return true; }
+                Optional<List<ItemStack>> made = GiveCommand.make(plugin, id, t, n);
+                if (made.isPresent()) {
+                    for (ItemStack st : made.get()) ValorService.giveOrDrop(t, st);
+                    done(s, "Gave " + Math.min(n, 64) + "x " + id + " to " + t.getName());
+                    return true;
+                }
+                s.sendMessage(Text.msg("<red>Unknown item " + id + ". Tab-complete for the list."));
             }
             case "trim" -> {
                 if (a.length < 3) { s.sendMessage(Text.msg("<red>Usage: /sealadmin trim <player> <trim|none>")); return true; }
@@ -112,6 +125,9 @@ public final class SealAdminCommand implements TabExecutor {
         plugin.getLogger().info(s.getName() + ": " + msg);
     }
 
+    /** Every item /sealadmin item can give: the same IDs as /give warseals:... */
+    static List<String> itemIds() { return GiveCommand.ids(); }
+
     private static Integer parseInt(String v) {
         try { return Integer.parseInt(v); } catch (NumberFormatException e) { return null; }
     }
@@ -121,19 +137,20 @@ public final class SealAdminCommand implements TabExecutor {
         s.sendMessage(Text.mm("<gray>  give <player> <seal> [tier] | settier <player> <tier> | setvalor <player> <n>"));
         s.sendMessage(Text.mm("<gray>  reroll <player> | resetcd <player> | item <player> <item> [n] | reload"));
         s.sendMessage(Text.mm("<gray>  trim <player> <trim|none> <dark_gray>(equips a full trimmed armor set)"));
+        s.sendMessage(Text.mm("<gray>  recipes <dark_gray>(recipe editor)"));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         if (a.length == 1) return Completion.filter(a[0], SUBS);
-        if (a.length == 2 && !a[0].equalsIgnoreCase("reload")) {
+        if (a.length == 2 && !List.of("reload", "recipes").contains(a[0].toLowerCase())) {
             return Completion.filter(a[1], Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
         }
         String sub = a[0].toLowerCase();
         if (a.length == 3) {
             if (sub.equals("give")) return Completion.filter(a[2], Arrays.stream(SealType.values()).map(SealType::id).toList());
             if (sub.equals("settier")) return Completion.filter(a[2], Arrays.stream(Tier.values()).map(Tier::id).toList());
-            if (sub.equals("item")) return Completion.filter(a[2], Arrays.stream(SpecialItem.values()).map(SpecialItem::id).toList());
+            if (sub.equals("item")) return Completion.filter(a[2], itemIds());
             if (sub.equals("trim")) {
                 List<String> ids = new java.util.ArrayList<>(Arrays.stream(dev.warseals.trim.TrimType.values()).map(dev.warseals.trim.TrimType::id).toList());
                 ids.add("none");

@@ -4,8 +4,9 @@ Run from the project root:  python3 tools/gen_textures.py
 Writes into resourcepack/. Requires Pillow.
 """
 import json
+import math
 import os
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "resourcepack")
 NS = os.path.join(ROOT, "assets", "warseals")
@@ -217,7 +218,6 @@ def write_item(name, img, parent="minecraft:item/generated"):
 
 # ---------------------------------------------------------------- Mythical Weapons (32x32)
 
-import math
 
 S2 = math.sqrt(2)
 
@@ -420,48 +420,83 @@ def warheart_image():
     return outline(img, (0x30, 0x02, 0x0A))
 
 
-def altar_image():
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+ALTAR_STONE = {
+    "light": (0xD6, 0xDA, 0xE0),   # polished top
+    "mid":   (0xA6, 0xAB, 0xB3),   # column and bands
+    "dark":  (0x4A, 0x4E, 0x57),   # base, inset frames and the T-bracket
+}
+
+
+def altar_stone(kind, seed):
+    """A 16x16 stone face: flat colour, a lit top-left bevel, and speckle so it reads as carved stone."""
+    import random
+    rnd = random.Random(seed)
+    base = ALTAR_STONE[kind]
+    img = Image.new("RGBA", (16, 16), (*base, 255))
     px = img.load()
-    stone = (0x5E, 0x5E, 0x66)
-    for y in range(12, 30):
-        half = 9 + (y - 12) // 4
-        for x in range(16 - half, 16 + half):
-            c = shade(stone, 1.15 if x < 16 else 0.9)
-            if y in (12, 13):
-                c = shade(stone, 1.35)
-            if (x + y * 2) % 7 == 0:
-                c = shade(c, 0.85)
+    for y in range(16):
+        for x in range(16):
+            v = rnd.choice((-6, -3, 0, 0, 3, 6))
+            c = tuple(max(0, min(255, b + v)) for b in base)
+            if x == 15 or y == 15:
+                c = shade(c, 0.82)          # shadowed right and bottom edge
+            if x == 0 or y == 0:
+                c = shade(c, 1.12)          # lit top-left edge
             px[x, y] = (*c, 255)
-    for x in range(10, 22):  # gold inlay
-        px[x, 18] = (*GOLD, 255)
-    for (x, y) in [(15, 21), (16, 21), (14, 22), (17, 22), (15, 23), (16, 23)]:
-        px[x, y] = (0xFF, 0xD4, 0x47, 255)
-    for y in range(1, 11):  # floating gem
-        w = 5 - abs(y - 6)
-        for x in range(16 - w, 16 + w):
-            px[x, y] = (*lerp((0xFF, 0x60, 0x80), (0xFF, 0xF0, 0xF4), (x - 13) / 6), 255)
-    return outline(img, (0x1A, 0x1A, 0x22))
-
-
-def sigil_image():
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    px = img.load()
-    cols = [(0xFF, 0x5A, 0x1F), (0x7F, 0xD8, 0xFF), (0xB0, 0x10, 0x2A), (0xC8, 0xA0, 0x60), (0x8A, 0x3C, 0xFF), (0xBF, 0xEF, 0xFF)]
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x + 0.5 - 16, y + 0.5 - 16
-            d = math.hypot(dx, dy)
-            a = (math.atan2(dy, dx) + math.pi) / (2 * math.pi)
-            if 13 <= d <= 15:
-                px[x, y] = (*GOLD, 255)
-            elif 9.5 <= d <= 10.5:
-                px[x, y] = (*cols[int(a * 6) % 6], 255)
-            elif d < 9.5 and min(abs(dx), abs(dy)) < 0.6:
-                px[x, y] = (0xFF, 0xE8, 0xA0, 255)
-            elif 10.5 < d < 13 and int(a * 48) % 4 == 0:
-                px[x, y] = (0xFF, 0xF0, 0xC0, 255)
     return img
+
+
+def altar_pedestal():
+    """The Altar's 3D pedestal: a stepped dark base, a mid column with an inset panel, and a light cap with a T-bracket.
+    Written as block-style elements on an item model, so it shows as a solid block in the world and in the inventory."""
+    for i, kind in enumerate(ALTAR_STONE):
+        tex = os.path.join(NS, "textures", "item", f"altar_{kind}.png")
+        os.makedirs(os.path.dirname(tex), exist_ok=True)
+        altar_stone(kind, 11 + i).save(tex)
+
+    def faces(all_tex, **over):
+        f = {d: {"uv": [0, 0, 16, 16], "texture": "#" + all_tex} for d in ("down", "up", "north", "south", "west", "east")}
+        for d, t in over.items():
+            f[d] = {"uv": [0, 0, 16, 16], "texture": "#" + t}
+        return f
+
+    def box(a, b, tex, **over):
+        return {"from": list(a), "to": list(b), "faces": faces(tex, **over)}
+
+    elements = [
+        box((0, 0, 0), (16, 2, 16), "dark"),                              # stepped foot
+        box((1, 2, 1), (15, 3, 15), "mid", up="mid"),                     # foot lip
+        box((2, 3, 2), (14, 13, 14), "mid"),                              # column
+        box((5, 4, 13.9), (11, 12, 14.6), "dark"),                        # front inset frame
+        box((6, 5, 14.6), (10, 11, 14.9), "light"),                       # front inset panel
+        box((13.9, 5, 6), (14.6, 11, 10), "dark"),                        # side inset frame
+        box((14.6, 6, 7), (14.9, 10, 9), "light"),                        # side inset panel
+        box((0, 13, 0), (16, 16, 16), "mid", up="light"),                 # cap, lit top
+        box((2, 11.5, 14.6), (14, 13, 15.2), "dark"),                     # T-bracket bar under the cap
+        box((7, 7, 14.6), (9, 11.5, 15.2), "dark"),                       # T-bracket stem
+    ]
+    model = {
+        "textures": {"light": "warseals:item/altar_light", "mid": "warseals:item/altar_mid",
+                     "dark": "warseals:item/altar_dark", "particle": "warseals:item/altar_mid"},
+        "elements": elements,
+        "display": {"ground": {"scale": [0.5, 0.5, 0.5]}, "fixed": {"scale": [1, 1, 1]}},
+    }
+    os.makedirs(os.path.join(NS, "models", "item"), exist_ok=True)
+    with open(os.path.join(NS, "models", "item", "altar_pedestal.json"), "w") as f:
+        json.dump(model, f, indent=2)
+    # the held/inventory item and the world display both show the pedestal
+    for name in ("altar", "altar_sigil"):
+        with open(os.path.join(NS, "models", "item", name + ".json"), "w") as f:
+            json.dump({"parent": "warseals:item/altar_pedestal"}, f, indent=2)
+        item = os.path.join(NS, "items", name + ".json")
+        os.makedirs(os.path.dirname(item), exist_ok=True)
+        with open(item, "w") as f:
+            json.dump({"model": {"type": "minecraft:model", "model": "warseals:item/" + name}}, f, indent=2)
+    # the old flat sprites are no longer referenced
+    for old in ("altar", "altar_sigil"):
+        path = os.path.join(NS, "textures", "item", old + ".png")
+        if os.path.exists(path):
+            os.remove(path)
 
 
 # ---------------------------------------------------------------- the Altar menu background (176x222)
@@ -530,13 +565,104 @@ def altar_gui():
     return img
 
 
+def gravebreaker_image():
+    """The Gravebreaker: an obsidian crescent scythe. Faceted blade with serrated spine, runic notches and an
+    ember cutting edge; bone haft with grain, brass ferrules and cord wraps; skull pommel with ember eyes."""
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    px = img.load()
+    OBS_HI, OBS, OBS_MID, OBS_LO = (0x58, 0x5C, 0x6A), (0x3A, 0x3E, 0x4A), (0x2A, 0x2D, 0x36), (0x17, 0x18, 0x1E)
+    EMBER, EMBER_HI, EMBER_DIM = (0xFF, 0x7A, 0x2A), (0xFF, 0xD2, 0x7A), (0xC2, 0x4E, 0x16)
+    BONE, BONE_LO, BONE_HI, BONE_DARK = (0xE8, 0xDE, 0xC6), (0xA8, 0x9C, 0x84), (0xF8, 0xF2, 0xE2), (0x7A, 0x70, 0x5C)
+    BRASS, BRASS_HI, BRASS_LO = (0xC8, 0xA2, 0x4A), (0xF0, 0xD8, 0x8A), (0x7E, 0x62, 0x28)
+    CORD, EYE, OUTLINE = (0x2A, 0x26, 0x24), (0x0A, 0x0A, 0x0E), (0x08, 0x08, 0x0B)
+
+    def put(x, y, c):
+        if 0 <= x < 32 and 0 <= y < 32:
+            px[x, y] = tuple(c) + (255,)
+
+    # Crescent blade centred on (20, 16), curling from the top of the haft down to the left.
+    cx, cy = 20.0, 16.0
+    for y in range(0, 17):
+        for x in range(0, 21):
+            r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if not (10.0 <= r <= 14.5):
+                continue
+            # Angle from the centre, 0 at the top end of the blade, 1 at the left tip.
+            ang = math.atan2(cy - y, cx - x) / (math.pi / 2)
+            if r >= 13.9:
+                c = EMBER_HI
+            elif r >= 13.1:
+                c = EMBER if (x + y) % 3 else EMBER_DIM
+            elif r <= 10.9:
+                # Serrated spine: alternating teeth.
+                c = OBS_HI if (x + y) % 2 == 0 else OBS_LO
+            else:
+                # Three facets across the blade body, lit from the upper left.
+                c = OBS_HI if ang < 0.35 else (OBS if ang < 0.7 else OBS_MID)
+            put(x, y, c)
+    # Runic notches cut into the blade body.
+    for x, y in [(12, 11), (13, 10), (13, 12), (11, 13)]:
+        put(x, y, BONE_LO)
+    put(12, 12, EMBER)
+    # Glints on the upper edge.
+    for x, y in [(8, 9), (9, 8), (10, 7), (11, 6)]:
+        put(x, y, EMBER_HI)
+
+    # Haft: bone, shaded left to right, with a few grain specks.
+    for y in range(2, 30):
+        put(19, y, BONE_LO)
+        put(20, y, BONE)
+        put(21, y, BONE_HI if y % 4 else BONE)
+    for y, x in [(9, 20), (13, 19), (21, 20), (24, 21), (28, 20)]:
+        put(x, y, BONE_DARK)
+    # Brass ferrules at the top of the haft and below the grip.
+    for y in (2, 3):
+        for x in (18, 19, 20, 21, 22):
+            put(x, y, BRASS)
+    put(19, 2, BRASS_HI); put(21, 3, BRASS_LO)
+    for x in (18, 19, 20, 21, 22):
+        put(x, 26, BRASS_LO if x % 2 else BRASS)
+    # Cord wraps with a diagonal weave and an ember bead.
+    for y in (5, 15, 18, 19, 22):
+        for x in (19, 20, 21):
+            put(x, y, CORD if (x + y) % 2 else OUTLINE)
+    put(20, 16, EMBER); put(20, 17, EMBER_DIM)
+
+    # Skull pommel: a rounded cap with ember eyes and a toothed jaw.
+    for x, y in [(18, 28), (19, 28), (20, 28), (21, 28), (22, 28),
+                 (17, 29), (18, 29), (19, 29), (20, 29), (21, 29), (22, 29), (23, 29),
+                 (18, 30), (19, 30), (20, 30), (21, 30), (22, 30),
+                 (19, 31), (20, 31), (21, 31)]:
+        put(x, y, BONE)
+    put(18, 29, BONE_HI); put(19, 28, BONE_HI)
+    put(18, 29, EYE); put(22, 29, EYE)
+    put(18, 29, EMBER_DIM)
+    put(22, 29, EMBER_DIM)
+    for x in (19, 21):
+        put(x, 31, BONE_DARK)
+    put(20, 31, EYE)
+
+    # Dark outline wherever the art meets transparency.
+    outline = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    op = outline.load()
+    for y in range(32):
+        for x in range(32):
+            if px[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < 32 and 0 <= ny < 32 and px[nx, ny][3] > 0:
+                        op[x, y] = OUTLINE + (255,)
+                        break
+    return Image.alpha_composite(img, outline)
+
+
 def write_mythics():
     for name, fn in [("emberfall", emberfall), ("skyrend", skyrend), ("tithereaper", tithereaper),
                      ("worldbreaker", worldbreaker), ("duskfang", duskfang), ("hoarfang", hoarfang)]:
         write_item(name, fn(), parent="minecraft:item/handheld")
     write_item("warheart", warheart_image())
-    write_item("altar", altar_image())
-    write_item("altar_sigil", sigil_image())
+    altar_pedestal()
+    write_item("gravebreaker", gravebreaker_image(), parent="minecraft:item/handheld")
     write_item("blank", Image.new("RGBA", (16, 16), (0, 0, 0, 0)))
     gui = os.path.join(NS, "textures", "gui", "altar.png")
     os.makedirs(os.path.dirname(gui), exist_ok=True)

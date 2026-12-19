@@ -1,5 +1,6 @@
 package dev.warseals.ability;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.combat.CombatService;
 import dev.warseals.combat.StatusService;
@@ -131,7 +132,7 @@ public record AbilityContext(Warseals plugin, Player player, SealType type, Tier
                     if (!chunkHits.add(fb.getUniqueId() + ">" + e.getUniqueId())) continue;
                     hitsPerTarget.merge(e.getUniqueId(), 1, Integer::sum);
                     combat().damage(player, e, damagePerChunk);
-                    e.getWorld().spawnParticle(org.bukkit.Particle.BLOCK, e.getLocation().add(0, 1, 0), 12, 0.3, 0.4, 0.3, fb.getBlockData());
+                    Particles.spawn(e.getWorld(), org.bukkit.Particle.BLOCK, e.getLocation().add(0, 1, 0), 12, 0.3, 0.4, 0.3, fb.getBlockData());
                 }
             }
             return anyAlive && t < 40;

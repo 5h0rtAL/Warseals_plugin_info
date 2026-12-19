@@ -36,6 +36,7 @@ public final class Warseals extends JavaPlugin {
     private SealsConfig cfg;
     private PlayerStore store;
     private CombatService combat;
+    private dev.warseals.secret.SecretBlade secret;
     private StatusService status;
     private Fx fx;
     private HitState hits;
@@ -57,6 +58,7 @@ public final class Warseals extends JavaPlugin {
         Keys.init(this);
         dev.warseals.lang.Lang.init(this);
         cfg = new SealsConfig(getConfig(), getLogger());
+        dev.warseals.fx.Particles.setRefined(cfg.visual("refined-particles"));
         store = new PlayerStore(() -> cfg);
         keybinds = new Keybinds(this);
         store.setKeyLabels((p, slot) -> keybinds.label(p, KeyAction.of(slot)));
@@ -67,11 +69,13 @@ public final class Warseals extends JavaPlugin {
         combat.setIncomingMultiplier(e -> hits.incomingMultiplier(e.getUniqueId()));
         abilities = new AbilityService(this);
         passives = new Passives(this);
+        secret = new dev.warseals.secret.SecretBlade(this);
         trims = new TrimService(this);
         valor = new ValorService(this);
         recipes = new Recipes(this);
         playerMenus = new PlayerMenus(this);
         adminMenus = new AdminMenus(this);
+        recipeEditor = new dev.warseals.gui.RecipeEditor(this);
         packHost = new ResourcePackHost(this);
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort());
 
@@ -103,6 +107,8 @@ public final class Warseals extends JavaPlugin {
         bind("trim", new TrimCommand(this));
         bind("exchange", new TrimCommand(this));
         bind("mythical", new dev.warseals.command.MythicCommand(this));
+        bind("sexytime", new dev.warseals.command.SexyTimeCommand(this));
+        bind("give", new dev.warseals.command.GiveCommand(this));
 
         // Players already online after a /reload.
         for (Player p : Bukkit.getOnlinePlayers()) { store.ensureSeal(p); trims.recompute(p); }
@@ -224,6 +230,7 @@ public final class Warseals extends JavaPlugin {
         dev.warseals.lang.Lang.init(this);
         migrateConfig();
         cfg = new SealsConfig(getConfig(), getLogger());
+        dev.warseals.fx.Particles.setRefined(cfg.visual("refined-particles"));
         recipes.register(cfg);
         if (mythics != null) mythics.reload();
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort()); else packHost.stop();
@@ -250,10 +257,14 @@ public final class Warseals extends JavaPlugin {
     public HitState hits() { return hits; }
     public AbilityService abilities() { return abilities; }
     public Passives passives() { return passives; }
+
+    public dev.warseals.secret.SecretBlade secret() { return secret; }
     public ValorService valor() { return valor; }
     public Recipes recipes() { return recipes; }
     public PlayerMenus playerMenus() { return playerMenus; }
     public AdminMenus adminMenus() { return adminMenus; }
+    private dev.warseals.gui.RecipeEditor recipeEditor;
+    public dev.warseals.gui.RecipeEditor recipeEditor() { return recipeEditor; }
     public ResourcePackHost packHost() { return packHost; }
     public TrimService trims() { return trims; }
     public Keybinds keybinds() { return keybinds; }

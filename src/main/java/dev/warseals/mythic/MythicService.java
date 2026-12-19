@@ -1,5 +1,6 @@
 package dev.warseals.mythic;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.config.SealsConfig;
 import dev.warseals.data.PlayerStore;
@@ -40,6 +41,14 @@ public final class MythicService {
     public AltarRecipes recipes() { return recipes; }
     public ClaimStore claims() { return claims; }
     public ClaimBook book() { return claims.book(); }
+
+    /** An admin-issued spare: a working copy that doesn't claim the weapon, so crafting stays one-per-world. */
+    public ItemStack spare(MythicWeapon w) {
+        ClaimBook.Claim c = new ClaimBook.Claim(w.id(), new java.util.UUID(0, 0), "admin", System.currentTimeMillis(),
+                book().grantSpare(w.id()));
+        claims.save();
+        return MythicItems.create(cfg(), w, c);
+    }
 
     /** Why this player can't forge this weapon right now, or empty when they can. */
     public Optional<Component> checkCraft(Player p, MythicWeapon w) {
@@ -94,38 +103,41 @@ public final class MythicService {
         int rgb = w.seal().color().value();
         fx.helix(altar.clone().add(0.5, 0, 0.5), 1.1, 3, rgb, 30);
         fx.shockwave(altar.clone().add(0.5, 0.1, 0.5), 4, rgb, 16);
-        world.spawnParticle(Particle.DUST, at, 60, 0.6, 0.8, 0.6, 0, new Particle.DustOptions(Color.fromRGB(rgb), 1.6f));
+        fx.vortex(altar.clone().add(0.5, 0.2, 0.5), 2.4, rgb, 0xFFFFFF, 24);
+        fx.spokes(at, 3, 18, 0xFFFFFF, rgb, 10);
+        fx.embers(altar.clone().add(0.5, 0.1, 0.5), 2.5, 40, rgb, 0x1A1A1A, 20);
+        Particles.spawn(world, Particle.DUST, at, 60, 0.6, 0.8, 0.6, 0, new Particle.DustOptions(Color.fromRGB(rgb), 1.6f));
         world.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 0.8f);
         switch (w) {
             case EMBERFALL -> {
-                world.spawnParticle(Particle.FLAME, at, 80, 0.5, 1.0, 0.5, 0.08);
-                world.spawnParticle(Particle.LAVA, at, 20, 0.4, 0.4, 0.4, 0);
+                Particles.spawn(world, Particle.FLAME, at, 80, 0.5, 1.0, 0.5, 0.08);
+                Particles.spawn(world, Particle.LAVA, at, 20, 0.4, 0.4, 0.4, 0);
                 world.playSound(at, Sound.ENTITY_BLAZE_SHOOT, 1.2f, 0.6f);
             }
             case SKYREND -> {
                 world.strikeLightningEffect(altar.clone().add(0.5, 1, 0.5));
-                world.spawnParticle(Particle.ELECTRIC_SPARK, at, 80, 0.6, 1.0, 0.6, 0.2);
+                Particles.spawn(world, Particle.ELECTRIC_SPARK, at, 80, 0.6, 1.0, 0.6, 0.2);
                 world.playSound(at, Sound.ITEM_TRIDENT_THUNDER, 1.2f, 1f);
             }
             case TITHEREAPER -> {
-                world.spawnParticle(Particle.DAMAGE_INDICATOR, at, 30, 0.6, 0.6, 0.6, 0.1);
-                world.spawnParticle(Particle.FALLING_DRIPSTONE_LAVA, at.clone().add(0, 1, 0), 40, 0.8, 0.2, 0.8, 0);
+                Particles.spawn(world, Particle.DAMAGE_INDICATOR, at, 30, 0.6, 0.6, 0.6, 0.1);
+                Particles.spawn(world, Particle.FALLING_DRIPSTONE_LAVA, at.clone().add(0, 1, 0), 40, 0.8, 0.2, 0.8, 0);
                 world.playSound(at, Sound.ENTITY_WARDEN_HEARTBEAT, 2f, 0.7f);
             }
             case WORLDBREAKER -> {
-                world.spawnParticle(Particle.EXPLOSION, at, 3, 0.4, 0.2, 0.4, 0);
-                world.spawnParticle(Particle.BLOCK, at.clone().add(0, -1, 0), 80, 1.2, 0.2, 1.2, 0,
+                Particles.spawn(world, Particle.EXPLOSION, at, 3, 0.4, 0.2, 0.4, 0);
+                Particles.spawn(world, Particle.BLOCK, at.clone().add(0, -1, 0), 80, 1.2, 0.2, 1.2, 0,
                         altar.clone().add(0, -1, 0).getBlock().getBlockData());
                 world.playSound(at, Sound.BLOCK_ANVIL_LAND, 1.2f, 0.5f);
             }
             case DUSKFANG -> {
-                world.spawnParticle(Particle.REVERSE_PORTAL, at, 120, 0.4, 0.8, 0.4, 0.05);
-                world.spawnParticle(Particle.SQUID_INK, at, 30, 0.4, 0.4, 0.4, 0.02);
+                Particles.spawn(world, Particle.REVERSE_PORTAL, at, 120, 0.4, 0.8, 0.4, 0.05);
+                Particles.spawn(world, Particle.SQUID_INK, at, 30, 0.4, 0.4, 0.4, 0.02);
                 world.playSound(at, Sound.ENTITY_ENDERMAN_TELEPORT, 1.2f, 0.5f);
             }
             case HOARFANG -> {
-                world.spawnParticle(Particle.SNOWFLAKE, at, 120, 0.8, 1.0, 0.8, 0.05);
-                world.spawnParticle(Particle.ITEM_SNOWBALL, at, 30, 0.5, 0.5, 0.5, 0.1);
+                Particles.spawn(world, Particle.SNOWFLAKE, at, 120, 0.8, 1.0, 0.8, 0.05);
+                Particles.spawn(world, Particle.ITEM_SNOWBALL, at, 30, 0.5, 0.5, 0.5, 0.1);
                 world.playSound(at, Sound.BLOCK_GLASS_BREAK, 1.2f, 0.6f);
                 world.playSound(at, Sound.ENTITY_PLAYER_HURT_FREEZE, 1f, 0.8f);
             }

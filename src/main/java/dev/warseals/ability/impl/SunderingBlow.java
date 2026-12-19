@@ -1,5 +1,6 @@
 package dev.warseals.ability.impl;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
 import dev.warseals.fx.Fx;
@@ -24,7 +25,7 @@ public final class SunderingBlow implements Ability {
         p.setVelocity(dir.setY(c.stat("leap-strength")));
         c.hits().noFall(p.getUniqueId(), 6);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 1f, 1.2f);
-        p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 20, 0.4, 0.05, 0.4, 0.08);
+        Particles.spawn(p.getWorld(), Particle.CLOUD, p.getLocation(), 20, 0.4, 0.05, 0.4, 0.08);
         c.fx().shockwave(p.getLocation(), 1.8, 0xC8A060, 4);
         // distance fallen: whatever fall you were already in, plus every block you drop from here on
         double[] fallen = {Math.max(0, p.getFallDistance())};
@@ -47,8 +48,8 @@ public final class SunderingBlow implements Ability {
                 if (v.getY() < 0.1 && v.getY() > -1.2) p.setVelocity(v.setY(Math.max(-1.2, v.getY() - 0.12)));
                 // a falling-star trail that thickens the longer the drop
                 int n = (int) Math.min(10, 2 + fallen[0] / 2);
-                p.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, p.getLocation().add(0, 0.8, 0), n, 0.25, 0.5, 0.25, 0, dust);
-                p.getWorld().spawnParticle(Particle.CRIT, p.getLocation().add(0, 0.5, 0), 2, 0.2, 0.3, 0.2, 0.05);
+                Particles.spawn(p.getWorld(), Particle.DUST_COLOR_TRANSITION, p.getLocation().add(0, 0.8, 0), n, 0.25, 0.5, 0.25, 0, dust);
+                Particles.spawn(p.getWorld(), Particle.CRIT, p.getLocation().add(0, 0.5, 0), 2, 0.2, 0.3, 0.2, 0.05);
             }
             return true;
         });
@@ -70,12 +71,13 @@ public final class SunderingBlow implements Ability {
         at.getWorld().playSound(at, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, heavy);
         at.getWorld().playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1f + (float) Math.min(1, (mult - 1) * 0.3), 1.1f);
         if (mult > 1.5) at.getWorld().playSound(at, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 1.6f);
-        at.getWorld().spawnParticle(Particle.EXPLOSION, at, (int) Math.min(14, 5 * mult), radius / 3, 0.2, radius / 3, 0);
-        at.getWorld().spawnParticle(Particle.BLOCK, at, (int) Math.min(220, 80 * mult), radius / 2, 0.2, radius / 2,
+        Particles.spawn(at.getWorld(), Particle.EXPLOSION, at, (int) Math.min(14, 5 * mult), radius / 3, 0.2, radius / 3, 0);
+        Particles.spawn(at.getWorld(), Particle.BLOCK, at, (int) Math.min(220, 80 * mult), radius / 2, 0.2, radius / 2,
                 at.clone().subtract(0, 1, 0).getBlock().getBlockData());
-        at.getWorld().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, at, (int) Math.min(30, 6 * mult), radius / 3, 0.1, radius / 3, 0.02);
+        Particles.spawn(at.getWorld(), Particle.CAMPFIRE_COSY_SMOKE, at, (int) Math.min(30, 6 * mult), radius / 3, 0.1, radius / 3, 0.02);
         double wave = radius * Math.min(2, 0.9 + (mult - 1) * 0.35);
         c.fx().shockwave(at, wave, 0xC8A060, 7);
+        c.fx().spokes(at.clone().add(0, 0.3, 0), radius, 12, 0xF0D8A8, 0x6B5530, 6);
         if (mult > 1.5) c.fx().shockwave(at, wave * 0.6, 0xFFFFFF, 4);
         c.hurtfulDebris(at, radius, (int) Math.min(36, 18 * mult), c.stat("debris-damage"), (int) c.stat("debris-max-hits"));
         for (LivingEntity e : c.combat().enemiesNear(p, at, radius)) {

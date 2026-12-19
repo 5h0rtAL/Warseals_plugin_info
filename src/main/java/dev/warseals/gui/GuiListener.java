@@ -21,7 +21,13 @@ public final class GuiListener implements Listener {
             return;
         }
         e.setCancelled(true);
-        if (top) menu.handle(e);
+        if (top) { menu.handle(e); return; }
+        if (e.getClickedInventory() != null && menu.allowsOwnInventory()) {
+            // Plain clicks in your own inventory work as normal; anything that would move items into or out of
+            // the menu (shift-click, double-click collect) stays cancelled.
+            if (e.isShiftClick()) menu.handleOwnInventoryShiftClick(e);
+            else if (e.getAction() != org.bukkit.event.inventory.InventoryAction.COLLECT_TO_CURSOR) e.setCancelled(false);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -29,6 +35,14 @@ public final class GuiListener implements Listener {
         if (!(e.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
         if (menu instanceof dev.warseals.mythic.AltarMenu am) { am.drag(e); return; }
         if (menu instanceof DepositMenu dm && dm.allow(e)) { later(dm::changed); return; }
+        if (menu.allowsOwnInventory()) {
+            int topSize = e.getView().getTopInventory().getSize();
+            boolean onlyOwn = e.getRawSlots().stream().allMatch(s -> s >= topSize);
+            if (onlyOwn) return;
+            e.setCancelled(true);
+            menu.handleTopDrag(e);
+            return;
+        }
         e.setCancelled(true);
     }
 

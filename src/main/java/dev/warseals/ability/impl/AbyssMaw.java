@@ -1,5 +1,6 @@
 package dev.warseals.ability.impl;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
 import org.bukkit.Location;
@@ -25,10 +26,10 @@ public final class AbyssMaw implements Ability {
                 for (int i = 0; i < 3; i++) {
                     double a = t * 0.35 + i * (Math.PI * 2 / 3);
                     double rr = pullR * (1 - (t % 20) / 20.0);
-                    center.getWorld().spawnParticle(Particle.REVERSE_PORTAL,
+                    Particles.spawn(center.getWorld(), Particle.REVERSE_PORTAL,
                             center.clone().add(Math.cos(a) * rr, 0.2 * Math.sin(t * 0.2), Math.sin(a) * rr), 3, 0.05, 0.05, 0.05, 0);
                 }
-                center.getWorld().spawnParticle(Particle.SQUID_INK, center, 6, 0.25, 0.25, 0.25, 0.01);
+                Particles.spawn(center.getWorld(), Particle.SQUID_INK, center, 6, 0.25, 0.25, 0.25, 0.01);
             }
             if (t % 20 == 0) center.getWorld().playSound(center, Sound.BLOCK_PORTAL_TRIGGER, 0.6f, 1.6f);
             if (t < duration) {
@@ -36,7 +37,7 @@ public final class AbyssMaw implements Ability {
                 for (LivingEntity e : c.combat().enemiesNear(p, center, pullR)) {
                     if (tear) {
                         c.combat().trueDamage(p, e, c.stat("pull-dps") / 2);
-                        e.getWorld().spawnParticle(Particle.REVERSE_PORTAL, e.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.02);
+                        Particles.spawn(e.getWorld(), Particle.REVERSE_PORTAL, e.getLocation().add(0, 1, 0), 8, 0.3, 0.5, 0.3, 0.02);
                     }
                     // Set (not add) the velocity every tick: a player's own running can't cancel it out,
                     // and it no longer depends on the server's estimate of their velocity.
@@ -50,10 +51,10 @@ public final class AbyssMaw implements Ability {
                 }
                 return true;
             }
-            center.getWorld().spawnParticle(Particle.SONIC_BOOM, center, 1);
+            Particles.spawn(center.getWorld(), Particle.SONIC_BOOM, center, 1);
             c.fx().sphere(center, c.stat("implode-radius"), dev.warseals.fx.Fx.dust(0x8A3CFF, 1.6f), 70);
             c.fx().shockwave(center.clone().subtract(0, 0.9, 0), pullR, 0x5A1FAA, 6);
-            center.getWorld().spawnParticle(Particle.EXPLOSION, center, 5, 1, 1, 1, 0);
+            Particles.spawn(center.getWorld(), Particle.EXPLOSION, center, 5, 1, 1, 1, 0);
             center.getWorld().playSound(center, Sound.ENTITY_WARDEN_SONIC_BOOM, 2f, 0.8f);
             for (LivingEntity e : c.combat().enemiesNear(p, center, c.stat("implode-radius"))) {
                 c.combat().damage(p, e, c.stat("damage"));

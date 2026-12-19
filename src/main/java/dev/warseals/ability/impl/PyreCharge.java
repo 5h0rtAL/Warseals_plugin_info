@@ -1,5 +1,6 @@
 package dev.warseals.ability.impl;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.ability.Ability;
 import dev.warseals.ability.AbilityContext;
 import dev.warseals.combat.StatusService;
@@ -34,9 +35,11 @@ public final class PyreCharge implements Ability {
         Location start = p.getLocation();
         p.getWorld().playSound(start, Sound.ENTITY_BLAZE_SHOOT, 1.2f, 0.8f);
         p.getWorld().playSound(start, Sound.ITEM_FIRECHARGE_USE, 1f, 0.7f);
-        p.getWorld().spawnParticle(Particle.FLAME, start.clone().add(0, 1, 0), 50, 0.35, 0.5, 0.35, 0.12);
-        p.getWorld().spawnParticle(Particle.LARGE_SMOKE, start.clone().add(0, 0.5, 0), 15, 0.3, 0.2, 0.3, 0.03);
+        Particles.spawn(p.getWorld(), Particle.FLAME, start.clone().add(0, 1, 0), 50, 0.35, 0.5, 0.35, 0.12);
+        Particles.spawn(p.getWorld(), Particle.LARGE_SMOKE, start.clone().add(0, 0.5, 0), 15, 0.3, 0.2, 0.3, 0.03);
         c.fx().shockwave(start, 2.2, 0xFF7A1F, 5);
+        c.fx().spokes(start.clone().add(0, 0.5, 0), 2.4, 10, 0xFFE08A, 0xFF5A1F, 6);
+        c.fx().embers(start, 1.2, 36, 0xFFC040, 0x5A1A00, 10);
 
         long until = c.status().now() + c.ticks("trail-seconds");
         double dps = c.stat("trail-dps");
@@ -49,18 +52,18 @@ public final class PyreCharge implements Ability {
                 if (!struck.add(e.getUniqueId())) continue;
                 c.combat().damage(p, e, impact);
                 e.setFireTicks(Math.max(e.getFireTicks(), 80));
-                e.getWorld().spawnParticle(Particle.FLAME, e.getLocation().add(0, 1, 0), 30, 0.3, 0.5, 0.3, 0.08);
-                e.getWorld().spawnParticle(Particle.EXPLOSION, e.getLocation().add(0, 1, 0), 1);
+                Particles.spawn(e.getWorld(), Particle.FLAME, e.getLocation().add(0, 1, 0), 30, 0.3, 0.5, 0.3, 0.08);
+                Particles.spawn(e.getWorld(), Particle.EXPLOSION, e.getLocation().add(0, 1, 0), 1);
                 e.getWorld().playSound(e.getLocation(), Sound.ENTITY_BLAZE_HURT, 1f, 0.6f);
             }
             // the comet: a hot core, embers that cool as they fall behind
             Location body = at.clone().add(0, 0.9, 0);
-            p.getWorld().spawnParticle(Particle.FLAME, body, 6, 0.25, 0.4, 0.25, 0.02);
-            p.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, body, 6, 0.3, 0.45, 0.3, 0, ember);
+            Particles.spawn(p.getWorld(), Particle.FLAME, body, 6, 0.25, 0.4, 0.25, 0.02);
+            Particles.spawn(p.getWorld(), Particle.DUST_COLOR_TRANSITION, body, 6, 0.3, 0.45, 0.3, 0, ember);
             if (t % 2 == 0) {
                 c.status().addField(new StatusService.Field(p.getUniqueId(), at.clone().add(0, 0.1, 0), 1.3, dps, until, Particle.FLAME, null, 40, 0));
-                p.getWorld().spawnParticle(Particle.LAVA, at, 1, 0.2, 0, 0.2, 0);
-                p.getWorld().spawnParticle(Particle.SMALL_FLAME, at.clone().add(0, 0.1, 0), 8, 0.4, 0.05, 0.4, 0.01);
+                Particles.spawn(p.getWorld(), Particle.LAVA, at, 1, 0.2, 0, 0.2, 0);
+                Particles.spawn(p.getWorld(), Particle.SMALL_FLAME, at.clone().add(0, 0.1, 0), 8, 0.4, 0.05, 0.4, 0.01);
             }
             return t < 12;
         });

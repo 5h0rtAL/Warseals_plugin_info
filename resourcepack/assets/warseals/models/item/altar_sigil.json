@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "warseals:item/altar_sigil"
-  }
+  "parent": "warseals:item/altar_pedestal"
 }

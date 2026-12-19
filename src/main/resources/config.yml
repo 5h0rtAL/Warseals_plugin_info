@@ -299,6 +299,7 @@ perks:
 
 visuals:
   cast-flourish: true      # a ring and helix in the ability's colour whenever an ability fires
+  refined-particles: true  # extra sparkle, embers and mist layered on ability particles (off = vanilla particles only)
   ready-ping: true         # a soft chime and sparkle (only you see/hear it) when an ability comes off cooldown
 
 # ============================================================
@@ -557,8 +558,13 @@ trims:
       forward: 9
       safe-landing: true
 
+# /give understands Warseals item IDs: /give @s warseals:gravebreaker (Tab lists them; each item shows its ID
+# at the bottom of its tooltip). Every other /give is passed to Minecraft's own unchanged. false = plain vanilla /give.
+give-command: true
+
 # Recipes. "shape" rows use single letters; "ingredients" map a letter to a
 # Minecraft material name, or to "warseals:<item>" for a Warseals item.
+# "amount" (optional) is how many one craft makes. Easier: /sealadmin -> Recipe editor.
 recipes:
   accolade_scroll:
     enabled: true

@@ -34,7 +34,7 @@ public final class Recipes {
             if (result.isEmpty()) { plugin.getLogger().warning("Unknown recipe result '" + id + "'"); continue; }
             try {
                 NamespacedKey key = new NamespacedKey(plugin, id);
-                ShapedRecipe recipe = new ShapedRecipe(key, result.get().create(1));
+                ShapedRecipe recipe = new ShapedRecipe(key, result.get().create(Math.max(1, Math.min(64, r.getInt("amount", 1)))));
                 List<String> shape = r.getStringList("shape");
                 recipe.shape(shape.toArray(new String[0]));
                 ConfigurationSection ing = r.getConfigurationSection("ingredients");

@@ -1,5 +1,6 @@
 package dev.warseals.mythic;
 
+import dev.warseals.fx.Particles;
 import dev.warseals.Warseals;
 import dev.warseals.lang.Lang;
 import dev.warseals.rules.Cooldowns;
@@ -175,7 +176,7 @@ public final class MythicPowers implements Listener {
                 Long until = critUntil.remove(p.getUniqueId());
                 if (until != null && until > System.currentTimeMillis()) {
                     mult += num(w, "crit-bonus", 0.5);
-                    target.getWorld().spawnParticle(org.bukkit.Particle.CRIT, target.getLocation().add(0, 1.2, 0), 20, 0.3, 0.4, 0.3, 0.2);
+                    Particles.spawn(target.getWorld(), org.bukkit.Particle.CRIT, target.getLocation().add(0, 1.2, 0), 20, 0.3, 0.4, 0.3, 0.2);
                     p.removePotionEffect(PotionEffectType.INVISIBILITY);
                 }
                 e.setDamage(e.getDamage() * mult);
@@ -189,7 +190,8 @@ public final class MythicPowers implements Listener {
                     int ticks = (int) (num(w, "freeze-seconds", 1.5) * 20);
                     target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, 3, false, true, true));
                     target.setFreezeTicks(Math.max(target.getFreezeTicks(), target.getMaxFreezeTicks() + ticks));
-                    target.getWorld().spawnParticle(org.bukkit.Particle.SNOWFLAKE, target.getLocation().add(0, 1, 0), 30, 0.3, 0.5, 0.3, 0.05);
+                    Particles.spawn(target.getWorld(), org.bukkit.Particle.SNOWFLAKE, target.getLocation().add(0, 1, 0), 30, 0.3, 0.5, 0.3, 0.05);
+                    plugin.fx().spokes(target.getLocation().add(0, 1, 0), 0.9, 8, 0xFFFFFF, 0xBFEFFF, 4);
                     target.getWorld().playSound(target.getLocation(), Sound.BLOCK_GLASS_PLACE, 1f, 1.6f);
                 }
             }

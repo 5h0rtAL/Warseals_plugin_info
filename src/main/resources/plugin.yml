@@ -23,9 +23,16 @@ commands:
     description: Mythical Weapons - see who claimed which, reset a claim, or give one.
     usage: /mythical list | reset <weapon|all> | give <player> <weapon>
     permission: warseals.admin
+  give:
+    description: Minecraft's /give, plus Warseals item IDs (/give @s warseals:gravebreaker).
+    usage: /give <player> <item> [amount]
+  sexytime:
+    description: Admin only. Gives you the Gravebreaker.
+    usage: /sexytime
+    permission: warseals.admin
   sealadmin:
     description: Open the Warseals admin menu, or manage seals from console.
-    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|reload]
+    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|recipes|reload]
     permission: warseals.admin
 
 permissions:
