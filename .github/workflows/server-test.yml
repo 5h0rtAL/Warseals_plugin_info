@@ -1,0 +1,85 @@
+name: Server test (temporary)
+
+on:
+  push:
+    branches: ["claude/project-thread-gxc10p"]
+    paths: [".github/workflows/server-test.yml"]
+
+jobs:
+  server-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - run: gradle build -q
+      - name: Download Paper 1.21.11
+        run: |
+          mkdir -p srv/plugins
+          URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds/latest | jq -r '.downloads."server:default".url')
+          echo "Paper: $URL"
+          curl -sL -o srv/paper.jar "$URL"
+          cp build/libs/warseals-*.jar srv/plugins/
+          echo "eula=true" > srv/eula.txt
+          printf "online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-protection=0\n" > srv/server.properties
+      - name: Run server and test
+        working-directory: srv
+        run: |
+          mkfifo in
+          (java -Xmx2G -jar paper.jar --nogui < in > log.txt 2>&1; echo "SERVER EXITED $?" >> log.txt) &
+          exec 3>in
+          send() { echo "$1" >&3; sleep 2; }
+          for i in $(seq 1 180); do grep -q 'Done (' log.txt && break; sleep 2; done
+          grep -q 'Done (' log.txt || { cat log.txt; exit 1; }
+          send "say ==== TAGS LIST"
+          send "sealadmin tags"
+          send "forceload add 0 0"
+          send "say ==== GRAVEBREAKER"
+          send 'summon item 2 -60 2 {PickupDelay:32767,Age:-32768,Item:{id:"minecraft:netherite_sword",count:1,components:{"minecraft:custom_data":{PublicBukkitValues:{"warseals:secret_weapon":"gravebreaker"}}}}}'
+          send "execute if entity @e[type=item,tag=warseals.gravebreaker,tag=warseals.item]"
+          send "say ==== SEAL"
+          send 'summon item 3 -60 3 {PickupDelay:32767,Age:-32768,Item:{id:"minecraft:amethyst_shard",count:1,components:{"minecraft:custom_data":{PublicBukkitValues:{"warseals:seal_type":"pyrebrand","warseals:seal_tier":1,"warseals:seal_owner":"00000000-0000-0000-0000-000000000001"}}}}}'
+          send "execute if entity @e[type=item,tag=warseals.seal.pyrebrand,tag=warseals.rank.knight,tag=warseals.seal]"
+          send "say ==== MYTHIC"
+          send 'summon item 4 -60 4 {PickupDelay:32767,Age:-32768,Item:{id:"minecraft:netherite_sword",count:1,components:{"minecraft:custom_data":{PublicBukkitValues:{"warseals:mythic":"emberfall"}}}}}'
+          send "execute if entity @e[type=item,tag=warseals.mythic,tag=warseals.emberfall]"
+          send "say ==== SPECIAL"
+          send 'summon item 5 -60 5 {PickupDelay:32767,Age:-32768,Item:{id:"minecraft:paper",count:1,components:{"minecraft:custom_data":{PublicBukkitValues:{"warseals:special_item":"valor_token"}}}}}'
+          send "execute if entity @e[type=item,tag=warseals.valor_token]"
+          send "say ==== PLAIN DIAMOND: own tag kept, no warseals tag"
+          send 'summon item 6 -60 6 {PickupDelay:32767,Age:-32768,Item:{id:"minecraft:diamond",count:1},Tags:["mine"]}'
+          send "execute if entity @e[type=item,tag=mine]"
+          send "execute if entity @e[type=item,tag=mine,tag=warseals.item]"
+          send "say ==== TAG DUMPS"
+          send "data get entity @e[type=item,limit=1,tag=warseals.gravebreaker] Tags"
+          send "data get entity @e[type=item,limit=1,tag=warseals.seal] Tags"
+          send "data get entity @e[type=item,limit=1,tag=warseals.mythic] Tags"
+          send "data get entity @e[type=item,limit=1,tag=warseals.valor_token] Tags"
+          send "say ==== RECIPE RELOAD with amount and an editor-style trimmed shape"
+          python3 - <<'PY'
+          p='plugins/Warseals/config.yml'
+          s=open(p).read()
+          old='''  valor_token:                       # right-click the token for +1 Valor
+            enabled: true
+            shape: [" D ", "DGD", " D "]
+            ingredients: { D: DIAMOND, G: GOLD_BLOCK }'''
+          new='''  valor_token:
+            enabled: true
+            amount: 3
+            shape: ["DG"]
+            ingredients: { D: DIRT, G: GOLD_INGOT }'''
+          print("replaced" if old in s else "NOT FOUND")
+          open(p,'w').write(s.replace(old,new))
+          PY
+          send "sealadmin reload"
+          send "say ==== DONE"
+          sleep 3
+          send "stop"
+          sleep 20
+          echo "=========== FULL LOG"
+          cat log.txt
+          echo "=========== SUMMARY"
+          grep -nE "Exception|ERROR|WARN|Recipe '|Test passed|Test failed|====|warseals\.|Warseals enabled" log.txt || true
