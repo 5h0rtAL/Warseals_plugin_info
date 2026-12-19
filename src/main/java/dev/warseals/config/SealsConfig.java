@@ -92,6 +92,8 @@ public final class SealsConfig {
     public double trueDamageCap() { return cfg.getDouble("combat.true-damage-cap", 6.0); }
     public int spawnProtectionRadius() { return cfg.getInt("combat.spawn-protection-radius", 50); }
     public boolean hitMobs() { return cfg.getBoolean("combat.abilities-hit-mobs", true); }
+    /** Seconds between ender pearl throws; the vanilla value is 1. */
+    public double enderPearlCooldown() { return Math.max(0, cfg.getDouble("combat.ender-pearl-cooldown", 1)); }
     public boolean bleedClearedByMilkOrApple() { return cfg.getBoolean("combat.bleed-cleared-by-milk-or-golden-apple", true); }
 
     // ---- resource pack ----
