@@ -22,6 +22,8 @@ import java.util.function.Consumer;
 public class Menu implements InventoryHolder {
     private final Inventory inventory;
     private final Map<Integer, Consumer<InventoryClickEvent>> buttons = new HashMap<>();
+    private Consumer<InventoryClickEvent> ownInventoryShiftClick;
+    private Consumer<org.bukkit.event.inventory.InventoryDragEvent> topDrag;
 
     public Menu(int rows, String title) {
         this(rows, Text.mm(title));
@@ -95,6 +97,22 @@ public class Menu implements InventoryHolder {
         Consumer<InventoryClickEvent> b = buttons.get(e.getRawSlot());
         if (b != null) b.accept(e);
     }
+
+    /**
+     * Lets the viewer use their own inventory while this menu is open (pick items up, move them around).
+     * A shift-click there goes to onShiftClick instead of moving the item, and a drag across this menu's
+     * slots goes to onDrag; nothing ever lands in the menu itself.
+     */
+    public void allowOwnInventory(Consumer<InventoryClickEvent> onShiftClick, Consumer<org.bukkit.event.inventory.InventoryDragEvent> onDrag) {
+        this.ownInventoryShiftClick = onShiftClick;
+        this.topDrag = onDrag;
+    }
+
+    boolean allowsOwnInventory() { return ownInventoryShiftClick != null; }
+
+    void handleOwnInventoryShiftClick(InventoryClickEvent e) { if (ownInventoryShiftClick != null) ownInventoryShiftClick.accept(e); }
+
+    void handleTopDrag(org.bukkit.event.inventory.InventoryDragEvent e) { if (topDrag != null) topDrag.accept(e); }
 
     // ------------------------------------------------------------------ item helpers
 

@@ -29,7 +29,7 @@ commands:
     permission: warseals.admin
   sealadmin:
     description: Open the Warseals admin menu, or manage seals from console.
-    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|reload]
+    usage: /sealadmin [give|settier|setvalor|reroll|resetcd|item|trim|recipes|tags|reload]
     permission: warseals.admin
 
 permissions:

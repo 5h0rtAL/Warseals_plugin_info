@@ -52,6 +52,10 @@ public final class AdminMenus {
         if (pg > 0) m.button(48, Menu.icon(Material.ARROW, "<gray>Previous page"), guarded(admin, () -> openPlayers(admin, pg - 1)));
         if (pg < pages - 1) m.button(50, Menu.icon(Material.ARROW, "<gray>Next page"), guarded(admin, () -> openPlayers(admin, pg + 1)));
         m.button(45, Menu.icon(Material.CHEST, "<gold>Give items to yourself"), guarded(admin, () -> openItems(admin, admin.getUniqueId())));
+        m.button(46, Menu.icon(Material.CRAFTING_TABLE, "<gold>Recipe editor",
+                "<gray>Change any crafting table or Altar", "<gray>recipe: ingredients, shape, amount,", "<gray>or switch it off."),
+                guarded(admin, () -> plugin.recipeEditor().openList(admin)));
+        m.button(47, tagsIcon(), e -> { });
         m.button(49, Menu.icon(Material.REPEATER, "<green>Reload config", "<gray>Re-reads config.yml and recipes."),
                 guarded(admin, () -> {
                     plugin.reload();
@@ -61,6 +65,25 @@ public final class AdminMenus {
         m.button(53, Menu.icon(Material.BARRIER, "<red>Close"), e -> admin.closeInventory());
         m.frame(Material.RED_STAINED_GLASS_PANE, Material.BLACK_STAINED_GLASS_PANE);
         m.open(admin);
+    }
+
+    /** Lists the Warseals entity tags, for command blocks and datapacks. */
+    private ItemStack tagsIcon() {
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>Use these in selectors, e.g.");
+        lore.add("<white>@e[type=item,tag=warseals.gravebreaker]");
+        lore.add("<white>@a[tag=warseals.holding.emberfall]");
+        lore.add("");
+        lore.add("<gray>Dropped items: <white>warseals.item <gray>plus:");
+        lore.add("<white> warseals.seal, warseals.seal.<seal>, warseals.rank.<rank>");
+        lore.add("<white> warseals.<item> <gray>(valor_token, warheart, altar...)");
+        lore.add("<white> warseals.mythic, warseals.<weapon> <gray>(emberfall...)");
+        lore.add("<white> warseals.gravebreaker");
+        lore.add("<gray>Players: <white>warseals.seal.<seal>, warseals.rank.<rank>,");
+        lore.add("<white> warseals.tarnished, warseals.holding.<item tag>");
+        lore.add("");
+        lore.add("<dark_gray>Full list: /sealadmin tags");
+        return Menu.icon(Material.NAME_TAG, "<aqua>Entity tags", lore.toArray(new String[0]));
     }
 
     private String[] summary(Player t) {

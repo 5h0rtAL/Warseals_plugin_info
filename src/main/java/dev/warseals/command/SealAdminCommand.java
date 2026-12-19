@@ -25,7 +25,7 @@ import java.util.Optional;
  * give, settier, setvalor, reroll, resetcd, item, reload.
  */
 public final class SealAdminCommand implements TabExecutor {
-    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "reload");
+    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "recipes", "tags", "reload");
     private final Warseals plugin;
 
     public SealAdminCommand(Warseals plugin) { this.plugin = plugin; }
@@ -41,6 +41,17 @@ public final class SealAdminCommand implements TabExecutor {
         if (sub.equals("reload")) {
             plugin.reload();
             s.sendMessage(Text.msg("<green>Config reloaded."));
+            return true;
+        }
+        if (sub.equals("recipes")) {
+            if (s instanceof Player p) plugin.recipeEditor().openList(p);
+            else s.sendMessage(Text.msg("<red>The recipe editor is a menu: open it in game, or edit recipes: in config.yml."));
+            return true;
+        }
+        if (sub.equals("tags")) {
+            s.sendMessage(Text.msg("<gray>Warseals entity tags (items on the ground, thrown Skyrends and players):"));
+            for (String tag : dev.warseals.tag.EntityTags.allTagNames()) s.sendMessage(Text.mm("<white> " + tag.replace("<", "\\<")));
+            s.sendMessage(Text.mm("<gray> Held items give players warseals.holding.<item tag>, e.g. warseals.holding.gravebreaker".replace("<item tag>", "\\<item tag>")));
             return true;
         }
         if (!SUBS.contains(sub) || a.length < 2) { usage(s); return true; }
@@ -168,12 +179,13 @@ public final class SealAdminCommand implements TabExecutor {
         s.sendMessage(Text.mm("<gray>  give <player> <seal> [tier] | settier <player> <tier> | setvalor <player> <n>"));
         s.sendMessage(Text.mm("<gray>  reroll <player> | resetcd <player> | item <player> <item> [n] | reload"));
         s.sendMessage(Text.mm("<gray>  trim <player> <trim|none> <dark_gray>(equips a full trimmed armor set)"));
+        s.sendMessage(Text.mm("<gray>  recipes <dark_gray>(recipe editor) <gray>| tags <dark_gray>(lists the entity tags)"));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         if (a.length == 1) return Completion.filter(a[0], SUBS);
-        if (a.length == 2 && !a[0].equalsIgnoreCase("reload")) {
+        if (a.length == 2 && !List.of("reload", "recipes", "tags").contains(a[0].toLowerCase())) {
             return Completion.filter(a[1], Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
         }
         String sub = a[0].toLowerCase();

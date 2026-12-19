@@ -75,6 +75,8 @@ public final class Warseals extends JavaPlugin {
         recipes = new Recipes(this);
         playerMenus = new PlayerMenus(this);
         adminMenus = new AdminMenus(this);
+        recipeEditor = new dev.warseals.gui.RecipeEditor(this);
+        entityTags = new dev.warseals.tag.EntityTags(this);
         packHost = new ResourcePackHost(this);
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort());
 
@@ -101,6 +103,8 @@ public final class Warseals extends JavaPlugin {
         mythicPowers = new dev.warseals.mythic.MythicPowers(this);
         pm.registerEvents(mythicPowers, this);
         pm.registerEvents(new KeybindListener(this), this);
+        pm.registerEvents(entityTags, this);
+        entityTags.start();
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
         bind("trim", new TrimCommand(this));
@@ -130,6 +134,7 @@ public final class Warseals extends JavaPlugin {
             if (passives != null) passives.remove(p);
         }
         if (trims != null) trims.shutdown();
+        if (entityTags != null) entityTags.stop();
         if (status != null) status.stop();
         if (fx != null) fx.removeAll();
         if (recipes != null) recipes.unregister();
@@ -261,6 +266,10 @@ public final class Warseals extends JavaPlugin {
     public Recipes recipes() { return recipes; }
     public PlayerMenus playerMenus() { return playerMenus; }
     public AdminMenus adminMenus() { return adminMenus; }
+    private dev.warseals.gui.RecipeEditor recipeEditor;
+    public dev.warseals.gui.RecipeEditor recipeEditor() { return recipeEditor; }
+    private dev.warseals.tag.EntityTags entityTags;
+    public dev.warseals.tag.EntityTags entityTags() { return entityTags; }
     public ResourcePackHost packHost() { return packHost; }
     public TrimService trims() { return trims; }
     public Keybinds keybinds() { return keybinds; }

@@ -10,7 +10,7 @@ public final class Keys {
             MOD_TRAP_SPEED, MOD_TRAP_JUMP, MOD_WARD_HEALTH, MOD_SNOUT_AXE, MOD_BLOOD_HEALTH, MOD_RAISER_KB, MOD_COAST_MINING, WINGS, WAYFINDER, GHAST_BOMB, EXPLOSIVE_ARROW,
             EXCHANGE_CREDIT, MAKER, OWNER, MOD_BOLT_TRIDENT, PHANTOM_ARROW, HOST_FORTUNE, VEX_MINION, VEX_FANG, SNIPER_SHOT,
             MYTHIC, MYTHIC_INSTANCE, MYTHIC_CLAIMER, MYTHIC_TIME, MOD_MYTHIC_DAMAGE, MOD_MYTHIC_SPEED, MOD_MYTHIC_KB, ALTARS, ALTAR_DISPLAY, MYTHIC_LORE, SECRET,
-            TEMPLATE_USES;
+            TEMPLATE_USES, ITEM_TAG;
 
     private Keys() { }
 
@@ -59,6 +59,7 @@ public final class Keys {
         MYTHIC_LORE = new NamespacedKey(plugin, "mythic_lore");
         SECRET = new NamespacedKey(plugin, "secret_weapon");
         TEMPLATE_USES = new NamespacedKey(plugin, "template_uses");
+        ITEM_TAG = new NamespacedKey(plugin, "tag");
     }
 
     public static NamespacedKey model(String path) { return new NamespacedKey("warseals", path); }
