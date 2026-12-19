@@ -16,6 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
       - run: gradle build -q
+      - run: gradle -p servertest build -q
       - name: Download Paper 1.21.11
         run: |
           mkdir -p srv/plugins
@@ -23,6 +24,7 @@ jobs:
           echo "Paper: $URL"
           curl -sL -o srv/paper.jar "$URL"
           cp build/libs/warseals-*.jar srv/plugins/
+          cp servertest/build/libs/*.jar srv/plugins/
           echo "eula=true" > srv/eula.txt
           printf "online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\nspawn-protection=0\n" > srv/server.properties
       - name: Run server and test
@@ -58,23 +60,9 @@ jobs:
           send "data get entity @e[type=item,limit=1,tag=warseals.seal] Tags"
           send "data get entity @e[type=item,limit=1,tag=warseals.mythic] Tags"
           send "data get entity @e[type=item,limit=1,tag=warseals.valor_token] Tags"
-          send "say ==== RECIPE RELOAD with amount and an editor-style trimmed shape"
-          python3 - <<'PY'
-          p='plugins/Warseals/config.yml'
-          s=open(p).read()
-          old='''  valor_token:                       # right-click the token for +1 Valor
-            enabled: true
-            shape: [" D ", "DGD", " D "]
-            ingredients: { D: DIAMOND, G: GOLD_BLOCK }'''
-          new='''  valor_token:
-            enabled: true
-            amount: 3
-            shape: ["DG"]
-            ingredients: { D: DIRT, G: GOLD_INGOT }'''
-          print("replaced" if old in s else "NOT FOUND")
-          open(p,'w').write(s.replace(old,new))
-          PY
-          send "sealadmin reload"
+          send "say ==== HARNESS"
+          send "wtest"
+          sleep 5
           send "say ==== DONE"
           sleep 3
           send "stop"
@@ -82,4 +70,4 @@ jobs:
           echo "=========== FULL LOG"
           cat log.txt
           echo "=========== SUMMARY"
-          grep -nE "Exception|ERROR|WARN|Recipe '|Test passed|Test failed|====|warseals\.|Warseals enabled" log.txt || true
+          grep -nE "PASS|FAIL|RESULT|Exception|ERROR|WARN|Recipe '|Test passed|Test failed|====|warseals\.|Warseals enabled" log.txt || true

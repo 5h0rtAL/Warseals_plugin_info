@@ -1,0 +1,7 @@
+name: WarsealsTest
+version: '1'
+main: wtest.WTest
+api-version: '1.21'
+depend: [Warseals]
+commands:
+  wtest: {}
