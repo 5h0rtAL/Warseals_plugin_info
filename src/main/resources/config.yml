@@ -558,10 +558,9 @@ trims:
       forward: 9
       safe-landing: true
 
-# Entity tags: Warseals gives dropped Warseals items, thrown Skyrends and players their own scoreboard tags
-# (warseals.gravebreaker, warseals.seal.pyrebrand, warseals.holding.emberfall...) for command blocks and
-# datapacks: @e[type=item,tag=warseals.gravebreaker]. /sealadmin tags lists them all. false = no tags.
-entity-tags: true
+# /give understands Warseals item IDs: /give @s warseals:gravebreaker (Tab lists them; each item shows its ID
+# at the bottom of its tooltip). Every other /give is passed to Minecraft's own unchanged. false = plain vanilla /give.
+give-command: true
 
 # Recipes. "shape" rows use single letters; "ingredients" map a letter to a
 # Minecraft material name, or to "warseals:<item>" for a Warseals item.

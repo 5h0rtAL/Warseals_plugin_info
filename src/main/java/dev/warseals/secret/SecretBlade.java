@@ -52,7 +52,7 @@ public final class SecretBlade {
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
         meta.setItemModel(Keys.model(ID));
         meta.getPersistentDataContainer().set(Keys.SECRET, PersistentDataType.STRING, ID);
-        meta.getPersistentDataContainer().set(Keys.ITEM_TAG, PersistentDataType.STRING, ID);
+        meta.getPersistentDataContainer().set(Keys.ITEM_ID, PersistentDataType.STRING, ID);
         stack.setItemMeta(meta);
         return stack;
     }

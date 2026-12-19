@@ -43,7 +43,7 @@ public enum SpecialItem {
         meta.setItemModel(Keys.model(id()));
         meta.setEnchantmentGlintOverride(this == CHAMPIONS_WRIT || this == CONQUERORS_EMBER || this == WARHEART);
         meta.getPersistentDataContainer().set(Keys.SPECIAL, PersistentDataType.STRING, id());
-        meta.getPersistentDataContainer().set(Keys.ITEM_TAG, PersistentDataType.STRING, id());
+        meta.getPersistentDataContainer().set(Keys.ITEM_ID, PersistentDataType.STRING, id());
         stack.setItemMeta(meta);
         return stack;
     }

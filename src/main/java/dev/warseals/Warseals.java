@@ -76,7 +76,6 @@ public final class Warseals extends JavaPlugin {
         playerMenus = new PlayerMenus(this);
         adminMenus = new AdminMenus(this);
         recipeEditor = new dev.warseals.gui.RecipeEditor(this);
-        entityTags = new dev.warseals.tag.EntityTags(this);
         packHost = new ResourcePackHost(this);
         if (cfg.packSelfHost()) packHost.start(cfg.packSelfHostPort());
 
@@ -103,14 +102,13 @@ public final class Warseals extends JavaPlugin {
         mythicPowers = new dev.warseals.mythic.MythicPowers(this);
         pm.registerEvents(mythicPowers, this);
         pm.registerEvents(new KeybindListener(this), this);
-        pm.registerEvents(entityTags, this);
-        entityTags.start();
         bind("seal", new SealCommand(this));
         bind("sealadmin", new SealAdminCommand(this));
         bind("trim", new TrimCommand(this));
         bind("exchange", new TrimCommand(this));
         bind("mythical", new dev.warseals.command.MythicCommand(this));
         bind("sexytime", new dev.warseals.command.SexyTimeCommand(this));
+        bind("give", new dev.warseals.command.GiveCommand(this));
 
         // Players already online after a /reload.
         for (Player p : Bukkit.getOnlinePlayers()) { store.ensureSeal(p); trims.recompute(p); }
@@ -134,7 +132,6 @@ public final class Warseals extends JavaPlugin {
             if (passives != null) passives.remove(p);
         }
         if (trims != null) trims.shutdown();
-        if (entityTags != null) entityTags.stop();
         if (status != null) status.stop();
         if (fx != null) fx.removeAll();
         if (recipes != null) recipes.unregister();
@@ -268,8 +265,6 @@ public final class Warseals extends JavaPlugin {
     public AdminMenus adminMenus() { return adminMenus; }
     private dev.warseals.gui.RecipeEditor recipeEditor;
     public dev.warseals.gui.RecipeEditor recipeEditor() { return recipeEditor; }
-    private dev.warseals.tag.EntityTags entityTags;
-    public dev.warseals.tag.EntityTags entityTags() { return entityTags; }
     public ResourcePackHost packHost() { return packHost; }
     public TrimService trims() { return trims; }
     public Keybinds keybinds() { return keybinds; }

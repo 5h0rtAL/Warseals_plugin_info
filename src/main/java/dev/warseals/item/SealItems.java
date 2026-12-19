@@ -52,7 +52,7 @@ public final class SealItems {
         pdc.set(Keys.SEAL_TYPE, PersistentDataType.STRING, type.id());
         pdc.set(Keys.SEAL_TIER, PersistentDataType.INTEGER, tier.index());
         pdc.set(Keys.SEAL_OWNER, PersistentDataType.STRING, owner.toString());
-        pdc.set(Keys.ITEM_TAG, PersistentDataType.STRING, "seal." + type.id());
+        pdc.set(Keys.ITEM_ID, PersistentDataType.STRING, type.id() + "_" + (tarnished ? "tarnished" : tier.id()));
         stack.setItemMeta(meta);
         return stack;
     }

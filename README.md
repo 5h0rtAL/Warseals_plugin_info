@@ -89,26 +89,29 @@ Defaults are F (seal), Shift+F (seal secondary) and Shift+Q (trim). Server owner
   - give them any trim (a full enchanted diamond set), remove it, or reset their trim cooldown. Clicking a trim also fills their inventory (not the hotbar) with the PvP loadout: enchanted trident, two diamond swords, a diamond spear, two maces, a netherite pickaxe, a diamond axe, a bow, a crossbow, arrows, golden and enchanted golden apples, cobwebs, steak, water buckets and Strength I, Swiftness I and Fire Resistance potions. Turn this off with `trims.admin-kit-loadout: false`
   - reset their keybinds
 
-  The menu also has a **Reload config** button, a "give items to yourself" page, an **Entity tags** cheat sheet and the **Recipe editor**.
+  The menu also has a **Reload config** button, a "give items to yourself" page, an **Item IDs** cheat sheet and the **Recipe editor**.
 - **Recipe editor** (`/sealadmin` → **Recipe editor**, or `/sealadmin recipes`): every crafting table recipe and every 4x4 Altar recipe. Right-click one to switch it on or off; left-click to edit it. In the editor, click a grid slot while holding any item to put a copy of it there (you keep the item), drag across slots to fill several, shift-click an item in your inventory to drop it in the next free slot, and click with an empty hand to clear a slot. Set how many one craft makes, switch the recipe on or off, load Warseals' default, then **Save**: it's written to `config.yml` and live at once. Items that have no recipe yet (like the Conqueror's Ember) can be given one here.
 
-## Entity tags
+## Item IDs and /give
 
-Warseals gives its things their own scoreboard tags (the ones `/tag` and `@e[tag=...]` use), so command blocks and datapacks can find them. The plugin only touches tags that start with `warseals.`. Turn them off with `entity-tags: false`; `/sealadmin tags` lists them.
+Every Warseals item has its own ID, shown at the bottom of its tooltip (`Minecraft:Netherite_Sword [warseals:gravebreaker]`). Use it with `/give` just like a vanilla item:
 
-| Who | Tags |
+```
+/give @s warseals:gravebreaker
+/give Steve warseals:pyrebrand_champion
+/give @a warseals:valor_token 16
+```
+
+Type `/give @s warseals:` and press Tab for the full list:
+
+| Items | IDs |
 |---|---|
-| Any Warseals item on the ground (and a thrown Skyrend) | `warseals.item`, plus the item's own tags below |
-| Seals | `warseals.seal`, `warseals.seal.<seal>` (e.g. `warseals.seal.pyrebrand`), `warseals.rank.<squire\|knight\|champion>` |
-| Custom items | `warseals.accolade_scroll`, `warseals.champions_writ`, `warseals.conquerors_ember`, `warseals.valor_token`, `warseals.pilgrims_writ`, `warseals.writ_of_absolution`, `warseals.warheart`, `warseals.altar` |
-| Mythical Weapons | `warseals.mythic`, `warseals.emberfall` / `skyrend` / `tithereaper` / `worldbreaker` / `duskfang` / `hoarfang` |
-| The Gravebreaker | `warseals.gravebreaker` |
-| Players | `warseals.seal.<seal>` and `warseals.rank.<rank>` for the seal they bear, `warseals.tarnished`, and `warseals.holding.<tag>` for each Warseals item in their main hand or offhand (e.g. `warseals.holding.gravebreaker`) |
+| The Gravebreaker | `warseals:gravebreaker` |
+| Custom items | `warseals:accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution`, `warheart`, `altar` |
+| Seals (one per rank, plus tarnished) | `warseals:<seal>_<squire\|knight\|champion\|tarnished>`, e.g. `warseals:tempest_knight`. The seal is bound to the player who receives it. |
+| Mythical Weapons | `warseals:emberfall`, `skyrend`, `tithereaper`, `worldbreaker`, `duskfang`, `hoarfang` (admin spares: they don't use up the one-per-world claim) |
 
-Examples: `/kill @e[type=item,tag=warseals.gravebreaker]`, `/effect give @a[tag=warseals.holding.emberfall] glowing 5`.
-
-Each Warseals item also carries the same name in its item data as `warseals:tag` (`seal.pyrebrand`, `valor_token`, `emberfall`, `gravebreaker`...), so you can check held items directly: `execute if items entity @s weapon.mainhand *[custom_data~{PublicBukkitValues:{"warseals:tag":"gravebreaker"}}]`. Items made before this update get it the next time they're remade.
-
+How it works: Minecraft can't be taught brand-new item IDs by a plugin, so Warseals puts its own `/give` in front of the vanilla one. A `warseals:` item is made by Warseals; every other `/give` (`/give @s diamond 64`, items with components...) is passed to Minecraft's `/give` unchanged, and `minecraft:give` always reaches vanilla directly. Turn this off with `give-command: false`. Because these items aren't real new item types, `warseals:` IDs work in `/give` (and `/sealadmin item`) but not in other vanilla commands like `/clear` or `/execute if items`. For those, every item also stores its ID in its item data as `warseals:id`: `/clear @s *[custom_data~{PublicBukkitValues:{"warseals:id":"gravebreaker"}}]`.
 
 ## Gameplay perks
 
@@ -181,12 +184,12 @@ The Altar also crafts every normal 3x3 recipe. `/seal` → Recipes shows the War
 | `/sealadmin settier <player> <squire\|knight\|champion>` | `warseals.admin` | |
 | `/sealadmin setvalor <player> <n>` | `warseals.admin` | |
 | `/sealadmin reroll <player>` / `resetcd <player>` | `warseals.admin` | |
-| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Items: `accolade_scroll`, `champions_writ`, `conquerors_ember`, `valor_token`, `pilgrims_writ`, `writ_of_absolution`, `warheart`, `altar` |
+| `/sealadmin item <player> <item> [n]` | `warseals.admin` | Any Warseals item ID (see Item IDs), e.g. `gravebreaker`, `valor_token`, `pyrebrand_knight` |
 | `/trim` / `trim info` / `codex` / `keys` | `warseals.use` | Your trim page / in chat / all trims / keybinds |
 | `/exchange` (or `/trim exchange`) | `warseals.use` | Shaper's Exchange menu |
 | `/sealadmin trim <player> <trim\|none>` | `warseals.admin` | Gives a full enchanted diamond set with that trim |
 | `/sealadmin recipes` | `warseals.admin` | Opens the recipe editor |
-| `/sealadmin tags` | `warseals.admin` | Lists the Warseals entity tags |
+| `/give <player> warseals:<item> [n]` | op (`minecraft.command.give`) or `warseals.admin` | Gives a Warseals item by ID; other items go to vanilla `/give` |
 | `/sealadmin reload` | `warseals.admin` | |
 | `/mythical list` | `warseals.admin` | Who has claimed each Mythical Weapon, and when |
 | `/mythical reset <weapon\|all>` | `warseals.admin` | Frees a weapon to be forged again; the old copy shatters |

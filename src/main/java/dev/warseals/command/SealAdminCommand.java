@@ -25,7 +25,7 @@ import java.util.Optional;
  * give, settier, setvalor, reroll, resetcd, item, reload.
  */
 public final class SealAdminCommand implements TabExecutor {
-    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "recipes", "tags", "reload");
+    private static final List<String> SUBS = List.of("give", "settier", "setvalor", "reroll", "resetcd", "item", "trim", "recipes", "reload");
     private final Warseals plugin;
 
     public SealAdminCommand(Warseals plugin) { this.plugin = plugin; }
@@ -46,12 +46,6 @@ public final class SealAdminCommand implements TabExecutor {
         if (sub.equals("recipes")) {
             if (s instanceof Player p) plugin.recipeEditor().openList(p);
             else s.sendMessage(Text.msg("<red>The recipe editor is a menu: open it in game, or edit recipes: in config.yml."));
-            return true;
-        }
-        if (sub.equals("tags")) {
-            s.sendMessage(Text.msg("<gray>Warseals entity tags (items on the ground, thrown Skyrends and players):"));
-            for (String tag : dev.warseals.tag.EntityTags.allTagNames()) s.sendMessage(Text.mm("<white> " + tag.replace("<", "\\<")));
-            s.sendMessage(Text.mm("<gray> Held items give players warseals.holding.<item tag>, e.g. warseals.holding.gravebreaker".replace("<item tag>", "\\<item tag>")));
             return true;
         }
         if (!SUBS.contains(sub) || a.length < 2) { usage(s); return true; }
@@ -98,23 +92,10 @@ public final class SealAdminCommand implements TabExecutor {
                 String id = a.length > 2 ? a[2].toLowerCase(java.util.Locale.ROOT) : "";
                 Integer n = a.length > 3 ? parseInt(a[3]) : Integer.valueOf(1);
                 if (id.isEmpty() || n == null || n < 1) { s.sendMessage(Text.msg("<red>Usage: /sealadmin item <player> <item> [amount]")); return true; }
-                Optional<SpecialItem> special = SpecialItem.parse(id);
-                if (special.isPresent()) {
-                    ValorService.giveOrDrop(t, special.get().create(Math.min(n, 64)));
-                    done(s, "Gave " + Math.min(n, 64) + "x " + special.get().id() + " to " + t.getName());
-                    return true;
-                }
-                Optional<ItemStack[]> seal = sealItem(t, id, Math.min(n, 64));
-                if (seal.isPresent()) {
-                    for (ItemStack st : seal.get()) ValorService.giveOrDrop(t, st);
-                    done(s, "Gave " + seal.get().length + "x " + id + " to " + t.getName());
-                    return true;
-                }
-                Optional<MythicWeapon> weapon = MythicWeapon.parse(id);
-                if (weapon.isPresent()) {
-                    // Spares: any number can exist. Only crafting at the Altar is limited to one per weapon.
-                    for (int i = 0; i < Math.min(n, 64); i++) ValorService.giveOrDrop(t, plugin.mythics().spare(weapon.get()));
-                    done(s, "Gave " + Math.min(n, 64) + "x " + weapon.get().id() + " to " + t.getName());
+                Optional<List<ItemStack>> made = GiveCommand.make(plugin, id, t, n);
+                if (made.isPresent()) {
+                    for (ItemStack st : made.get()) ValorService.giveOrDrop(t, st);
+                    done(s, "Gave " + Math.min(n, 64) + "x " + id + " to " + t.getName());
                     return true;
                 }
                 s.sendMessage(Text.msg("<red>Unknown item " + id + ". Tab-complete for the list."));
@@ -144,31 +125,8 @@ public final class SealAdminCommand implements TabExecutor {
         plugin.getLogger().info(s.getName() + ": " + msg);
     }
 
-    /** Every item /sealadmin item can give: specials, each seal at each rank plus tarnished, and the mythic weapons. */
-    static List<String> itemIds() {
-        List<String> ids = new ArrayList<>();
-        for (SpecialItem item : SpecialItem.values()) ids.add(item.id());
-        for (SealType type : SealType.values()) {
-            for (Tier tier : Tier.values()) ids.add(type.id() + "_" + tier.id());
-            ids.add(type.id() + "_tarnished");
-        }
-        for (MythicWeapon w : MythicWeapon.values()) ids.add(w.id());
-        return ids;
-    }
-
-    /** A seal rank item such as pyrebrand_champion or tempest_tarnished, n copies, or empty if id isn't one. */
-    private static Optional<ItemStack[]> sealItem(Player t, String id, int n) {
-        int cut = id.lastIndexOf('_');
-        if (cut <= 0) return Optional.empty();
-        Optional<SealType> type = SealType.parse(id.substring(0, cut));
-        String rank = id.substring(cut + 1);
-        boolean tarnished = rank.equals("tarnished");
-        Optional<Tier> tier = tarnished ? Tier.parse("squire") : Tier.parse(rank);
-        if (type.isEmpty() || tier.isEmpty()) return Optional.empty();
-        ItemStack[] out = new ItemStack[n];
-        for (int i = 0; i < n; i++) out[i] = SealItems.create(type.get(), tier.get(), t.getUniqueId(), tarnished);
-        return Optional.of(out);
-    }
+    /** Every item /sealadmin item can give: the same IDs as /give warseals:... */
+    static List<String> itemIds() { return GiveCommand.ids(); }
 
     private static Integer parseInt(String v) {
         try { return Integer.parseInt(v); } catch (NumberFormatException e) { return null; }
@@ -179,13 +137,13 @@ public final class SealAdminCommand implements TabExecutor {
         s.sendMessage(Text.mm("<gray>  give <player> <seal> [tier] | settier <player> <tier> | setvalor <player> <n>"));
         s.sendMessage(Text.mm("<gray>  reroll <player> | resetcd <player> | item <player> <item> [n] | reload"));
         s.sendMessage(Text.mm("<gray>  trim <player> <trim|none> <dark_gray>(equips a full trimmed armor set)"));
-        s.sendMessage(Text.mm("<gray>  recipes <dark_gray>(recipe editor) <gray>| tags <dark_gray>(lists the entity tags)"));
+        s.sendMessage(Text.mm("<gray>  recipes <dark_gray>(recipe editor)"));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         if (a.length == 1) return Completion.filter(a[0], SUBS);
-        if (a.length == 2 && !List.of("reload", "recipes", "tags").contains(a[0].toLowerCase())) {
+        if (a.length == 2 && !List.of("reload", "recipes").contains(a[0].toLowerCase())) {
             return Completion.filter(a[1], Bukkit.getOnlinePlayers().stream().map(Player::getName).toList());
         }
         String sub = a[0].toLowerCase();

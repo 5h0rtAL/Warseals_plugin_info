@@ -43,7 +43,7 @@ public final class MythicItems {
         ItemMeta meta = stack.getItemMeta();
         PersistentDataContainer pdc = meta.getPersistentDataContainer();
         pdc.set(Keys.MYTHIC, PersistentDataType.STRING, w.id());
-        pdc.set(Keys.ITEM_TAG, PersistentDataType.STRING, w.id());
+        pdc.set(Keys.ITEM_ID, PersistentDataType.STRING, w.id());
         pdc.set(Keys.MYTHIC_INSTANCE, PersistentDataType.STRING, claim.instance().toString());
         pdc.set(Keys.MYTHIC_CLAIMER, PersistentDataType.STRING, claim.name());
         pdc.set(Keys.MYTHIC_TIME, PersistentDataType.LONG, claim.time());

@@ -55,7 +55,7 @@ public final class AdminMenus {
         m.button(46, Menu.icon(Material.CRAFTING_TABLE, "<gold>Recipe editor",
                 "<gray>Change any crafting table or Altar", "<gray>recipe: ingredients, shape, amount,", "<gray>or switch it off."),
                 guarded(admin, () -> plugin.recipeEditor().openList(admin)));
-        m.button(47, tagsIcon(), e -> { });
+        m.button(47, idsIcon(), e -> { });
         m.button(49, Menu.icon(Material.REPEATER, "<green>Reload config", "<gray>Re-reads config.yml and recipes."),
                 guarded(admin, () -> {
                     plugin.reload();
@@ -67,23 +67,14 @@ public final class AdminMenus {
         m.open(admin);
     }
 
-    /** Lists the Warseals entity tags, for command blocks and datapacks. */
-    private ItemStack tagsIcon() {
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>Use these in selectors, e.g.");
-        lore.add("<white>@e[type=item,tag=warseals.gravebreaker]");
-        lore.add("<white>@a[tag=warseals.holding.emberfall]");
-        lore.add("");
-        lore.add("<gray>Dropped items: <white>warseals.item <gray>plus:");
-        lore.add("<white> warseals.seal, warseals.seal.<seal>, warseals.rank.<rank>");
-        lore.add("<white> warseals.<item> <gray>(valor_token, warheart, altar...)");
-        lore.add("<white> warseals.mythic, warseals.<weapon> <gray>(emberfall...)");
-        lore.add("<white> warseals.gravebreaker");
-        lore.add("<gray>Players: <white>warseals.seal.<seal>, warseals.rank.<rank>,");
-        lore.add("<white> warseals.tarnished, warseals.holding.<item tag>");
-        lore.add("");
-        lore.add("<dark_gray>Full list: /sealadmin tags");
-        return Menu.icon(Material.NAME_TAG, "<aqua>Entity tags", lore.toArray(new String[0]));
+    /** How to give Warseals items by ID. */
+    private ItemStack idsIcon() {
+        return Menu.icon(Material.NAME_TAG, "<aqua>Item IDs",
+                "<gray>Every Warseals item has an ID, shown", "<gray>at the bottom of its tooltip. Use it with /give:",
+                "<white>/give @s warseals:gravebreaker",
+                "<white>/give Steve warseals:pyrebrand_champion",
+                "<white>/give @a warseals:valor_token 16",
+                "", "<gray>Type <white>/give @s warseals: <gray>and press Tab", "<gray>for the full list.");
     }
 
     private String[] summary(Player t) {
