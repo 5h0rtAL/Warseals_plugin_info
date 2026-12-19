@@ -44,6 +44,8 @@ combat:
   spawn-protection-radius: 50        # abilities can't hurt anyone this close to world spawn (0 = off)
   abilities-hit-mobs: true
   bleed-cleared-by-milk-or-golden-apple: true
+  ender-pearl-cooldown: 1             # seconds between ender pearl throws for everyone (vanilla is 1; 0 = no cooldown)
+                                     # the Eye trim keeps its own trims.eye.pearl-cooldown
 
 # Which systems are on:
 #   both  = seals AND trims (a player can have one of each)
