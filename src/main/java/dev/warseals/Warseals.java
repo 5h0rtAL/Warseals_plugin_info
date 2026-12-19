@@ -92,6 +92,7 @@ public final class Warseals extends JavaPlugin {
         pm.registerEvents(new dev.warseals.perk.GrindPerks(this), this);
         pm.registerEvents(new dev.warseals.perk.SentryBow(this), this);
         pm.registerEvents(new dev.warseals.trim.OwnerTags(this), this);
+        pm.registerEvents(new dev.warseals.trim.TemplateUses(this), this);
         exchange = new dev.warseals.perk.Exchange(this);
         mythics = new dev.warseals.mythic.MythicService(this);
         pm.registerEvents(new dev.warseals.mythic.AltarBlocks(this), this);
